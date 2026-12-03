@@ -1,0 +1,42 @@
+NOCTUA AUTOMÓVILES
+Ejercicio final de Ingeniería Web I (UAX)
+==========================================
+
+CÓMO VER LA WEB
+
+1) En internet (recomendado)
+   Web publicada en GitHub Pages:
+   https://allorellw-netizen.github.io/IWI_Final/
+
+2) Desde este ZIP, sin instalar nada
+   Descomprime el ZIP y abre index.html con doble clic.
+   No hace falta mover ningún archivo: todas las rutas son relativas.
+
+NOTA TÉCNICA SOBRE LOS DATOS JSON
+
+Los coches y las noticias se cargan con jQuery ($.getJSON) desde los
+archivos de la carpeta data/.
+
+Al abrir la web con doble clic, la dirección empieza por "file://".
+Por seguridad, Chrome, Edge, Firefox y Safari bloquean las peticiones
+AJAX a otros archivos locales, así que $.getJSON falla.
+
+Para que la web funcione igual, cada archivo JSON tiene una copia en
+formato JavaScript con los mismos datos (por ejemplo, data/coches.js).
+Si $.getJSON falla, la web usa automáticamente esa copia.
+En GitHub Pages, los datos se cargan siempre desde los archivos JSON.
+
+CONTENIDO DE LAS CARPETAS
+
+  index.html y demás .html   Páginas de la web
+  css/                       Estilos propios
+  js/                        Código JavaScript y jQuery propio
+  data/                      Datos en JSON (y su copia en .js)
+  img/                       Imágenes (WebP), logo y favicon
+  fonts/                     Tipografías en local
+  vendor/                    Bootstrap 5.3.9 y jQuery 3.7.1 (licencia MIT)
+  docs/                      Notas para la documentación
+
+Proyecto académico. El concesionario y sus datos de contacto son
+ficticios. Las marcas y los modelos de coches pertenecen a sus
+respectivos fabricantes.

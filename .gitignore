@@ -1,0 +1,8 @@
+# Archivos del sistema que no deben subirse al repositorio
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Carpeta de trabajo para preparar la entrega (ZIP y PDF finales)
+entrega/
+*.zip
