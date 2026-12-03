@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía de estilo | Noctua Automóviles</title>
+  <meta name="description" content="Guía de estilo interna de Noctua Automóviles: colores, tipografías y componentes de la web.">
+  <!-- Página interna de documentación: que no la indexen los buscadores -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+  <!-- Estilos solo de esta guía -->
+  <style>
+    .muestra { height: 96px; border: 1px solid var(--niebla); border-radius: var(--radio); }
+    .guia h2 { margin: 4rem 0 1.5rem; }
+  </style>
+</head>
+<body>
+  <main class="container-xxl seccion guia">
+    <img src="../img/marca/noctua-logo-oscuro.svg" alt="Noctua Automóviles" width="344" height="72">
+    <h1 class="mt-5">Guía de estilo</h1>
+    <p class="entradilla">Los colores, las tipografías y los componentes que comparten todas las páginas. Todos salen de las variables de <code>css/estilos.css</code>.</p>
+
+    <h2>Colores</h2>
+    <div class="row g-4">
+      <div class="col-6 col-md-3"><div class="muestra" style="background:var(--papel)"></div><p class="mt-2 mb-0">Papel <span class="texto-secundario">#F5F6F7</span></p></div>
+      <div class="col-6 col-md-3"><div class="muestra" style="background:var(--tinta)"></div><p class="mt-2 mb-0">Tinta <span class="texto-secundario">#12141A</span></p></div>
+      <div class="col-6 col-md-3"><div class="muestra" style="background:var(--gris)"></div><p class="mt-2 mb-0">Gris <span class="texto-secundario">#5E6470</span></p></div>
+      <div class="col-6 col-md-3"><div class="muestra" style="background:var(--naranja)"></div><p class="mt-2 mb-0">Naranja <span class="texto-secundario">#FF8A1F</span></p></div>
+    </div>
+
+    <h2>Tipografías</h2>
+    <p class="titulo" style="font-size:var(--t-h1)">Syne para los titulares</p>
+    <p class="entradilla">Plus Jakarta Sans para el texto: moderna, redonda y muy legible en tamaños pequeños.</p>
+    <p class="cifra" style="font-size:var(--t-h2)">510 CV</p>
+
+    <h2>Botones y enlaces</h2>
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <a class="boton boton--principal" href="#">Reservar prueba</a>
+      <a class="boton boton--contorno" href="#">Ver el catálogo</a>
+      <a class="enlace-linea" href="#">Ver la ficha completa</a>
+    </div>
+    <div class="d-flex flex-wrap gap-3 align-items-center mt-4 p-4 seccion--tinta" style="border-radius:var(--radio)">
+      <a class="boton boton--principal" href="#">Ver el catálogo</a>
+      <a class="boton boton--claro" href="#">Reservar una prueba</a>
+    </div>
+
+    <h2>Tarjeta de coche</h2>
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-4">
+        <article class="tarjeta-coche">
+          <div class="tarjeta-coche__imagen"></div>
+          <div class="tarjeta-coche__cuerpo">
+            <p class="tarjeta-coche__marca mb-1">Porsche</p>
+            <h3 class="tarjeta-coche__modelo"><a class="tarjeta-coche__enlace" href="#">911 GT3</a></h3>
+            <dl class="tarjeta-coche__datos">
+              <div><dt>Potencia</dt><dd class="cifra">510 CV</dd></div>
+              <div><dt>0-100 km/h</dt><dd class="cifra">3,4 s</dd></div>
+              <div><dt>Punta</dt><dd class="cifra">318 km/h</dd></div>
+            </dl>
+            <div class="tarjeta-coche__pie">
+              <span class="tarjeta-coche__precio cifra">229 000 €</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+  <script src="../vendor/jquery-3.7.1/jquery.min.js"></script>
+</body>
+</html>

@@ -14,15 +14,41 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Scripts al final del `<body>` | El HTML ya está construido cuando se ejecutan y no bloquean el pintado de la página. |
 | Archivo `.nojekyll` en la raíz | Indica a GitHub Pages que publique los archivos tal cual, sin procesarlos con Jekyll. |
 | Copia `.js` de cada JSON | Ver apartado 2. |
+| Fuentes variables en `fonts/` (Syne y Plus Jakarta Sans) | Un solo archivo por familia con todos los grosores; funcionan sin internet. |
+| Un único esquema de color, claro, en todos los dispositivos | `<meta name="color-scheme" content="only light">` y `color-scheme: only light` en el CSS: aunque el móvil o el ordenador estén en modo oscuro, la web se ve igual (y Chrome en Android no la oscurece automáticamente). Bootstrap queda fijado en claro con `data-bs-theme="light"`. |
+| Animación de entrada de la portada con `@keyframes` y `animation-fill-mode: both` | Es solo CSS: no depende de que cargue el JavaScript, y si el usuario pide menos movimiento aparece todo directamente. |
+| Foto de portada con `<picture>`, `srcset` y `sizes` | El navegador descarga el tamaño adecuado (1024, 1600 o 2400 px) y en móvil un recorte vertical. En WebP. Es la imagen principal, así que no lleva `loading="lazy"` y tiene `fetchpriority="high"`. |
+| Variables CSS en `:root` | Toda la paleta, la escala tipográfica y los espacios se definen una vez. También sobrescribimos las variables de Bootstrap (`--bs-body-bg`, etc.). |
+| Tamaños con `clamp()` | Los títulos crecen con la pantalla entre un mínimo y un máximo, sin necesidad de muchas media queries. |
+| Menú propio con jQuery en vez del `navbar` de Bootstrap | Un único `<nav>`: en móvil es un panel a pantalla completa y en escritorio (≥ 992 px) una fila. Así el diseño no parece una plantilla y practicamos jQuery (clases, atributos ARIA, eventos de teclado). |
+| Fondo de la cabecera en `::before` | Un `backdrop-filter` en la cabecera convertiría a esta en el contenedor de los elementos `position: fixed` de su interior, y el menú móvil quedaría encerrado en 72 px. |
+| Scroll con `requestAnimationFrame` | El evento `scroll` se dispara decenas de veces por segundo; así actualizamos la cabecera como mucho una vez por fotograma. |
+| `prefers-reduced-motion` | Si el sistema del usuario pide menos movimiento, las transiciones se anulan. |
+| Un único archivo `js/datos.js` para cargar los datos | Todas las páginas cargan coches y noticias igual. Devuelve una promesa de jQuery (`$.Deferred`), y cada página usa `.done()` cuando los datos han llegado. Guarda lo ya cargado para no pedir dos veces el mismo archivo. |
+| Las tarjetas se construyen con `$('<etiqueta>')` y `.text()` | Ningún texto de los datos se interpreta como HTML (evita inyectar código por error). La misma función `crearTarjetaCoche` sirve para el inicio y el catálogo. |
+| `width` y `height` de las imágenes con `.attr()` | Si se ponen dentro del objeto de `$('<img>', {…})`, jQuery llama a sus métodos `.width()` y `.height()` y escribe un estilo en línea que deforma la foto. Lo detectamos en las pruebas de la fase 2. |
+| Cada foto en dos tamaños (800 y 1600 px de ancho), recorte 3:2, WebP calidad 76 | Con `srcset` y `sizes` el móvil descarga la de 800 y una pantalla grande o retina la de 1600. En el JSON se guarda solo la ruta base (`img/coches/porsche-911-gt3/1`) y el código añade `-800.webp` o `-1600.webp`. |
+| `loading="lazy"` y `decoding="async"` en las fotos de las tarjetas | Las fotos que están fuera de la pantalla no se descargan hasta que el usuario se acerca a ellas. |
+| Números con el formato de la RAE | Sin separador hasta cuatro cifras (`6400 km`) y, desde cinco, grupos de tres con un espacio fino que no se parte (`244 900 €`). Decimales con coma (`3,4 s`). Lo hace la función `formatearNumero`. |
+| Fechas guardadas en formato ISO (`2026-11-28`) | Es el formato estándar y se puede ordenar como texto. `formatearFecha` lo muestra como "28 de noviembre de 2026". |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
 - **Problema:** al abrir un HTML con doble clic, su dirección empieza por `file://` y su origen es `null`.
   Los navegadores bloquean las peticiones AJAX (`$.getJSON`) a otros archivos locales por seguridad
   (Chrome siempre; Firefox desde la versión 68). En GitHub Pages no pasa porque la web se sirve por `https://`.
-- **Solución:** la web intenta primero `$.getJSON('data/coches.json')`. Si falla, usa `data/coches.js`,
-  que contiene los mismos datos asignados a una variable global y se carga con una etiqueta `<script>`
-  (las etiquetas `<script>` sí se pueden cargar desde `file://`).
+- **Solución:** en `http://` o `https://` (GitHub Pages) la web usa `$.getJSON('data/coches.json')`.
+  En `file://` usa `data/coches.js`, que contiene los mismos datos asignados a la variable global
+  `window.NOCTUA_DATOS` y se carga con una etiqueta `<script>` (las etiquetas `<script>` sí se pueden
+  cargar desde `file://`). La copia `.js` también sirve de respaldo si `$.getJSON` falla en un servidor.
+- **Por qué no se intenta `$.getJSON` en `file://`:** fallaría siempre y dejaría errores rojos de CORS en
+  la consola. Se comprueba antes con `window.location.protocol === 'file:'`.
+- **Cómo se generan las copias:** `node tools/generar-copias-js.js`. El script lee cada JSON, comprueba que
+  es válido (`JSON.parse`) y escribe su copia `.js`. Así el JSON es la única fuente de los datos: si se
+  edita un coche, se vuelve a ejecutar el script y no hay que tocar las copias a mano.
+- **Prueba:** `docs/prueba-datos.html` muestra los 10 coches y las 8 noticias e indica de dónde se han
+  leído. Comprobado en Chrome con doble clic (copia `.js`) y con un servidor local (`python -m http.server`,
+  JSON), a 360 y 1440 px, sin errores en la consola.
 - **Fuente:** MDN, "Reason: CORS request not HTTP":
   https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS/Errors/CORSRequestNotHTTP
 
@@ -30,7 +56,21 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 
 | Elemento | Página | Origen | Funcionamiento esperado |
 |---|---|---|---|
-| (se completa en cada fase) | | | |
+| Logo (emblema + logotipo) | Todas (cabecera y pie) | Diseño propio en SVG. Los textos están convertidos a trazados para que se vean igual sin la fuente. | Enlace a la página de inicio. |
+| Favicon | Todas | Diseño propio: versión simplificada del emblema (`favicon.svg`, `favicon.ico` 16/32/48 px y `apple-touch-icon.png` 180 px). | Icono de la pestaña y del acceso directo en móviles. |
+| Cabecera | Todas | Propia (HTML + CSS + jQuery). | Sobre la foto de portada es transparente con logo claro; al bajar 40 px se vuelve blanca, con desenfoque y logo oscuro. En páginas sin portada lleva `data-siempre-solida` y es blanca siempre. |
+| Portada (hero) | Inicio | Propia; foto de Unsplash (ver apartado 6). | Foto a pantalla completa. Al cargar, la foto se aleja ligeramente y las dos líneas del titular suben desde una "ranura" (animación CSS con `@keyframes`). |
+| Menú de navegación | Todas | Propio. | En móvil y tablet: botón hamburguesa (48 px) que abre un panel a pantalla completa; se cierra con la X, con Escape o al elegir una opción. En escritorio: enlaces en fila con una línea naranja que aparece al pasar el ratón. La página actual se marca con `aria-current="page"`. |
+| Enlace "Saltar al contenido" | Todas | Propio (accesibilidad). | Aparece al pulsar Tab al entrar en la página. |
+| Pie de página | Todas | Propio, con la rejilla de Bootstrap. | Llamada a reservar una prueba, dirección, horario, contacto, redes, enlaces legales y la línea "Proyecto académico". El año se escribe con jQuery. |
+| Botones | Todas | Propios. | Forma de píldora, mínimo 52 px de alto (táctil). Tres variantes: naranja, contorno oscuro y contorno blanco (sobre fotos). Se reducen un poco al pulsar. |
+| Guía de estilo (`docs/guia-estilo.html`) | Interna | Propia. | Muestra colores, tipografías y componentes. No forma parte de la navegación. |
+| Datos de los coches (`data/coches.json`) | Catálogo, ficha, comparador, inicio | Propios. Diez modelos reales con datos técnicos aproximados de las webs oficiales de las marcas y de prensa del motor (ver apartado 8). Precios y kilómetros orientativos. | Cada coche tiene identificador (para la URL `coche.html?id=…`), marca, modelo, tipo, estado, año, kilómetros, precio, datos técnicos, textos, equipamiento y fotos. Las fotos con `color` alimentan el selector de color de la ficha. |
+| Noticias (`data/noticias.json`) | Inicio, novedades, noticia | Propias (concesionario ficticio). | Ocho noticias con fecha, categoría (Llegadas, Eventos, Entregas, Servicios), autor del equipo, foto, coche relacionado y tres párrafos. Cada una se abrirá en `noticia.html?id=…`. |
+| Cargador de datos (`js/datos.js`) | Todas las que usan datos | Propio (jQuery). | Ver apartado 2. También da formato a números, precios y fechas, y crea las fotos y las tarjetas de coche. |
+| Tarjeta de coche | Inicio, catálogo | Propia, generada con jQuery desde el JSON. | Foto, marca y estado, modelo, potencia, 0-100 km/h, velocidad punta, precio y tipo. Toda la tarjeta es un enlace a la ficha. Con ratón, se eleva y la foto se acerca; con teclado, se marca con un borde naranja. |
+| Página de prueba de datos (`docs/prueba-datos.html`) | Interna | Propia. | Comprueba la carga de datos; no forma parte de la navegación. |
+| Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js` y `data/noticias.js` a partir de los JSON. |
 
 ## 4. Recursos de terceros y licencias
 
@@ -38,15 +78,80 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 |---|---|---|
 | Bootstrap 5.3.9 | https://getbootstrap.com/ (descargado del registro npm) | MIT |
 | jQuery 3.7.1 | https://jquery.com/ (descargado del registro npm) | MIT |
+| Fuente Syne | Google Fonts (https://fonts.google.com/specimen/Syne), descargada en `fonts/` | SIL Open Font License 1.1 |
+| Fuente Plus Jakarta Sans | Google Fonts (https://fonts.google.com/specimen/Plus+Jakarta+Sans), descargada en `fonts/` | SIL Open Font License 1.1 |
+| Fuente Archivo (solo en el logo, convertida a trazados) | Google Fonts (https://fonts.google.com/specimen/Archivo) | SIL Open Font License 1.1 |
 
-## 5. Imágenes
+## 5. Identidad visual
+
+- **Nombre:** Noctua (del latín *noctua*, "lechuza"). La lechuza ve en la oscuridad: de ahí el lema "Vemos lo que otros no ven" (encontramos los coches que otros no encuentran).
+- **Emblema:** la cabeza de una lechuza dibujada con líneas. Los ojos son dos anillos concéntricos, como dos faros de proyector, y las cejas forman una sola línea que recuerda la arista de un capó. Hay dos versiones del logo: texto claro (para fondos oscuros y fotos) y texto oscuro (para fondos claros).
+- **Paleta (versión 2):** Papel `#F5F6F7` (fondo), Blanco `#FFFFFF` (tarjetas), Niebla `#E6E8EB` (bordes), Gris `#5E6470` (texto secundario), Tinta `#12141A` (texto y secciones oscuras) y un único acento, Naranja `#FF8A1F`, el de los ojos de la lechuza y el del Lamborghini de la portada. Para texto naranja sobre fondo claro se usa `#B85407`.
+- **Contraste (WCAG AA ≥ 4,5:1):** Tinta sobre Papel 17:1; Gris sobre Blanco 5,9:1; Tinta sobre Naranja (botones) 7,8:1; Naranja oscuro sobre Papel 4,5:1.
+- **Tipografías:** Syne (titulares), ancha y con mucha personalidad en negrita, y Plus Jakarta Sans (texto), moderna y legible.
+- **Historia del diseño:** la primera versión era oscura (fondo casi negro y acento ámbar). La cambiamos por esta, más luminosa y con foto a pantalla completa, porque transmitía más energía y se parecía menos a una plantilla.
+
+## 6. Imágenes
 
 | Archivo | Autor | Banco | URL original |
 |---|---|---|---|
-| (se completa en la fase 2) | | | |
+| `img/portada/portada-lamborghini-*.webp` | Kevin Bhagat | Unsplash (licencia Unsplash, uso libre) | https://unsplash.com/photos/3cLpiv8h5so |
+| `img/coches/porsche-911-gt3/1-*.webp` | @fabianerik | Unsplash | https://unsplash.com/photos/LKLggsMkXKk |
+| `img/coches/porsche-911-gt3/2-*.webp` | @fabianerik | Unsplash | https://unsplash.com/photos/9ydt_0e3gZQ |
+| `img/coches/porsche-911-gt3/3-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/KGXraiX_Ih8 |
+| `img/coches/porsche-911-gt3/4-*.webp` | @yerteth | Unsplash | https://unsplash.com/photos/TSCsI_GViaA |
+| `img/coches/porsche-taycan-turbo-s/1-*.webp` | @osicooked | Unsplash | https://unsplash.com/photos/2afbj0F1TWU |
+| `img/coches/porsche-taycan-turbo-s/2-*.webp` | @ashborne_ | Unsplash | https://unsplash.com/photos/2gGO7wlFJgQ |
+| `img/coches/porsche-taycan-turbo-s/3-*.webp` | @samuel_hagger | Unsplash | https://unsplash.com/photos/Zn3Fnrt5dvk |
+| `img/coches/porsche-taycan-turbo-s/4-*.webp` | @mllewelynb | Unsplash | https://unsplash.com/photos/1CCoUyyfoeA |
+| `img/coches/lamborghini-urus-s/1-*.webp` | @samuel_hagger | Unsplash | https://unsplash.com/photos/qoZSYNBvIxg |
+| `img/coches/lamborghini-urus-s/2-*.webp` | @autotraderuk | Unsplash | https://unsplash.com/photos/ADbmV6n5hIE |
+| `img/coches/lamborghini-urus-s/3-*.webp` | @mhutchhh | Unsplash | https://unsplash.com/photos/kDs0un6XnX8 |
+| `img/coches/lamborghini-urus-s/4-*.webp` | @johann_n_e | Unsplash | https://unsplash.com/photos/OEAp0C7BmN4 |
+| `img/coches/lamborghini-aventador-s-roadster/1-*.webp` | @kevnbhagat | Unsplash | https://unsplash.com/photos/3cLpiv8h5so |
+| `img/coches/lamborghini-aventador-s-roadster/2-*.webp` | @eric_soubeyrand | Unsplash | https://unsplash.com/photos/CUAcqn9ag8w |
+| `img/coches/lamborghini-aventador-s-roadster/3-*.webp` | @baileymahon | Unsplash | https://unsplash.com/photos/JMpdblrHTrQ |
+| `img/coches/ferrari-296-gtb/1-*.webp` | @nurlanisazade | Unsplash | https://unsplash.com/photos/NdD6o3LPTYY |
+| `img/coches/ferrari-296-gtb/2-*.webp` | @lennyyx2z | Unsplash | https://unsplash.com/photos/9BwbmI4filQ |
+| `img/coches/ferrari-f8-tributo/1-*.webp` | @lance_asper | Unsplash | https://unsplash.com/photos/Wl6OeSGyOf4 |
+| `img/coches/ferrari-f8-tributo/2-*.webp` | @lance_asper | Unsplash | https://unsplash.com/photos/zYKkpnBRpTw |
+| `img/coches/ferrari-f8-tributo/3-*.webp` | @b_atchison98 | Unsplash | https://unsplash.com/photos/_DzW3MT-iIY |
+| `img/coches/mclaren-720s/1-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/Qqcm_3e3hjM |
+| `img/coches/mclaren-720s/2-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/5JPCIIOdrM8 |
+| `img/coches/mclaren-720s/3-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/WI62rsaNR3s |
+| `img/coches/mclaren-720s/4-*.webp` | @philip_blank | Unsplash | https://unsplash.com/photos/sOKa1R8dXpU |
+| `img/coches/audi-r8-v10-performance/1-*.webp` | @tyler_clemmensen | Unsplash | https://unsplash.com/photos/d1Jum1vVLew |
+| `img/coches/audi-r8-v10-performance/2-*.webp` | @tyler_clemmensen | Unsplash | https://unsplash.com/photos/TRKMvwNypQs |
+| `img/coches/audi-r8-v10-performance/3-*.webp` | @artisan_100 | Unsplash | https://unsplash.com/photos/CRNbHjNaljo |
+| `img/coches/audi-r8-v10-performance/4-*.webp` | @adryan_studio | Unsplash | https://unsplash.com/photos/QGLFFH4hWW8 |
+| `img/coches/audi-rs6-avant-performance/1-*.webp` | @_willpic | Unsplash | https://unsplash.com/photos/db7i-Lusoao |
+| `img/coches/audi-rs6-avant-performance/2-*.webp` | @martzzl | Unsplash | https://unsplash.com/photos/LBXido_BHjE |
+| `img/coches/audi-rs6-avant-performance/3-*.webp` | @benjaminrch | Unsplash | https://unsplash.com/photos/6fieTjpCses |
+| `img/coches/mercedes-amg-gt-r/1-*.webp` | @aahubs | Unsplash | https://unsplash.com/photos/8qYE6LGHW-c |
+| `img/coches/mercedes-amg-gt-r/2-*.webp` | @aahubs | Unsplash | https://unsplash.com/photos/7Nsarl91394 |
+| `img/coches/mercedes-amg-gt-r/3-*.webp` | @faliven | Unsplash | https://unsplash.com/photos/MaraDXSaTho |
+| `img/noticias/concentracion-*.webp` | @anewevisual | Unsplash | https://unsplash.com/photos/xuyESt8KM8g |
 
-## 6. Herramientas utilizadas
+Todas las fotos tienen la licencia de Unsplash (https://unsplash.com/license): uso gratuito, también comercial,
+sin necesidad de pedir permiso; se agradece citar al autor, y lo hacemos aquí y en la ficha de cada coche.
+Las fotos se descargaron, se recortaron a 3:2 y se convirtieron a WebP en dos tamaños (800 y 1600 px).
+Algunas noticias reutilizan la foto de su coche. La primera foto del Aventador es la misma que la de la portada.
+Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Unsplash eran incorrectas
+(por ejemplo, McLaren descritos como Lamborghini).
+
+## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
 - Control de versiones: Git y GitHub; publicación con GitHub Pages.
 - Asistente de IA (Claude) para planificar, proponer código y revisar; todo el código se ha revisado y entendido antes de incluirlo.
+
+## 8. Fuentes de los datos de los coches
+
+Los datos técnicos (potencia, par, 0-100 km/h, velocidad máxima, peso) son los oficiales aproximados de cada
+fabricante para el modelo y año indicados, contrastados con prensa del motor:
+
+- Web oficial de Porsche España (porsche.com/spain) y fichas técnicas de km77.com y motor.es.
+- Pendiente (fase 9): contrastar cada ficha con la web oficial de su marca y apuntar aquí el enlace exacto.
+
+Los precios son orientativos: los de los coches nuevos parten del precio de catálogo en España, y los de
+los seminuevos se han estimado según su año y kilometraje. El concesionario es ficticio.

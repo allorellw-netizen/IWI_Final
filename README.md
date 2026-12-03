@@ -22,7 +22,8 @@ data/             Datos JSON y su copia .js para abrir la web sin servidor
 img/              Imágenes, logo y favicon
 fonts/            Tipografías en local
 vendor/           Bootstrap y jQuery en local
-docs/             Notas para la documentación
+docs/             Notas para la documentación y páginas internas de prueba
+tools/            Script que genera las copias .js de los datos (Node.js)
 ```
 
 ## Abrir en local

@@ -1,0 +1,194 @@
+/* ==========================================================================
+   Noctua Automóviles · Carga de datos (coches y noticias) con jQuery
+   --------------------------------------------------------------------------
+   Los datos están en data/coches.json y data/noticias.json.
+
+   ¿Por qué hay también data/coches.js y data/noticias.js?
+   - En GitHub Pages la web se sirve por https:// y $.getJSON funciona.
+   - Si se abre index.html con doble clic (desde el ZIP), la dirección empieza
+     por file:// y el navegador BLOQUEA las peticiones AJAX a otros archivos
+     locales por seguridad. $.getJSON falla.
+   - Un archivo .js cargado con una etiqueta <script> sí se puede leer desde
+     file://. Por eso, en file:// (o si $.getJSON falla) cargamos la copia .js,
+     que guarda los mismos datos en la variable global window.NOCTUA_DATOS.
+   Las copias .js se generan con: node tools/generar-copias-js.js
+   ========================================================================== */
+
+const NoctuaDatos = (function () {
+  'use strict';
+
+  /* Ruta base de la web, calculada a partir de la ubicación de ESTE archivo
+     (…/js/datos.js). Así funciona igual desde index.html que desde una
+     página en una subcarpeta (como docs/). */
+  const rutaScript = document.currentScript.src;
+  const BASE = rutaScript.substring(0, rutaScript.lastIndexOf('/js/') + 1);
+
+  // Guardamos lo ya cargado para no pedir dos veces el mismo archivo
+  const cache = {};
+
+  /* Carga la copia .js insertando una etiqueta <script> en la página.
+     Devuelve una promesa de jQuery ($.Deferred). */
+  function cargarCopiaJs(nombre) {
+    const aplazado = $.Deferred();
+    const script = document.createElement('script');
+    script.src = BASE + 'data/' + nombre + '.js';
+    script.onload = function () {
+      const datos = window.NOCTUA_DATOS && window.NOCTUA_DATOS[nombre];
+      if (datos) {
+        aplazado.resolve(datos);
+      } else {
+        aplazado.reject();
+      }
+    };
+    script.onerror = function () {
+      aplazado.reject();
+    };
+    document.head.appendChild(script);
+    return aplazado.promise();
+  }
+
+  /* Carga un conjunto de datos ("coches" o "noticias").
+     En http/https: 1.º $.getJSON; 2.º, si falla, la copia .js.
+     En file://: directamente la copia .js.
+     Devuelve una promesa: quien la llama usa .done(function (datos) {…}). */
+  function cargar(nombre) {
+    if (cache[nombre]) {
+      return cache[nombre];
+    }
+
+    const aplazado = $.Deferred();
+
+    /* Si sabemos de antemano que estamos en file://, vamos directos a la copia
+       .js: $.getJSON fallaría seguro y dejaría errores rojos en la consola. */
+    if (window.location.protocol === 'file:') {
+      cache[nombre] = cargarCopiaJs(nombre)
+        .then(function (datos) {
+          NoctuaDatos.origen = 'js';
+          return datos;
+        }, function () {
+          return 'No se han podido cargar los datos de ' + nombre + '.';
+        });
+      return cache[nombre];
+    }
+
+    $.getJSON(BASE + 'data/' + nombre + '.json')
+      .done(function (datos) {
+        NoctuaDatos.origen = 'json';
+        aplazado.resolve(datos);
+      })
+      .fail(function () {
+        // El JSON no ha llegado (servidor caído, archivo con errores…): probamos con la copia .js
+        cargarCopiaJs(nombre)
+          .done(function (datos) {
+            NoctuaDatos.origen = 'js';
+            aplazado.resolve(datos);
+          })
+          .fail(function () {
+            aplazado.reject('No se han podido cargar los datos de ' + nombre + '.');
+          });
+      });
+
+    cache[nombre] = aplazado.promise();
+    return cache[nombre];
+  }
+
+
+  /* ---------- Utilidades para mostrar los datos ---------- */
+
+  /* Formatea un número según la norma de la RAE: sin separador hasta 4 cifras
+     (9800) y, desde 5 cifras, grupos de tres separados por un espacio fino
+     que no se parte al final de línea (244 900). Decimales con coma (3,4). */
+  function formatearNumero(numero) {
+    const partes = String(numero).split('.');
+    let entero = partes[0];
+    if (entero.length > 4) {
+      entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+    return partes.length > 1 ? entero + ',' + partes[1] : entero;
+  }
+
+  function formatearPrecio(precio) {
+    return formatearNumero(precio) + ' €'; // espacio que no se parte entre la cifra y el símbolo
+  }
+
+  /* Convierte "2026-11-28" en "28 de noviembre de 2026" */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+    'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function formatearFecha(fechaIso) {
+    const [anio, mes, dia] = fechaIso.split('-').map(Number);
+    return dia + ' de ' + MESES[mes - 1] + ' de ' + anio;
+  }
+
+  /* Cada foto existe en dos tamaños: archivo-800.webp y archivo-1600.webp.
+     Esta función crea la etiqueta <img> con srcset para que el navegador
+     elija el tamaño adecuado, y con carga diferida (lazy loading). */
+  function crearImagen(foto, tamanos) {
+    return $('<img>', {
+      src: BASE + foto.archivo + '-800.webp',
+      srcset: BASE + foto.archivo + '-800.webp 800w, ' + BASE + foto.archivo + '-1600.webp 1600w',
+      sizes: tamanos || '(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw',
+      alt: foto.alt,
+      loading: 'lazy',
+      decoding: 'async'
+    })
+      /* width y height van con .attr() y no dentro del objeto de arriba:
+         ahí jQuery llamaría a sus métodos .width() y .height(), que ponen un
+         estilo en línea (height: 533px) y deforman la foto. Como atributos,
+         solo indican la proporción para reservar el hueco antes de cargarla. */
+      .attr({ width: 800, height: 533 });
+  }
+
+  /* Crea la tarjeta de un coche (la usan el inicio y el catálogo).
+     Usamos .text() en lugar de concatenar HTML: así ningún texto de los
+     datos se interpreta como código. */
+  function crearTarjetaCoche(coche) {
+    const $tarjeta = $('<article>', { class: 'tarjeta-coche' });
+
+    $('<div>', { class: 'tarjeta-coche__imagen' })
+      .append(crearImagen(coche.fotos[0]))
+      .appendTo($tarjeta);
+
+    const $cuerpo = $('<div>', { class: 'tarjeta-coche__cuerpo' }).appendTo($tarjeta);
+    $('<p>', { class: 'tarjeta-coche__marca' })
+      .text(coche.marca + ' · ' + coche.estado + (coche.kilometros ? ', ' + formatearNumero(coche.kilometros) + ' km' : ''))
+      .appendTo($cuerpo);
+
+    $('<h3>', { class: 'tarjeta-coche__modelo' })
+      .append($('<a>', { class: 'tarjeta-coche__enlace', href: BASE + 'coche.html?id=' + coche.id }).text(coche.modelo))
+      .appendTo($cuerpo);
+
+    const $datos = $('<dl>', { class: 'tarjeta-coche__datos' }).appendTo($cuerpo);
+    [
+      ['Potencia', formatearNumero(coche.potencia) + ' CV'],
+      // toFixed(1): siempre un decimal, para que 3 se lea "3,0 s"
+      ['0-100 km/h', formatearNumero(coche.aceleracion.toFixed(1)) + ' s'],
+      ['Punta', formatearNumero(coche.velocidadMaxima) + ' km/h']
+    ].forEach(function (dato) {
+      $('<div>')
+        .append($('<dt>').text(dato[0]))
+        .append($('<dd>', { class: 'cifra' }).text(dato[1]))
+        .appendTo($datos);
+    });
+
+    $('<div>', { class: 'tarjeta-coche__pie' })
+      .append($('<span>', { class: 'tarjeta-coche__precio cifra' }).text(formatearPrecio(coche.precio)))
+      .append($('<span>', { class: 'tarjeta-coche__etiqueta' }).text(coche.tipo))
+      .appendTo($cuerpo);
+
+    return $tarjeta;
+  }
+
+  // Lo que el resto de archivos pueden usar
+  return {
+    base: BASE,
+    origen: null, // 'json' o 'js': de dónde salieron los datos
+    cargar: cargar,
+    coches: function () { return cargar('coches'); },
+    noticias: function () { return cargar('noticias'); },
+    formatearNumero: formatearNumero,
+    formatearPrecio: formatearPrecio,
+    formatearFecha: formatearFecha,
+    crearImagen: crearImagen,
+    crearTarjetaCoche: crearTarjetaCoche
+  };
+})();

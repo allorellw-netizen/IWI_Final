@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba de datos | Noctua Automóviles</title>
+  <meta name="description" content="Página interna que comprueba la carga de coches y noticias desde los archivos JSON de Noctua Automóviles.">
+  <!-- Página interna de pruebas: que no la indexen los buscadores -->
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="only light">
+  <link rel="icon" href="../img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+  <!-- Estilos solo de esta página de pruebas -->
+  <style>
+    .aviso-origen { padding: 1rem 1.25rem; border-radius: var(--radio); background: var(--blanco); border-left: 4px solid var(--naranja); }
+    .lista-noticias { list-style: none; padding: 0; }
+    .lista-noticias li { padding: 1rem 0; border-bottom: 1px solid var(--niebla); }
+  </style>
+</head>
+<body>
+  <main class="container-xxl seccion">
+    <img src="../img/marca/noctua-logo-oscuro.svg" alt="Noctua Automóviles" width="344" height="72">
+    <h1 class="mt-5">Prueba de carga de datos</h1>
+    <p class="entradilla">Esta página comprueba que <code>js/datos.js</code> lee los coches y las noticias. Ábrela con doble clic y también desde GitHub Pages: en los dos casos debe mostrar los mismos datos.</p>
+
+    <!-- Aquí se escribe de dónde salieron los datos: JSON o copia .js -->
+    <p class="aviso-origen" id="origen" aria-live="polite">Cargando datos…</p>
+
+    <h2 class="mt-5 mb-4">Coches (<span id="total-coches">0</span>)</h2>
+    <div class="row g-4" id="lista-coches"></div>
+
+    <h2 class="mt-5 mb-3">Noticias (<span id="total-noticias">0</span>)</h2>
+    <ul class="lista-noticias" id="lista-noticias"></ul>
+  </main>
+
+  <script src="../vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="../js/datos.js"></script>
+  <script>
+    $(function () {
+      'use strict';
+
+      // $.when espera a que terminen las dos cargas (coches y noticias)
+      $.when(NoctuaDatos.coches(), NoctuaDatos.noticias())
+        .done(function (coches, noticias) {
+          const $origen = $('#origen');
+          if (NoctuaDatos.origen === 'json') {
+            $origen.text('Datos leídos con $.getJSON desde los archivos JSON (la página se está sirviendo por http o https).');
+          } else {
+            $origen.text('Datos leídos desde la copia .js, porque la página se ha abierto con doble clic (file://) y el navegador bloquea $.getJSON.');
+          }
+
+          // Una tarjeta por coche, dentro de la rejilla de Bootstrap
+          $('#total-coches').text(coches.length);
+          $.each(coches, function (i, coche) {
+            $('<div>', { class: 'col-12 col-md-6 col-lg-4' })
+              .append(NoctuaDatos.crearTarjetaCoche(coche))
+              .appendTo('#lista-coches');
+          });
+
+          // Las noticias, solo con fecha, categoría y título
+          $('#total-noticias').text(noticias.length);
+          $.each(noticias, function (i, noticia) {
+            $('<li>')
+              .append($('<p>', { class: 'texto-secundario mb-1' })
+                .text(NoctuaDatos.formatearFecha(noticia.fecha) + ' · ' + noticia.categoria))
+              .append($('<strong>').text(noticia.titulo))
+              .appendTo('#lista-noticias');
+          });
+        })
+        .fail(function (mensaje) {
+          $('#origen').text(mensaje);
+        });
+    });
+  </script>
+</body>
+</html>

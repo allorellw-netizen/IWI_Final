@@ -23,8 +23,11 @@ AJAX a otros archivos locales, así que $.getJSON falla.
 
 Para que la web funcione igual, cada archivo JSON tiene una copia en
 formato JavaScript con los mismos datos (por ejemplo, data/coches.js).
-Si $.getJSON falla, la web usa automáticamente esa copia.
-En GitHub Pages, los datos se cargan siempre desde los archivos JSON.
+Al abrir la web con doble clic, la web usa automáticamente esa copia.
+En GitHub Pages, los datos se cargan desde los archivos JSON.
+
+Las copias .js se generan a partir de los JSON con Node.js:
+  node tools/generar-copias-js.js
 
 CONTENIDO DE LAS CARPETAS
 
@@ -35,7 +38,9 @@ CONTENIDO DE LAS CARPETAS
   img/                       Imágenes (WebP), logo y favicon
   fonts/                     Tipografías en local
   vendor/                    Bootstrap 5.3.9 y jQuery 3.7.1 (licencia MIT)
-  docs/                      Notas para la documentación
+  docs/                      Notas para la documentación y páginas
+                             internas de prueba
+  tools/                     Script que genera las copias .js de los datos
 
 Proyecto académico. El concesionario y sus datos de contacto son
 ficticios. Las marcas y los modelos de coches pertenecen a sus

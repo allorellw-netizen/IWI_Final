@@ -1,12 +1,990 @@
 /* ==========================================================================
-   Noctua Automóviles · Hoja de estilos propia
-   Se carga DESPUÉS de Bootstrap para poder personalizarlo.
-   En la fase 1 aquí irán: variables de color y tipografía, componentes
-   propios (botones, tarjetas, cabecera, pie) y las animaciones.
+   Noctua Automóviles · Hoja de estilos propia (versión 2: "de día")
+   Se carga DESPUÉS de Bootstrap: Bootstrap aporta la rejilla y utilidades,
+   y aquí damos a la web su identidad (colores, tipografía y componentes).
+
+   Índice
+    1. Tipografías (@font-face, en local)
+    2. Variables de diseño
+    3. Base
+    4. Utilidades propias
+    5. Botones y enlaces
+    6. Cabecera y menú de navegación
+    7. Portada (hero) a pantalla completa
+    8. Secciones de la página de inicio
+    9. Tarjeta de coche (se genera desde coches.json con js/datos.js)
+   10. Pie de página
+   11. Movimiento reducido (prefers-reduced-motion)
    ========================================================================== */
 
-/* Fondo casi negro provisional, para ver que este archivo se aplica */
+
+/* 1. TIPOGRAFÍAS ===========================================================
+   Fuentes variables: un solo archivo .woff2 contiene todos los grosores.
+   Están en fonts/ para que funcionen sin internet desde el ZIP.
+   Origen: Google Fonts · Licencia SIL Open Font License 1.1               */
+
+/* Syne: titulares. Letras anchas y con mucha personalidad en los grosores altos */
+@font-face {
+  font-family: "Syne";
+  src: url("../fonts/syne-variable.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap; /* muestra el texto con la fuente del sistema mientras carga */
+}
+
+/* Plus Jakarta Sans: texto. Moderna, redonda y muy legible */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/plus-jakarta-sans-variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* 2. VARIABLES DE DISEÑO ===================================================
+   Todo el diseño sale de estas variables: si cambiamos el naranja aquí,
+   cambia en toda la web.                                                  */
+:root {
+  /* Forzamos el esquema claro: la web se ve igual aunque el dispositivo
+     esté en modo oscuro (y evita que Chrome en Android la oscurezca solo). */
+  color-scheme: only light;
+
+  /* Paleta: fondos claros, tinta casi negra y un único acento naranja,
+     el de los ojos de la lechuza (y el del Lamborghini de la portada). */
+  --papel: #F5F6F7;         /* fondo general */
+  --blanco: #FFFFFF;        /* tarjetas y cabecera sólida */
+  --niebla: #E6E8EB;        /* bordes y separadores */
+  --gris: #5E6470;          /* texto secundario (5,9:1 sobre blanco) */
+  --tinta: #12141A;         /* texto principal y secciones oscuras */
+  --grafito: #23262F;       /* superficies sobre tinta */
+  --naranja: #FF8A1F;       /* acento: fondos de botón, detalles */
+  --naranja-texto: #B85407; /* naranja oscurecido para texto sobre claro (4,9:1) */
+
+  /* Tipografía */
+  --fuente-titulo: "Syne", "Arial Black", system-ui, sans-serif;
+  --fuente-texto: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Escala tipográfica fluida: clamp(mínimo, preferido, máximo).
+     El tamaño crece con el ancho de la pantalla (vw) sin pasar de los límites. */
+  --t-portada: clamp(2.75rem, 1rem + 7.4vw, 7.75rem);
+  --t-h1: clamp(2.25rem, 1.3rem + 3.6vw, 4.75rem);
+  --t-h2: clamp(1.85rem, 1.2rem + 2.4vw, 3.4rem);
+  --t-h3: clamp(1.3rem, 1.15rem + 0.6vw, 1.75rem);
+  --t-texto: 1.0625rem;   /* 17 px */
+  --t-pequeno: 0.875rem;  /* 14 px */
+
+  /* Espaciado y forma */
+  --espacio-seccion: clamp(4.5rem, 2.5rem + 8vw, 10rem);
+  --margen-lateral: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+  --radio: 14px;            /* tarjetas e imágenes */
+  --radio-pildora: 999px;   /* botones: redondos como los ojos del logo */
+  --altura-cabecera: 76px;
+
+  /* Movimiento: una curva de aceleración suave, común a toda la web */
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Adaptamos las variables de Bootstrap a nuestra paleta */
+  --bs-body-bg: var(--papel);
+  --bs-body-color: var(--tinta);
+  --bs-body-font-family: var(--fuente-texto);
+  --bs-body-font-size: var(--t-texto);
+  --bs-body-line-height: 1.65;
+  --bs-border-color: var(--niebla);
+  --bs-link-color: var(--tinta);
+  --bs-link-color-rgb: 18, 20, 26;
+  --bs-link-hover-color: var(--naranja-texto);
+  --bs-link-hover-color-rgb: 184, 84, 7;
+  --bs-emphasis-color: var(--tinta);
+  --bs-secondary-color: var(--gris);
+}
+
+
+/* 3. BASE ================================================================= */
+html {
+  scroll-padding-top: var(--altura-cabecera); /* las anclas no quedan bajo la cabecera fija */
+}
+
 body {
-  background-color: #0b0b0d;
-  color: #f2f0eb;
+  background-color: var(--papel);
+  color: var(--tinta);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Bloquea el scroll del fondo mientras el menú móvil está abierto */
+body.menu-abierto {
+  overflow: hidden;
+}
+
+h1, h2, h3, h4,
+.titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-wrap: balance; /* reparte las líneas de los títulos (si el navegador lo admite) */
+}
+
+h1 { font-size: var(--t-h1); font-weight: 800; }
+h2 { font-size: var(--t-h2); }
+h3 { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.01em; }
+
+p {
+  max-width: 68ch; /* líneas de menos de 80 caracteres: más legibles */
+}
+
+a {
+  text-underline-offset: 0.2em;
+  transition: color 0.25s var(--curva);
+}
+
+/* Foco visible solo al navegar con teclado (no al hacer clic con el ratón) */
+:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--naranja);
+  color: var(--tinta);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+code {
+  color: var(--naranja-texto);
+}
+
+/* Enlace "Saltar al contenido": invisible hasta que recibe el foco con el tabulador */
+.saltar {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2000;
+  padding: 0.75rem 1.25rem;
+  background: var(--naranja);
+  color: var(--tinta);
+  font-weight: 700;
+  border-radius: var(--radio-pildora);
+  transform: translateY(-200%);
+  transition: transform 0.2s var(--curva);
+}
+.saltar:focus {
+  transform: translateY(0);
+  color: var(--tinta);
+}
+
+
+/* 4. UTILIDADES PROPIAS =================================================== */
+
+/* Bootstrap deja solo 12 px a los lados del contenedor: ampliamos ese margen
+   (Bootstrap calcula el relleno lateral con la variable --bs-gutter-x) */
+.container-xxl {
+  --bs-gutter-x: calc(var(--margen-lateral) * 2);
+}
+
+.seccion {
+  padding-block: var(--espacio-seccion);
+}
+
+/* Sección en tinta, para dar ritmo entre secciones claras */
+.seccion--tinta {
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+.texto-secundario {
+  color: var(--gris);
+}
+
+/* Entradilla: párrafo grande bajo un título */
+.entradilla {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.55;
+  color: var(--gris);
+}
+
+/* Datos numéricos: cifras de igual ancho para que no "bailen" al animarse */
+.cifra {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* 5. BOTONES Y ENLACES =====================================================
+   Mínimo 44 px de alto: tamaño táctil recomendado (WCAG 2.5.5).          */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.8rem 1.9rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radio-pildora);
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.3s var(--curva), color 0.3s var(--curva),
+              border-color 0.3s var(--curva), transform 0.3s var(--curva);
+}
+
+.boton:active {
+  transform: scale(0.97); /* pequeña respuesta física al pulsar */
+}
+
+/* Principal: tinta sobre naranja (contraste 7,8:1) */
+.boton--principal {
+  background: var(--naranja);
+  color: var(--tinta);
+}
+.boton--principal:hover,
+.boton--principal:focus-visible {
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+/* Contorno oscuro, para fondos claros */
+.boton--contorno {
+  background: transparent;
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+.boton--contorno:hover,
+.boton--contorno:focus-visible {
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+/* Contorno blanco, para fondos oscuros o fotos */
+.boton--claro {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: var(--blanco);
+}
+.boton--claro:hover,
+.boton--claro:focus-visible {
+  background: var(--blanco);
+  border-color: var(--blanco);
+  color: var(--tinta);
+}
+
+/* Enlace de texto con línea naranja que se rellena al pasar por encima */
+.enlace-linea {
+  display: inline-block;
+  padding-block: 0.5rem; /* amplía la zona táctil */
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  background: linear-gradient(var(--naranja), var(--naranja)) no-repeat left bottom 0.3rem / 100% 2px;
+  transition: background-size 0.35s var(--curva);
+}
+.enlace-linea:hover,
+.enlace-linea:focus-visible {
+  background-size: 100% 0.5em; /* la línea crece y se convierte en un subrayado de rotulador */
+  color: inherit;
+}
+
+
+/* 6. CABECERA Y MENÚ =======================================================
+   Encima de la foto de portada es transparente con texto blanco; al bajar,
+   jQuery le añade .cabecera--solida y pasa a fondo blanco con texto tinta. */
+.cabecera {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1000;
+  height: var(--altura-cabecera);
+  color: var(--blanco);
+  transition: color 0.4s var(--curva);
+}
+
+/* Fondo de la cabecera en un pseudoelemento. Motivo: si el desenfoque
+   (backdrop-filter) estuviera en la propia cabecera, el menú móvil, que es
+   position: fixed y está dentro de ella, quedaría encerrado en sus 76 px. */
+.cabecera::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 0 var(--niebla);
+  opacity: 0;
+  transition: opacity 0.4s var(--curva);
+}
+
+/* Desenfoque del fondo solo si el navegador lo admite (Safari necesita -webkit-) */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .cabecera::before {
+    background-color: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    backdrop-filter: saturate(1.6) blur(16px);
+  }
+}
+
+.cabecera--solida {
+  color: var(--tinta);
+}
+.cabecera--solida::before {
+  opacity: 1;
+}
+
+.cabecera__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.marca {
+  position: relative;
+  z-index: 2; /* queda por encima del menú móvil abierto */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.marca img {
+  display: block;
+  width: auto;
+  height: 38px;
+}
+
+/* Hay dos versiones del logo y se muestra una u otra según el fondo */
+.marca__logo--oscuro,
+.cabecera--solida .marca__logo--claro {
+  display: none !important;
+}
+.cabecera--solida .marca__logo--oscuro {
+  display: block !important;
+}
+
+/* Botón hamburguesa (solo en móvil y tablet) */
+.boton-menu {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Las dos líneas de la hamburguesa: un span y su ::after */
+.boton-menu__icono,
+.boton-menu__icono::after {
+  display: block;
+  width: 28px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.4s var(--curva);
+}
+.boton-menu__icono {
+  position: relative;
+  transform: translateY(-4px);
+}
+.boton-menu__icono::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+}
+
+/* Con el menú abierto, las dos líneas giran y forman una X */
+.menu-abierto .boton-menu__icono {
+  transform: translateY(0) rotate(45deg);
+}
+.menu-abierto .boton-menu__icono::after {
+  transform: translateY(-8px) rotate(-90deg);
+}
+
+/* Con el menú abierto el fondo es tinta: logo claro y X blanca aunque la cabecera sea sólida */
+.menu-abierto .cabecera {
+  color: var(--blanco);
+}
+.menu-abierto .cabecera .marca__logo--claro {
+  display: block !important;
+}
+.menu-abierto .cabecera .marca__logo--oscuro {
+  display: none !important;
+}
+
+/* Panel de navegación: en móvil ocupa toda la pantalla */
+.navegacion {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--altura-cabecera) + 2rem) var(--margen-lateral) 2rem;
+  background: var(--tinta);
+  color: var(--blanco);
+  overflow-y: auto;
+  /* Oculto: solo animamos opacity (fluido) y visibility (lo saca del tabulador) */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s var(--curva), visibility 0s linear 0.45s;
+}
+.menu-abierto .navegacion {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s var(--curva), visibility 0s;
+}
+
+.navegacion__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navegacion__enlace {
+  display: block;
+  padding-block: 0.45rem;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 1.3rem + 3.5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-decoration: none;
+  /* Cada enlace entra desde abajo, uno detrás de otro (retardo en --i) */
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: opacity 0.5s var(--curva), transform 0.5s var(--curva), color 0.25s;
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.menu-abierto .navegacion__enlace {
+  opacity: 1;
+  transform: none;
+}
+.navegacion__enlace:hover,
+.navegacion__enlace[aria-current="page"] {
+  color: var(--naranja);
+}
+
+.navegacion__pie {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--t-pequeno);
+}
+.navegacion__pie a:not(.boton) {
+  color: var(--blanco);
+}
+
+/* ESCRITORIO (≥ 992 px): el menú deja de ser un panel y se coloca en línea */
+@media (min-width: 992px) {
+  .boton-menu {
+    display: none;
+  }
+
+  .navegacion {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 2.25rem;
+    padding: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  .navegacion__lista {
+    display: flex;
+    gap: 1.9rem;
+  }
+
+  .navegacion__enlace {
+    position: relative;
+    padding-block: 0.75rem; /* zona de clic de 44 px de alto */
+    font-family: var(--fuente-texto);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    opacity: 1;
+    transform: none;
+    transition: color 0.25s;
+  }
+
+  /* Línea naranja bajo el enlace: aparece al pasar el ratón y se queda en la página actual */
+  .navegacion__enlace::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.35rem;
+    height: 2px;
+    background: var(--naranja);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--curva);
+  }
+  .navegacion__enlace:hover::after,
+  .navegacion__enlace[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  .navegacion__enlace:hover,
+  .navegacion__enlace[aria-current="page"] {
+    color: inherit;
+  }
+
+  .navegacion__pie {
+    margin: 0;
+  }
+  /* En escritorio, del pie del menú solo se ve el botón de reservar */
+  .navegacion__contacto {
+    display: none;
+  }
+  .navegacion__pie .boton {
+    min-height: 46px;
+    padding: 0.6rem 1.4rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* Portátiles pequeños (992 a 1199 px): apretamos un poco el menú para que quepa */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .marca img {
+    height: 34px;
+  }
+  .navegacion {
+    gap: 1.5rem;
+  }
+  .navegacion__lista {
+    gap: 1.2rem;
+  }
+  .navegacion__enlace {
+    font-size: 0.9rem;
+  }
+}
+
+
+/* 7. PORTADA (HERO) ========================================================
+   Foto a pantalla completa con el titular abajo, sobre el asfalto.       */
+.portada {
+  position: relative;
+  display: flex;          /* el contenido se estira a todo el alto (align-items: stretch) */
+  min-height: 100vh;      /* respaldo para navegadores antiguos */
+  min-height: 100svh;     /* alto real visible en móviles (sin la barra del navegador) */
+  padding-block: calc(var(--altura-cabecera) + clamp(1.5rem, 1rem + 2vw, 3rem)) clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
+  overflow: hidden;
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+/* La foto ocupa todo el fondo (object-fit: cover recorta sin deformar) */
+.portada__foto,
+.portada__foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portada__foto img {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* ANIMACIÓN DE ENTRADA (solo CSS, sin JavaScript)
+   Con animation-fill-mode "both" el elemento parte del estado "from"
+   y se queda en el "to". Si las animaciones se desactivan
+   (prefers-reduced-motion), todo aparece directamente en su sitio. */
+@keyframes portada-alejar {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+@keyframes portada-subir {
+  from { transform: translateY(105%); }
+  to   { transform: none; }
+}
+@keyframes portada-aparecer {
+  from { opacity: 0; transform: translateY(1rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+.portada__foto img {
+  animation: portada-alejar 2.2s var(--curva) both;
+}
+
+/* Degradado para que el texto blanco se lea sobre cualquier parte de la foto */
+.portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(18, 20, 26, 0.55) 0%, rgba(18, 20, 26, 0) 22%),
+    linear-gradient(0deg, rgba(18, 20, 26, 0.88) 0%, rgba(18, 20, 26, 0.35) 42%, rgba(18, 20, 26, 0) 65%);
+}
+
+.portada__contenido {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* titular arriba, bloque de acciones abajo */
+  gap: 2rem;
+}
+
+.portada__titulo {
+  margin: 0;
+  font-size: clamp(3rem, 1.2rem + 5.4vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+/* Cada línea del titular está en un span que entra desde abajo */
+.portada__linea {
+  display: block;
+  overflow: hidden;        /* "máscara": la línea aparece como si saliera de una ranura */
+  padding-bottom: 0.1em;   /* deja sitio a los rasgos descendentes (p, q) */
+}
+/* La línea sube desde abajo; la segunda, 0,12 s más tarde */
+.portada__linea > span {
+  display: block;
+  animation: portada-subir 1.1s var(--curva) 0.2s both;
+}
+.portada__linea:nth-child(2) > span {
+  animation-delay: 0.32s;
+}
+
+.portada__abajo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem 3rem;
+}
+
+.portada__abajo {
+  animation: portada-aparecer 0.9s var(--curva) 0.7s both;
+}
+
+.portada__texto {
+  max-width: 30rem;
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.portada__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Qué coche sale en la foto y dónde estamos */
+.portada__pie {
+  margin: 0;
+  font-size: var(--t-pequeno);
+  line-height: 1.6;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.75);
+}
+.portada__pie strong {
+  color: var(--blanco);
+  font-weight: 600;
+}
+
+/* Móvil y tablet: sin el pie de foto, para dejar menos texto sobre la imagen */
+@media (max-width: 991.98px) {
+  .portada__pie {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .portada__foto img {
+    object-position: 50% 50%;
+  }
+  .portada__acciones .boton {
+    flex: 1 1 100%; /* botones a todo el ancho: más fáciles de pulsar */
+  }
+}
+
+
+/* 8. SECCIONES DE INICIO =================================================== */
+
+/* Presentación: frase grande a la izquierda, texto a la derecha */
+.presentacion__frase {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: 700;
+}
+
+/* Fila de marcas con las que trabajamos */
+.marcas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin: 0;
+  padding: 2.5rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--niebla);
+}
+.marcas li {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.2rem, 1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  color: var(--gris);
+}
+
+
+/* 9. TARJETA DE COCHE =================================================== */
+.tarjeta-coche {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--blanco);
+  border-radius: var(--radio);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(18, 20, 26, 0.06), 0 8px 24px rgba(18, 20, 26, 0.06);
+  transition: box-shadow 0.4s var(--curva), transform 0.4s var(--curva);
+}
+
+/* Elevación al pasar el ratón: solo en dispositivos con ratón (en móvil no hay hover) */
+@media (hover: hover) {
+  .tarjeta-coche:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 2px 4px rgba(18, 20, 26, 0.06), 0 18px 40px rgba(18, 20, 26, 0.12);
+  }
+  .tarjeta-coche:hover .tarjeta-coche__imagen img {
+    transform: scale(1.04);
+  }
+}
+
+.tarjeta-coche__imagen {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--niebla);
+}
+.tarjeta-coche__imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--curva);
+}
+
+.tarjeta-coche__cuerpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.tarjeta-coche__marca {
+  margin-bottom: 0.15rem;
+  color: var(--gris);
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+}
+
+.tarjeta-coche__modelo {
+  margin-bottom: 1.25rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+/* Tres datos clave en fila */
+.tarjeta-coche__datos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--niebla);
+}
+.tarjeta-coche__datos dt {
+  font-weight: 500;
+  color: var(--gris);
+  font-size: 0.8rem;
+}
+.tarjeta-coche__datos dd {
+  margin: 0;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.tarjeta-coche__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+}
+.tarjeta-coche__precio {
+  font-size: 1.2rem;
+}
+
+/* Etiqueta con el tipo de coche (Deportivo, SUV…) */
+.tarjeta-coche__etiqueta {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--niebla);
+  border-radius: 999px;
+  color: var(--gris);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Toda la tarjeta es clicable: el enlace del modelo se estira sobre ella */
+.tarjeta-coche__enlace {
+  color: inherit;
+  text-decoration: none;
+}
+.tarjeta-coche__enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* Con el teclado, el foco se dibuja alrededor de toda la tarjeta.
+   :has() = "la tarjeta que contiene un enlace con foco de teclado" */
+.tarjeta-coche__enlace:focus-visible {
+  outline: none;
+}
+.tarjeta-coche:has(.tarjeta-coche__enlace:focus-visible) {
+  outline: 3px solid var(--naranja);
+  outline-offset: 4px;
+}
+
+
+/* 10. PIE DE PÁGINA ======================================================== */
+.pie {
+  padding-block: 5rem 2rem;
+  background: var(--tinta);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.95rem;
+}
+
+/* Llamada a la acción grande al principio del pie */
+.pie__llamada {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-bottom: 4.5rem;
+  padding-bottom: 4rem;
+  border-bottom: 1px solid var(--grafito);
+}
+.pie__llamada h2 {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--blanco);
+}
+
+.pie__logo {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+}
+.pie__logo img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.pie__titulo {
+  margin-bottom: 1rem;
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--blanco);
+}
+
+.pie__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pie__lista li + li {
+  margin-top: 0.35rem;
+}
+.pie__lista a {
+  display: inline-block;
+  padding-block: 0.3rem;
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+}
+.pie__lista a:hover,
+.pie__lista a:focus-visible {
+  color: var(--naranja);
+}
+
+address {
+  margin: 0;
+  font-style: normal;
+}
+
+.pie__legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--grafito);
+  font-size: var(--t-pequeno);
+}
+.pie__legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pie__legal a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+.pie__legal a:hover {
+  color: var(--naranja);
+}
+
+.pie__academico {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+
+/* 11. MOVIMIENTO REDUCIDO ==================================================
+   Si el usuario ha pedido al sistema menos animaciones, las desactivamos. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

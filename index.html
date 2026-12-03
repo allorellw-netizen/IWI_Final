@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="light">
 <head>
   <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
   <meta charset="utf-8">
@@ -7,7 +7,17 @@
 
   <!-- SEO: título y descripción propios de cada página -->
   <title>Noctua Automóviles | Deportivos y coches de lujo en Madrid</title>
-  <meta name="description" content="Noctua Automóviles, concesionario boutique de deportivos y coches de lujo en Madrid. Página en construcción.">
+  <meta name="description" content="Concesionario boutique de deportivos y coches de lujo en el barrio de Salamanca, Madrid. Porsche, Ferrari, Lamborghini, McLaren y más, seleccionados uno a uno.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
 
   <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
   <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
@@ -15,13 +25,177 @@
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-  <main class="container py-5">
-    <h1>Noctua Automóviles</h1>
-    <p>Página en construcción (fase 0). Esta página solo comprueba que las librerías cargan bien.</p>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-    <!-- jQuery escribirá aquí el resultado de la comprobación -->
-    <ul id="comprobacion" class="list-unstyled"></ul>
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <header class="cabecera">
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html">Reservar prueba</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <!-- PORTADA: foto a pantalla completa -->
+    <section class="portada" aria-labelledby="titulo-portada">
+      <!-- <picture>: el navegador elige la foto según la pantalla.
+           En móvil, un recorte vertical; en el resto, el tamaño adecuado (srcset + sizes).
+           Es la imagen principal, así que NO lleva lazy loading y tiene prioridad alta. -->
+      <picture class="portada__foto">
+        <source media="(max-width: 767.98px)" srcset="img/portada/portada-lamborghini-movil.webp" type="image/webp">
+        <img src="img/portada/portada-lamborghini-1600.webp"
+             srcset="img/portada/portada-lamborghini-1024.webp 1024w,
+                     img/portada/portada-lamborghini-1600.webp 1600w,
+                     img/portada/portada-lamborghini-2400.webp 2400w"
+             sizes="100vw"
+             width="1600" height="1067"
+             alt="Lamborghini Aventador naranja aparcado en una calle con edificios de piedra"
+             fetchpriority="high">
+      </picture>
+
+      <!-- Arriba el titular y abajo, sobre el asfalto, el texto y los botones: el coche queda libre en el centro -->
+      <div class="container-xxl portada__contenido">
+        <h1 class="portada__titulo" id="titulo-portada">
+          <span class="portada__linea"><span>Vemos lo que</span></span>
+          <span class="portada__linea"><span>otros no ven.</span></span>
+        </h1>
+        <div class="portada__abajo">
+          <div>
+            <p class="portada__texto">Deportivos y coches de lujo seleccionados uno a uno en Madrid. Revisados, con garantía y listos para la carretera.</p>
+            <div class="portada__acciones">
+              <a class="boton boton--principal" href="catalogo.html">Ver el catálogo</a>
+              <a class="boton boton--claro" href="contacto.html">Reservar una prueba</a>
+            </div>
+          </div>
+          <p class="portada__pie">En la foto: <strong>Lamborghini Aventador</strong><br>Calle de Jorge Juan, 47, Madrid</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRESENTACIÓN (provisional; en la fase 3 se añaden coches destacados y novedades) -->
+    <section class="seccion" aria-labelledby="titulo-presentacion">
+      <div class="container-xxl">
+        <div class="row gy-4 align-items-end mb-5 pb-lg-4">
+          <div class="col-lg-6">
+            <h2 class="presentacion__frase" id="titulo-presentacion">Pocos coches, elegidos uno a uno.</h2>
+          </div>
+          <div class="col-lg-5 offset-lg-1">
+            <p class="entradilla">No tenemos cien coches en exposición. Tenemos los que de verdad merecen la pena: con historial completo, revisados en nuestro taller y listos para entregarte en casa.</p>
+            <a class="enlace-linea" href="nosotros.html">Conoce Noctua</a>
+          </div>
+        </div>
+
+        <!-- Marcas con las que trabajamos -->
+        <ul class="marcas" aria-label="Marcas con las que trabajamos">
+          <li>Porsche</li>
+          <li>Ferrari</li>
+          <li>Lamborghini</li>
+          <li>McLaren</li>
+          <li>Audi Sport</li>
+          <li>Mercedes-AMG</li>
+        </ul>
+      </div>
+    </section>
   </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>¿Lo pruebas en persona?</h2>
+        <a class="boton boton--principal" href="contacto.html">Reservar una prueba</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Explora</h2>
+          <ul class="pie__lista">
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="comparador.html">Comparador</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Visítanos</h2>
+          <address class="pie__lista">
+            Calle de Jorge Juan,&nbsp;47<br>
+            28001 Madrid
+          </address>
+          <ul class="pie__lista mt-2">
+            <li><a href="contacto.html">Cómo llegar</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes<br>10:00 a 20:00</li>
+            <li>Sábados<br>10:00 a 14:00</li>
+            <li>Domingos, con cita previa</li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
 
   <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
   <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
