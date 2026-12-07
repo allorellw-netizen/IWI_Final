@@ -16,9 +16,10 @@
    10. Tarjeta de noticia (se genera desde noticias.json con js/datos.js)
    11. Formularios (campos, pastillas y deslizadores)
    12. Catálogo (filtros y resultados)
-   13. Pie de página
-   14. Animaciones al hacer scroll (data-animar)
-   15. Movimiento reducido (prefers-reduced-motion)
+   13. Ficha de coche (galería, colores, cifras, historia y reserva)
+   14. Pie de página
+   15. Animaciones al hacer scroll (data-animar)
+   16. Movimiento reducido (prefers-reduced-motion)
    ========================================================================== */
 
 
@@ -194,6 +195,11 @@ code {
 .seccion--tinta {
   background: var(--tinta);
   color: var(--blanco);
+}
+
+/* Sección en blanco, para separar un bloque del fondo papel sin oscurecerlo */
+.seccion--blanca {
+  background: var(--blanco);
 }
 
 .texto-secundario {
@@ -1247,6 +1253,108 @@ code {
   cursor: pointer;
 }
 
+/* Etiqueta encima de cada campo */
+.form-label {
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+/* Área de texto: varias líneas, así que esquinas redondeadas en vez de píldora */
+textarea.campo {
+  min-height: 7rem;
+  border-radius: var(--radio);
+  resize: vertical;
+}
+
+/* Casilla de verificación de Bootstrap con nuestros colores (en vez del azul) */
+.form-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-left: 0;
+}
+.form-check .form-check-input {
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0.1rem 0 0;
+  border: 1.5px solid var(--gris);
+  cursor: pointer;
+}
+.form-check-input:checked {
+  border-color: var(--tinta);
+  background-color: var(--tinta);
+}
+.form-check-input:focus {
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 0.25rem rgba(255, 138, 31, 0.35);
+}
+.form-check-label {
+  cursor: pointer;
+}
+
+/* Campo con error (lo pone js/formularios.js). No usamos .is-invalid de
+   Bootstrap porque añade iconos rojos que no son de nuestra paleta. El error
+   va en naranja oscuro (4,9:1) y siempre con un texto que explica qué falla. */
+.campo--error,
+.campo--error:hover,
+.form-check-input.campo--error {
+  border-color: var(--naranja-texto);
+}
+.campo--error:focus {
+  border-color: var(--naranja-texto);
+}
+.campo-error {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.45rem 0 0;
+  color: var(--naranja-texto);
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* Signo de exclamación en un círculo delante del mensaje */
+.campo-error::before {
+  content: "!";
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--naranja-texto);
+  color: var(--blanco);
+  font-size: 0.75rem;
+}
+.campo-error[hidden] {
+  display: none;
+}
+
+/* Resumen de errores arriba del formulario */
+.formulario__aviso {
+  max-width: none;
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.25rem;
+  border-left: 4px solid var(--naranja-texto);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--naranja-texto);
+  font-weight: 700;
+}
+
+/* Caja que contiene un formulario */
+.tarjeta-formulario {
+  padding: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  box-shadow: 0 1px 2px rgba(18, 20, 26, 0.06), 0 8px 24px rgba(18, 20, 26, 0.06);
+}
+/* Sobre una sección blanca, la caja va en papel (y los campos, blancos, resaltan) */
+.seccion--blanca .tarjeta-formulario {
+  background: var(--papel);
+  box-shadow: none;
+}
+
 
 /* 12. CATÁLOGO ============================================================= */
 
@@ -1390,7 +1498,446 @@ code {
 }
 
 
-/* 13. PIE DE PÁGINA ======================================================== */
+/* 13. FICHA DE COCHE ======================================================= */
+
+/* Cabecera de la ficha: deja sitio a la cabecera fija */
+.ficha-cabecera {
+  padding-top: calc(var(--altura-cabecera) + 1.5rem);
+  padding-bottom: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+}
+
+/* Migas de pan: Inicio / Catálogo / Porsche 911 GT3 */
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.migas li + li::before {
+  content: "/";
+  padding-inline: 0.6rem;
+  color: var(--niebla);
+}
+.migas a {
+  display: inline-block;
+  padding-block: 0.6rem; /* zona táctil */
+  color: var(--gris);
+}
+.migas a:hover {
+  color: var(--naranja-texto);
+}
+.migas [aria-current] {
+  padding-block: 0.6rem;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* Galería: foto grande, flechas, contador y miniaturas */
+.galeria__principal {
+  margin: 0;
+}
+.galeria__marco {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+.galeria__marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Flechas redondas a los lados de la foto. La punta se dibuja con dos bordes girados */
+.galeria__flecha {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--tinta);
+  box-shadow: 0 4px 14px rgba(18, 20, 26, 0.18);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: background-color 0.25s var(--curva), transform 0.25s var(--curva);
+}
+.galeria__flecha::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.galeria__flecha--anterior {
+  left: 0.75rem;
+}
+.galeria__flecha--anterior::before {
+  transform: translateX(2px) rotate(-135deg);
+}
+.galeria__flecha--siguiente {
+  right: 0.75rem;
+}
+.galeria__flecha--siguiente::before {
+  transform: translateX(-2px) rotate(45deg);
+}
+.galeria__flecha:hover {
+  background: var(--naranja);
+}
+.galeria__flecha:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.galeria__contador {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radio-pildora);
+  background: rgba(18, 20, 26, 0.72);
+  color: var(--blanco);
+  font-size: 0.8rem;
+}
+
+.galeria__credito {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--gris);
+}
+.galeria__credito a {
+  color: inherit;
+}
+
+.galeria__miniaturas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.galeria__miniatura {
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--niebla);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.25s var(--curva);
+}
+.galeria__miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.galeria__miniatura:hover,
+.galeria__miniatura[aria-current="true"] {
+  opacity: 1;
+}
+/* La miniatura de la foto que se está viendo, con un borde de tinta */
+.galeria__miniatura[aria-current="true"] {
+  box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px var(--tinta);
+}
+
+/* Título: la marca encima, más pequeña y en gris */
+.ficha__titulo {
+  margin-bottom: 1rem;
+}
+.ficha__marca {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.4em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--gris);
+}
+
+.ficha__precio {
+  display: flex;
+  flex-direction: column;
+  margin: 1.75rem 0;
+  font-size: clamp(1.9rem, 1.5rem + 1.5vw, 2.6rem);
+  line-height: 1.1;
+}
+.ficha__precio-etiqueta {
+  margin-bottom: 0.3rem;
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+  color: var(--gris);
+}
+
+/* Selector de color: círculos con el color de cada foto */
+.selector-color {
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border: 0;
+}
+.selector-color__titulo {
+  float: none;
+  margin-bottom: 0.75rem;
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+  color: var(--gris);
+}
+.selector-color__titulo span {
+  color: var(--tinta);
+}
+.selector-color__muestras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+.muestra {
+  position: relative;
+  display: block;
+}
+/* El botón de opción real, invisible y encima del círculo (igual que las pastillas) */
+.muestra input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.muestra__circulo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  /* Borde interior suave: así el blanco y el plata se distinguen del fondo */
+  box-shadow: inset 0 0 0 1px rgba(18, 20, 26, 0.18);
+  transition: box-shadow 0.25s var(--curva);
+}
+/* Marcado: un anillo de tinta separado del círculo */
+.muestra input:checked + .muestra__circulo {
+  box-shadow: inset 0 0 0 1px rgba(18, 20, 26, 0.18), 0 0 0 3px var(--papel), 0 0 0 5px var(--tinta);
+}
+.muestra input:focus-visible + .muestra__circulo {
+  outline: 3px solid var(--naranja);
+  outline-offset: 7px;
+}
+
+.ficha__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+/* Datos rápidos: rejilla de 2 columnas */
+.ficha__resumen {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem 1.5rem;
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--niebla);
+}
+.ficha__resumen dt {
+  font-size: var(--t-pequeno);
+  font-weight: 500;
+  color: var(--gris);
+}
+.ficha__resumen dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* En cifras: cuatro números grandes sobre tinta */
+.cifras__resumen {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+}
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem 1.5rem;
+  margin: 0;
+}
+@media (min-width: 992px) {
+  .cifras {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.cifras__dato {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--grafito);
+}
+.cifras__dato dt {
+  margin-bottom: 0.5rem;
+  font-size: var(--t-pequeno);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+.cifras__dato dd {
+  margin: 0;
+  line-height: 1;
+}
+.cifras__numero {
+  font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.cifras__unidad {
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  font-weight: 600;
+  color: var(--naranja);
+}
+
+/* Historia: bloques de foto y texto que se alternan */
+.relato__bloque {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+}
+.relato__bloque + .relato__bloque {
+  margin-top: clamp(3.5rem, 2rem + 5vw, 7rem);
+}
+.relato__foto {
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+.relato__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.relato__numero {
+  display: block;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  color: var(--naranja-texto);
+}
+.relato__texto h3 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  font-weight: 700;
+}
+.relato__texto p {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--gris);
+}
+/* En escritorio, foto ancha y texto al lado; en los bloques pares, al revés */
+@media (min-width: 992px) {
+  .relato__bloque {
+    grid-template-columns: 7fr 5fr;
+    gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+  }
+  .relato__bloque:nth-child(even) {
+    grid-template-columns: 5fr 7fr;
+  }
+  .relato__bloque:nth-child(even) .relato__foto {
+    order: 2;
+  }
+}
+
+/* Ficha técnica y equipamiento */
+.ficha__subtitulo {
+  margin-bottom: 1.5rem;
+  font-size: var(--t-h3);
+}
+.tabla-datos {
+  margin: 0;
+}
+.tabla-datos div {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 2fr) 3fr;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--niebla);
+}
+.tabla-datos div:first-child {
+  border-top: 1px solid var(--niebla);
+}
+.tabla-datos dt {
+  font-weight: 500;
+  color: var(--gris);
+}
+.tabla-datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.equipamiento {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.equipamiento li {
+  display: flex;
+  gap: 0.75rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--niebla);
+  font-weight: 500;
+}
+.equipamiento li:first-child {
+  border-top: 1px solid var(--niebla);
+}
+.equipamiento li::before {
+  content: "✓";
+  font-weight: 700;
+  color: var(--naranja-texto);
+}
+
+/* Reserva de prueba */
+.reserva__horario {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gris);
+}
+.reserva__horario li + li {
+  margin-top: 0.4rem;
+}
+.reserva__horario strong {
+  color: var(--tinta);
+}
+
+/* Mensaje de "solicitud recibida" que sustituye al formulario */
+.reserva__confirmacion {
+  padding-block: 1.5rem;
+  text-align: center;
+}
+.reserva__confirmacion:focus {
+  outline: none; /* recibe el foco por JavaScript, no por el usuario */
+}
+.reserva__confirmacion p {
+  margin-inline: auto;
+}
+.reserva__icono {
+  display: inline-grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: var(--naranja);
+  color: var(--tinta);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+/* Página 404: ocupa al menos el alto de la pantalla, para que el pie no suba */
+.error-404 {
+  min-height: 70vh;
+}
+
+
+/* 14. PIE DE PÁGINA ======================================================== */
 .pie {
   padding-block: 5rem 2rem;
   background: var(--tinta);
@@ -1493,7 +2040,7 @@ address {
 }
 
 
-/* 14. ANIMACIONES AL HACER SCROLL ==========================================
+/* 15. ANIMACIONES AL HACER SCROLL ==========================================
    Los elementos con data-animar empiezan invisibles y un poco más abajo.
    Cuando entran en la pantalla, js/main.js les añade la clase .visible y
    suben a su sitio. Solo se animan transform y opacity: el navegador
@@ -1517,7 +2064,7 @@ address {
 }
 
 
-/* 15. MOVIMIENTO REDUCIDO ==================================================
+/* 16. MOVIMIENTO REDUCIDO ==================================================
    Si el usuario ha pedido al sistema menos animaciones, las desactivamos. */
 @media (prefers-reduced-motion: reduce) {
   /* Los elementos que aparecen al hacer scroll se muestran desde el principio */

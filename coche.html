@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: título y descripción propios de cada página -->
+  <title>Ficha del coche | Noctua Automóviles</title>
+  <meta name="description" content="Ficha completa del coche: historia, prestaciones, galería de fotos, colores, ficha técnica y reserva de una prueba en Noctua Automóviles, Madrid.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
+  <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
+  <header class="cabecera" data-siempre-solida>
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html">Reservar prueba</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <!-- 1. CABECERA DE LA FICHA: galería de fotos a la izquierda y datos principales a la derecha.
+         Todo el contenido lo rellena js/coche.js con los datos del coche de la URL (coche.html?id=…). -->
+    <section class="ficha-cabecera" aria-labelledby="titulo-coche">
+      <div class="container-xxl">
+        <!-- Migas de pan: dónde está el usuario dentro de la web -->
+        <nav aria-label="Ruta de navegación">
+          <ol class="migas">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li aria-current="page" id="miga-coche">Ficha del coche</li>
+          </ol>
+        </nav>
+
+        <div class="row gy-5 gx-lg-5">
+          <!-- GALERÍA -->
+          <div class="col-lg-7">
+            <div class="galeria" id="galeria">
+              <figure class="galeria__principal">
+                <div class="galeria__marco" id="galeria-marco">
+                  <!-- La foto grande la crea js/coche.js -->
+                  <button class="galeria__flecha galeria__flecha--anterior" type="button" id="foto-anterior" aria-label="Foto anterior"></button>
+                  <button class="galeria__flecha galeria__flecha--siguiente" type="button" id="foto-siguiente" aria-label="Foto siguiente"></button>
+                  <span class="galeria__contador cifra" id="contador-fotos" aria-hidden="true"></span>
+                </div>
+                <figcaption class="galeria__credito" id="credito-foto"></figcaption>
+              </figure>
+              <!-- Miniaturas: un botón por foto -->
+              <div class="galeria__miniaturas" id="miniaturas" role="group" aria-label="Fotos del coche"></div>
+            </div>
+          </div>
+
+          <!-- DATOS PRINCIPALES -->
+          <div class="col-lg-5">
+            <p class="antetitulo" id="coche-antetitulo"></p>
+            <h1 class="ficha__titulo" id="titulo-coche">Cargando el coche…</h1>
+            <p class="entradilla" id="coche-lema"></p>
+
+            <p class="ficha__precio">
+              <span class="ficha__precio-etiqueta">Precio</span>
+              <span class="cifra" id="coche-precio"></span>
+            </p>
+
+            <!-- Selector de color: un botón de opción por cada foto que tiene color en el JSON -->
+            <fieldset class="selector-color" id="selector-color">
+              <legend class="selector-color__titulo">Color: <span id="nombre-color"></span></legend>
+              <div class="selector-color__muestras" id="muestras"></div>
+            </fieldset>
+
+            <div class="ficha__acciones">
+              <a class="boton boton--principal" href="#reserva">Reservar una prueba</a>
+              <a class="boton boton--contorno" href="comparador.html" id="enlace-comparar">Comparar con otro</a>
+            </div>
+
+            <!-- Datos rápidos (año, kilómetros, combustible y tracción) -->
+            <dl class="ficha__resumen" id="datos-rapidos"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EN CIFRAS: contadores que suben desde 0 al entrar en la pantalla -->
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-cifras">
+      <div class="container-xxl">
+        <div class="row gy-4 mb-5">
+          <div class="col-lg-5" data-animar>
+            <p class="antetitulo">En cifras</p>
+            <h2 class="mb-0" id="titulo-cifras">Prestaciones</h2>
+          </div>
+          <div class="col-lg-6 offset-lg-1" data-animar>
+            <p class="cifras__resumen mb-0" id="coche-resumen"></p>
+          </div>
+        </div>
+        <dl class="cifras" id="cifras">
+          <div class="cifras__dato">
+            <dt>Potencia</dt>
+            <dd><span class="cifras__numero cifra" data-campo="potencia">0</span> <span class="cifras__unidad">CV</span></dd>
+          </div>
+          <div class="cifras__dato">
+            <dt>Par máximo</dt>
+            <dd><span class="cifras__numero cifra" data-campo="par">0</span> <span class="cifras__unidad">Nm</span></dd>
+          </div>
+          <div class="cifras__dato">
+            <dt>De 0 a 100 km/h</dt>
+            <dd><span class="cifras__numero cifra" data-campo="aceleracion" data-decimales="1">0</span> <span class="cifras__unidad">s</span></dd>
+          </div>
+          <div class="cifras__dato">
+            <dt>Velocidad máxima</dt>
+            <dd><span class="cifras__numero cifra" data-campo="velocidadMaxima">0</span> <span class="cifras__unidad">km/h</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3. HISTORIA (storytelling): bloques de texto y foto que se alternan a izquierda y derecha -->
+    <section class="seccion" aria-labelledby="titulo-historia">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">La historia</p>
+            <h2 class="mb-0" id="titulo-historia">Por qué nos gusta</h2>
+          </div>
+        </div>
+        <div class="relato" id="relato"></div>
+      </div>
+    </section>
+
+    <!-- 4. FICHA TÉCNICA Y EQUIPAMIENTO -->
+    <section class="seccion pt-0" aria-labelledby="titulo-tecnica">
+      <div class="container-xxl">
+        <div class="row gy-5 gx-lg-5">
+          <div class="col-lg-7" data-animar>
+            <h2 class="ficha__subtitulo" id="titulo-tecnica">Ficha técnica</h2>
+            <dl class="tabla-datos" id="ficha-tecnica"></dl>
+          </div>
+          <div class="col-lg-5" data-animar>
+            <h2 class="ficha__subtitulo">Equipamiento destacado</h2>
+            <ul class="equipamiento" id="equipamiento"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RESERVA DE PRUEBA: formulario validado con jQuery (js/formularios.js).
+         No hay servidor: al enviarlo, se muestra la confirmación en la propia página. -->
+    <section class="seccion seccion--blanca" id="reserva" aria-labelledby="titulo-reserva">
+      <div class="container-xxl">
+        <div class="row gy-5 gx-lg-5">
+          <div class="col-lg-5" data-animar>
+            <p class="antetitulo">Reserva</p>
+            <h2 id="titulo-reserva">Pruébalo en persona</h2>
+            <p class="entradilla">Elige el día y la franja que mejor te vengan. Te llamaremos para confirmar la cita y tendremos el coche preparado.</p>
+            <ul class="reserva__horario">
+              <li><strong>Lunes a viernes:</strong> 10:00 a 20:00</li>
+              <li><strong>Sábados:</strong> 10:00 a 14:00</li>
+              <li><strong>Domingos:</strong> con cita previa</li>
+            </ul>
+          </div>
+
+          <div class="col-lg-7" data-animar>
+            <div class="tarjeta-formulario" id="caja-reserva">
+              <form id="formulario-reserva" novalidate>
+                <!-- Resumen de errores: role="alert" hace que se lea en voz alta al aparecer -->
+                <p class="formulario__aviso" role="alert" hidden></p>
+                <input type="hidden" name="coche" id="reserva-coche">
+
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label" for="reserva-nombre">Nombre y apellidos</label>
+                    <input class="form-control campo" type="text" id="reserva-nombre" name="nombre" autocomplete="name" required minlength="2">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="reserva-correo">Correo electrónico</label>
+                    <input class="form-control campo" type="email" id="reserva-correo" name="correo" autocomplete="email" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="reserva-telefono">Teléfono</label>
+                    <input class="form-control campo" type="tel" id="reserva-telefono" name="telefono" autocomplete="tel" inputmode="tel" required data-validar="telefono">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="reserva-fecha">Día de la prueba</label>
+                    <!-- min y max los pone js/coche.js: de mañana a 60 días vista -->
+                    <input class="form-control campo" type="date" id="reserva-fecha" name="fecha" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="reserva-franja">Franja horaria</label>
+                    <select class="form-select campo" id="reserva-franja" name="franja" required data-mensaje="Elige una franja horaria.">
+                      <option value="">Elige una franja</option>
+                      <option value="manana">Mañana (10:00 a 14:00)</option>
+                      <option value="tarde">Tarde (16:00 a 20:00)</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="reserva-comentarios">Comentarios <span class="texto-secundario fw-normal">(opcional)</span></label>
+                    <textarea class="form-control campo" id="reserva-comentarios" name="comentarios" rows="3" maxlength="500"></textarea>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="reserva-privacidad" name="privacidad" required data-mensaje="Para enviar la solicitud tienes que aceptar la política de privacidad.">
+                      <label class="form-check-label" for="reserva-privacidad">He leído y acepto la <a href="privacidad.html">política de privacidad</a>.</label>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <button class="boton boton--principal" type="submit">Solicitar la prueba</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OTROS COCHES: del mismo tipo primero y, si no hay bastantes, los de precio más parecido -->
+    <section class="seccion" aria-labelledby="titulo-relacionados">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">Sigue mirando</p>
+            <h2 class="mb-0" id="titulo-relacionados">También te puede gustar</h2>
+          </div>
+          <a class="enlace-linea" href="catalogo.html">Ver todo el catálogo</a>
+        </div>
+        <div class="row g-4" id="relacionados" aria-busy="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>¿Lo pruebas en persona?</h2>
+        <a class="boton boton--principal" href="contacto.html">Reservar una prueba</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Explora</h2>
+          <ul class="pie__lista">
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="comparador.html">Comparador</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Visítanos</h2>
+          <address class="pie__lista">
+            Calle de Jorge Juan,&nbsp;47<br>
+            28001 Madrid
+          </address>
+          <ul class="pie__lista mt-2">
+            <li><a href="contacto.html">Cómo llegar</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes<br>10:00 a 20:00</li>
+            <li>Sábados<br>10:00 a 14:00</li>
+            <li>Domingos, con cita previa</li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
+  <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/main.js"></script>
+  <!-- JavaScript propio de esta página -->
+  <script src="js/formularios.js"></script>
+  <script src="js/coche.js"></script>
+</body>
+</html>

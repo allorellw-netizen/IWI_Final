@@ -54,6 +54,20 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Deslizadores con `accent-color` en naranja oscuro (`#B85407`) | Colorea el control nativo en todos los navegadores actuales. El naranja original no llega al contraste mínimo de 3:1 para controles sobre el fondo claro. |
 | Consulta de contenedor (`@container`) en la tarjeta de coche | Cuando la tarjeta mide menos de 300 px (3 columnas a 1440 px o 2 junto a los filtros a 1024 px), reduce un poco el relleno y la letra de las etiquetas. Depende del ancho de la tarjeta, no de la pantalla, así que sirve en cualquier rejilla. Medido: sin ella, "0-100 km/h" se partía en dos líneas. |
 | `catalogo.html` se generó a partir de `index.html` | La cabecera, el menú y el pie se copiaron con un script, así que son idénticos. En el catálogo, la cabecera lleva `data-siempre-solida` porque no hay foto de portada. |
+| Una sola página `coche.html` para los 10 coches (fase 5) | Lee el `id` de la dirección con `URLSearchParams`, busca el coche en el JSON con `$.grep` y rellena la página. Para añadir un coche basta con añadirlo al JSON. El título de la pestaña y la descripción para buscadores también cambian con cada coche. |
+| Si el `id` no existe (o no hay `id`), se va a `404.html` con `location.replace` | `replace` sustituye la dirección en el historial: al pulsar "Atrás" en la 404 no se vuelve a la ficha rota. La 404 se adelantó de la fase 8 porque la ficha la necesita; GitHub Pages también la muestra sola para cualquier dirección que no exista. |
+| Galería y selector de color comparten la misma foto grande | Al pulsar una miniatura o una flecha, se marca el color de esa foto; al elegir un color, se muestra su primera foto. Las fotos sin color (p. ej. una vista trasera) dejan marcado el color anterior. |
+| Cambio de foto con un fundido de jQuery (`fadeTo`) | Baja la opacidad, cambia `src`, `srcset` y `alt`, y la vuelve a subir cuando la foto nueva ha cargado (evento `load`). Si ya estaba en la caché, sube enseguida. Solo anima la opacidad. |
+| La foto grande de la ficha no lleva carga diferida | Es lo primero que se ve, así que lleva `loading="eager"` y `fetchpriority="high"`; las miniaturas y las fotos de la historia sí llevan `loading="lazy"`. |
+| Contadores con `.animate()` de jQuery sobre un objeto normal | `.animate()` no solo anima estilos: anima la propiedad `valor` de `{ valor: 0 }` y, en cada paso (`step`), se escribe el número redondeado con el formato de la RAE. Empiezan cuando la sección entra en la pantalla (`IntersectionObserver`) y solo una vez. |
+| `$.fx.off = true` si el usuario pide menos movimiento | Las animaciones de jQuery no dependen del CSS, así que el media query no las frena. Con `$.fx.off`, jQuery pone directamente el estado final (los contadores muestran su valor y las fotos cambian sin fundido). Está en `js/main.js`, para toda la web. |
+| Validación propia en `js/formularios.js` (`NoctuaFormularios`), reutilizable | Las reglas salen de los atributos HTML (`required`, `type="email"`, `minlength`, `min`/`max` en fechas y `data-validar="telefono"`). El formulario lleva `novalidate`: los mensajes del navegador cambian de idioma y de aspecto en cada navegador, y así son nuestros e iguales en todos. La usará también el formulario de contacto (fase 8). |
+| Cuándo se muestran los errores | Al salir de un campo, solo si ya tiene algo escrito o si ya se intentó enviar (no se llena de errores un formulario recién empezado). Mientras se corrige, el error desaparece en cuanto el dato es válido. Al enviar con errores, un resumen arriba ("Revisa los 6 campos marcados") y el foco va al primer campo mal. |
+| Errores accesibles | Cada campo con error lleva `aria-invalid="true"` y `aria-describedby` apuntando a su mensaje, así que el lector de pantalla lo lee al llegar. El resumen tiene `role="alert"`. El error va en naranja oscuro (4,9:1) y siempre con texto: no se usa `.is-invalid` de Bootstrap porque añade iconos rojos que no son de la paleta. |
+| Reglas de la reserva | Fecha de mañana a 60 días vista (`min` y `max` calculados con la fecha local: `toISOString()` usa la hora UTC y cerca de medianoche daría otro día). Los sábados solo se puede elegir la mañana, porque es el horario del concesionario; si cambia la fecha, la franja se vuelve a comprobar. |
+| El formulario no se envía a ningún servidor | Es un proyecto académico sin servidor: al enviarlo, se sustituye por un resumen de la solicitud ("¡Gracias, Lucía! … el sábado 12 de diciembre de 2026, por la mañana") y se avisa de que los datos no se guardan. El foco va al mensaje para que el lector de pantalla lo lea. |
+| "Comparar con otro" enlaza a `comparador.html?coches=<id>` | Así el comparador (fase 6) podrá abrir con este coche ya elegido. |
+| Las páginas nuevas se generan a partir de `index.html` | Un script copia la cabecera, el menú y el pie, y cambia solo el título, la descripción, el contenido y los scripts propios. Así todas las páginas comparten exactamente la misma estructura. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -111,6 +125,18 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Panel de filtros en móvil y tablet | Catálogo | Offcanvas de Bootstrap 5.3 con estilos propios. | El botón "Filtros" (con el número de filtros activos) abre el panel desde la derecha. Abajo, "Ver 7 coches" lo cierra y muestra los resultados. También se cierra con la X, con Escape o tocando fuera. |
 | Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo (y Contacto en la fase 8) | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
 | Encabezado de página interior (`.encabezado-pagina`) | Catálogo (y el resto de páginas sin portada) | Propio. | Deja sitio a la cabecera fija y da aire antes del título. |
+| Ficha de coche (`coche.html?id=…`) | Ficha | Propia; datos de `coches.json`; JS en `js/coche.js`. | Una sola página para todos los coches. Se llega desde cualquier tarjeta de coche. En el menú se marca "Catálogo". |
+| Migas de pan | Ficha | Propias. | "Inicio / Catálogo / Ferrari 296 GTB", con enlaces a las dos primeras. |
+| Galería de fotos | Ficha | Propia (jQuery); fotos de Unsplash (ver apartado 6). | Foto grande con flechas, contador ("1 / 4") y miniaturas. También se cambia de foto con las flechas del teclado. Debajo, el autor de la foto con enlace a Unsplash. Con una sola foto, flechas y miniaturas desaparecen. |
+| Selector de color | Ficha | Propio; colores de `coches.json` (campos `color` y `hex` de cada foto). | Círculos con el color de cada foto. Al elegir uno, la galería muestra esa foto y el texto "Color: Verde" se actualiza. Son botones de opción reales: funcionan con teclado y el lector de pantalla dice el nombre del color. |
+| Datos principales | Ficha | Propios. | Marca, estado y tipo; modelo; lema; precio; botones "Reservar una prueba" (baja al formulario) y "Comparar con otro"; y año, kilómetros, combustible y tracción. |
+| En cifras (contadores animados) | Ficha | Propios (jQuery `.animate()`). | Sección en tinta con potencia, par, 0-100 km/h y velocidad máxima, que suben desde 0 al entrar en la pantalla. |
+| Historia (storytelling) | Ficha | Textos propios de `coches.json` (`historia`); fotos de Unsplash. | Tres capítulos numerados con título, texto y foto, que se alternan a izquierda y derecha en escritorio y aparecen al hacer scroll. |
+| Ficha técnica y equipamiento | Ficha | Propios; datos de `coches.json`. | Tabla de 15 datos (motor, potencia, par, cambio, peso…) con el formato de la RAE y lista del equipamiento destacado. |
+| Reserva de prueba | Ficha | Propia; validación en `js/formularios.js`. | Nombre, correo, teléfono, día (de mañana a 60 días), franja (mañana o tarde; los sábados, solo mañana), comentarios y aceptación de la privacidad. Mensajes de error junto a cada campo y resumen arriba. Al enviarlo, se muestra la confirmación con los datos elegidos. |
+| También te puede gustar | Ficha | Propia; datos de `coches.json`. | Tres coches: primero los del mismo tipo y después los de precio más parecido. |
+| Página 404 (`404.html`) | Error | Propia. | "Esta página se ha salido de la carretera.", con botones al catálogo y al inicio. Se abre si el coche no existe y la muestra GitHub Pages para cualquier dirección inexistente. |
+| Formularios (estados de error, casilla, `.tarjeta-formulario`) | Ficha (y Contacto en la fase 8) | Propios, sobre Bootstrap. | Etiquetas en negrita, campos de 52 px, borde y mensaje en naranja oscuro con un "!" cuando hay error, casilla en tinta y caja del formulario en blanco o papel según el fondo. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js` y `data/noticias.js` a partir de los JSON. |
 
 ## 4. Recursos de terceros y licencias
@@ -208,6 +234,21 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
 - **Fallos encontrados y corregidos:** (1) con `?precio=abc` el deslizador se ponía en el punto medio y ocultaba
   un coche; (2) de 992 a 1199 px y desde 1400 px la tarjeta medía unos 285 px y "0-100 km/h" se partía en dos
   líneas (se midió el ancho de cada dato: 74 px). Se corrigió con la consulta de contenedor y se volvió a medir.
+
+## 6 quater. Pruebas de la fase 5 (ficha de coche)
+
+- **Cómo:** igual que en las fases anteriores (doble clic y servidor local; 360, 768, 1024 y 1440 px; Chrome
+  y Edge), con el Ferrari 296 GTB (solo 2 fotos) y el Porsche Taycan (4 fotos y 3 colores). Además, una
+  prueba automática de 38 comprobaciones por navegador y modo.
+- **Qué se comprobó (todo correcto):** título de la pestaña, h1, migas y precio con el formato de la RAE; al
+  elegir el color Verde del 911 GT3 se ve su foto, se marca su miniatura y el contador dice "3 / 4"; la flecha y
+  la tecla → avanzan y vuelven a la primera; una foto sin color mantiene el color anterior; los contadores
+  terminan en 510, 450, 3,4 y 311; 3 capítulos de historia, 15 datos técnicos y 5 de equipamiento; los coches
+  relacionados no incluyen el propio y empiezan por los del mismo tipo. Formulario: enviado vacío avisa de 6
+  campos y lleva el foco al primero; detecta correo, teléfono y fecha pasada no válidos; no deja elegir la tarde
+  de un sábado; el error desaparece al corregir; al enviarlo bien muestra la confirmación con el día de la
+  semana. Las 10 fichas cargan; `coche.html?id=no-existe` y `coche.html` llevan a la 404; desde el catálogo se
+  llega a la ficha y el menú marca "Catálogo". Sin errores en la consola, sin scroll horizontal y sin fotos rotas.
 
 ## 7. Herramientas utilizadas
 

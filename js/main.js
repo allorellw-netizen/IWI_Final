@@ -27,8 +27,15 @@
 const NoctuaAnimaciones = (function () {
   'use strict';
 
-  const sinAnimaciones = !('IntersectionObserver' in window) ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sinAnimaciones = !('IntersectionObserver' in window) || menosMovimiento;
+
+  /* Las animaciones de jQuery (.animate, .fadeTo…) no dependen del CSS, así que
+     el media query de movimiento reducido no las frena. Con $.fx.off = true,
+     jQuery las salta y pone directamente el estado final. */
+  if (menosMovimiento) {
+    $.fx.off = true;
+  }
 
   let observador = null;
   if (!sinAnimaciones) {
