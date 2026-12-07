@@ -4,7 +4,67 @@
    - Menú móvil (abrir, cerrar, tecla Escape)
    - Marcar en el menú la página actual
    - Año actual en el pie
+   - Animaciones al hacer scroll (NoctuaAnimaciones)
    ========================================================================== */
+
+
+/* ANIMACIONES AL HACER SCROLL ==============================================
+   Los elementos con el atributo data-animar empiezan ocultos (opacity 0 y un
+   poco desplazados, ver el CSS) y aparecen cuando entran en la pantalla.
+
+   - IntersectionObserver avisa cuando un elemento entra en la pantalla. Es
+     mucho más eficiente que escuchar el evento scroll y calcular posiciones.
+   - Los elementos que entran a la vez (por ejemplo, una fila de tarjetas)
+     aparecen uno detrás de otro: cada uno recibe 90 ms más de retardo
+     en la variable CSS --retardo.
+   - Cada elemento se anima una sola vez: después se deja de observar.
+   - Si el usuario pide menos movimiento, o el navegador no conoce
+     IntersectionObserver, todo se muestra directamente.
+
+   Está fuera de $(function) para que sea global: las páginas que crean
+   contenido con los datos JSON llaman a NoctuaAnimaciones.observar() con
+   los elementos nuevos. */
+const NoctuaAnimaciones = (function () {
+  'use strict';
+
+  const sinAnimaciones = !('IntersectionObserver' in window) ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let observador = null;
+  if (!sinAnimaciones) {
+    observador = new IntersectionObserver(function (entradas) {
+      let orden = 0;
+      entradas.forEach(function (entrada) {
+        if (entrada.isIntersecting) {
+          // Retardo escalonado, con un máximo para que nada espere demasiado
+          $(entrada.target)
+            .css('--retardo', Math.min(orden, 5) * 90 + 'ms')
+            .addClass('visible');
+          orden++;
+          observador.unobserve(entrada.target);
+        }
+      });
+    }, {
+      // El elemento debe asomar un 10 % y estar por encima del último 8 % de la pantalla
+      threshold: 0.1,
+      rootMargin: '0px 0px -8% 0px'
+    });
+  }
+
+  // Recibe un objeto jQuery (o un selector) con los elementos que hay que animar
+  function observar(elementos) {
+    $(elementos).each(function () {
+      if (sinAnimaciones) {
+        $(this).addClass('visible');
+      } else {
+        observador.observe(this);
+      }
+    });
+  }
+
+  return { observar: observar };
+})();
+
 
 // $(function () { ... }) = $(document).ready(): se ejecuta con el DOM ya listo
 $(function () {
@@ -107,4 +167,10 @@ $(function () {
 
   /* 4. AÑO ACTUAL EN EL PIE ------------------------------------------------- */
   $('#anio-actual').text(new Date().getFullYear());
+
+
+  /* 5. ANIMACIONES AL HACER SCROLL ------------------------------------------
+     Elementos escritos en el HTML. Los que se crean desde el JSON los
+     registra el JS de cada página cuando llegan los datos. */
+  NoctuaAnimaciones.observar('[data-animar]');
 });

@@ -13,32 +13,26 @@
     7. Portada (hero) a pantalla completa
     8. Secciones de la página de inicio
     9. Tarjeta de coche (se genera desde coches.json con js/datos.js)
-   10. Pie de página
-   11. Movimiento reducido (prefers-reduced-motion)
+   10. Tarjeta de noticia (se genera desde noticias.json con js/datos.js)
+   11. Pie de página
+   12. Animaciones al hacer scroll (data-animar)
+   13. Movimiento reducido (prefers-reduced-motion)
    ========================================================================== */
 
 
 /* 1. TIPOGRAFÍAS ===========================================================
-   Fuentes variables: un solo archivo .woff2 contiene todos los grosores.
-   Están en fonts/ para que funcionen sin internet desde el ZIP.
+   Una sola familia para toda la web: Plus Jakarta Sans, moderna, redonda y
+   muy legible. Los titulares usan sus grosores altos (700 y 800).
+   Es una fuente variable: un solo archivo .woff2 contiene todos los grosores.
+   Está en fonts/ para que funcione sin internet desde el ZIP y se vea igual
+   en cualquier dispositivo.
    Origen: Google Fonts · Licencia SIL Open Font License 1.1               */
-
-/* Syne: titulares. Letras anchas y con mucha personalidad en los grosores altos */
-@font-face {
-  font-family: "Syne";
-  src: url("../fonts/syne-variable.woff2") format("woff2");
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap; /* muestra el texto con la fuente del sistema mientras carga */
-}
-
-/* Plus Jakarta Sans: texto. Moderna, redonda y muy legible */
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("../fonts/plus-jakarta-sans-variable.woff2") format("woff2");
   font-weight: 200 800;
   font-style: normal;
-  font-display: swap;
+  font-display: swap; /* muestra el texto con la fuente del sistema mientras carga */
 }
 
 
@@ -62,7 +56,7 @@
   --naranja-texto: #B85407; /* naranja oscurecido para texto sobre claro (4,9:1) */
 
   /* Tipografía */
-  --fuente-titulo: "Syne", "Arial Black", system-ui, sans-serif;
+  --fuente-titulo: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fuente-texto: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Escala tipográfica fluida: clamp(mínimo, preferido, máximo).
@@ -216,6 +210,47 @@ code {
   font-family: var(--fuente-titulo);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* Antetítulo: etiqueta corta en mayúsculas encima del título de una sección */
+.antetitulo {
+  margin-bottom: 0.75rem;
+  font-size: var(--t-pequeno);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--naranja-texto); /* naranja oscurecido: se lee bien sobre fondo claro */
+}
+.seccion--tinta .antetitulo {
+  color: var(--naranja);       /* sobre tinta, el naranja original contrasta de sobra */
+}
+
+/* Cabecera de una sección: título a la izquierda y enlace a la derecha
+   (en móvil, el enlace baja debajo del título gracias a flex-wrap) */
+.titular-seccion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+
+/* Aviso que se muestra si los datos JSON no han podido cargarse */
+.aviso-carga {
+  max-width: none;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border-left: 4px solid var(--naranja);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--gris);
+}
+
+/* Mientras llegan los datos, el contenedor vacío reserva sitio:
+   así el contenido de debajo no da un salto cuando aparecen las tarjetas */
+[aria-busy="true"]:empty {
+  min-height: 24rem;
 }
 
 
@@ -652,7 +687,8 @@ code {
   font-size: clamp(3rem, 1.2rem + 5.4vw, 5.75rem);
   font-weight: 800;
   line-height: 0.95;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
+  word-spacing: 0.06em; /* en tamaños tan grandes, las palabras quedaban casi pegadas */
 }
 
 /* Cada línea del titular está en un span que entra desde abajo */
@@ -750,6 +786,56 @@ code {
   font-size: clamp(1.2rem, 1rem + 1vw, 1.75rem);
   font-weight: 700;
   color: var(--gris);
+}
+
+/* Cómo trabajamos: tres pasos numerados sobre fondo tinta */
+.metodo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.metodo__paso {
+  display: grid;
+  grid-template-columns: 3rem 1fr; /* número a la izquierda, texto a la derecha */
+  gap: 1rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--grafito);
+}
+.metodo__paso:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.metodo__paso:last-child {
+  padding-bottom: 0;
+}
+.metodo__numero {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--naranja);
+}
+.metodo h3 {
+  margin-bottom: 0.6rem;
+}
+.metodo p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72); /* 10:1 sobre tinta */
+}
+
+/* Novedades en el inicio: las dos noticias compactas, una encima de otra.
+   En escritorio, esa columna mide lo mismo que la noticia grande de la izquierda */
+.novedades__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+@media (min-width: 992px) {
+  .novedades__lista {
+    gap: 2.5rem;
+  }
+  .novedades__lista > * {
+    display: flex;
+    flex: 1 1 0; /* cada noticia ocupa la mitad del alto */
+  }
 }
 
 
@@ -872,7 +958,144 @@ code {
 }
 
 
-/* 10. PIE DE PÁGINA ======================================================== */
+/* 10. TARJETA DE NOTICIA ===================================================
+   Más editorial que la de coche: sin caja, foto con esquinas redondeadas
+   y el texto directamente sobre el fondo. Tres variantes: normal,
+   --destacada (grande) y --compacta (foto a un lado, sin resumen).      */
+.tarjeta-noticia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.tarjeta-noticia__imagen {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+.tarjeta-noticia__imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--curva);
+}
+
+.tarjeta-noticia__meta {
+  margin-bottom: 0.5rem;
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.tarjeta-noticia__categoria {
+  font-weight: 700;
+  color: var(--naranja-texto);
+}
+/* Punto entre la categoría y la fecha */
+.tarjeta-noticia__categoria::after {
+  content: " · ";
+  font-weight: 400;
+  color: var(--gris);
+}
+
+.tarjeta-noticia__titulo {
+  margin-bottom: 0.75rem;
+  font-size: var(--t-h3);
+  line-height: 1.12;
+}
+
+.tarjeta-noticia__resumen {
+  margin: 0;
+  color: var(--gris);
+}
+
+/* Al pasar el ratón: la foto se acerca y el título se vuelve naranja */
+@media (hover: hover) {
+  .tarjeta-noticia:hover .tarjeta-noticia__imagen img {
+    transform: scale(1.04);
+  }
+  .tarjeta-noticia:hover .tarjeta-noticia__enlace {
+    color: var(--naranja-texto);
+  }
+}
+
+/* Toda la tarjeta es clicable (igual que la de coche) */
+.tarjeta-noticia__enlace {
+  color: inherit;
+  text-decoration: none;
+}
+.tarjeta-noticia__enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tarjeta-noticia__enlace:focus-visible {
+  outline: none;
+}
+.tarjeta-noticia:has(.tarjeta-noticia__enlace:focus-visible) {
+  outline: 3px solid var(--naranja);
+  outline-offset: 6px;
+  border-radius: var(--radio);
+}
+
+/* Destacada: título y resumen más grandes */
+.tarjeta-noticia--destacada .tarjeta-noticia__titulo {
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  line-height: 1.05;
+}
+.tarjeta-noticia--destacada .tarjeta-noticia__resumen {
+  font-size: 1.125rem;
+}
+
+/* Compacta: en móvil y tablet, foto pequeña a la izquierda y título a la derecha */
+.tarjeta-noticia--compacta {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.tarjeta-noticia--compacta .tarjeta-noticia__imagen {
+  flex: 0 0 38%;
+}
+/* Categoría y fecha en dos líneas: la fecha completa no cabe junto a la foto */
+.tarjeta-noticia--compacta .tarjeta-noticia__meta {
+  margin-bottom: 0.35rem;
+  line-height: 1.45;
+}
+.tarjeta-noticia--compacta .tarjeta-noticia__categoria {
+  display: block;
+}
+.tarjeta-noticia--compacta .tarjeta-noticia__categoria::after {
+  content: none;
+}
+.tarjeta-noticia--compacta .tarjeta-noticia__titulo {
+  margin: 0;
+  font-size: clamp(1.05rem, 1rem + 0.35vw, 1.3rem);
+  line-height: 1.2;
+}
+
+/* En escritorio, la compacta vuelve a ser vertical y su foto se estira
+   para ocupar todo el alto disponible (ver .novedades__lista) */
+@media (min-width: 992px) {
+  .tarjeta-noticia--compacta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tarjeta-noticia--compacta .tarjeta-noticia__imagen {
+    flex: 1 1 auto;
+    min-height: 10rem;
+    aspect-ratio: auto;
+  }
+  /* La foto, colocada en absoluto, no impone su altura al contenedor */
+  .tarjeta-noticia--compacta .tarjeta-noticia__imagen img {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+
+/* 11. PIE DE PÁGINA ======================================================== */
 .pie {
   padding-block: 5rem 2rem;
   background: var(--tinta);
@@ -975,9 +1198,39 @@ address {
 }
 
 
-/* 11. MOVIMIENTO REDUCIDO ==================================================
+/* 12. ANIMACIONES AL HACER SCROLL ==========================================
+   Los elementos con data-animar empiezan invisibles y un poco más abajo.
+   Cuando entran en la pantalla, js/main.js les añade la clase .visible y
+   suben a su sitio. Solo se animan transform y opacity: el navegador
+   las resuelve en la tarjeta gráfica, sin recalcular la página (fluido).
+   Solo se ocultan si existe la clase .js en <html> (se pone en el <head>):
+   si el JavaScript no funciona, todo el contenido se ve igualmente.
+   --retardo lo pone el JavaScript para que aparezcan uno detrás de otro.
+   Variantes: data-animar (sube y aparece) y data-animar="aparecer" (solo aparece). */
+.js [data-animar] {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition: opacity 0.9s var(--curva), transform 0.9s var(--curva);
+  transition-delay: var(--retardo, 0ms);
+}
+.js [data-animar="aparecer"] {
+  transform: none;
+}
+.js [data-animar].visible {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* 13. MOVIMIENTO REDUCIDO ==================================================
    Si el usuario ha pedido al sistema menos animaciones, las desactivamos. */
 @media (prefers-reduced-motion: reduce) {
+  /* Los elementos que aparecen al hacer scroll se muestran desde el principio */
+  .js [data-animar] {
+    opacity: 1;
+    transform: none;
+  }
+
   *,
   *::before,
   *::after {

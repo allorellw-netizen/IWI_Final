@@ -178,6 +178,50 @@ const NoctuaDatos = (function () {
     return $tarjeta;
   }
 
+  /* Devuelve una copia de las noticias ordenada de la más reciente a la más
+     antigua. Las fechas están en formato ISO (2026-11-28), así que basta con
+     compararlas como texto. slice() hace la copia: no tocamos el original. */
+  function ordenarPorFecha(noticias) {
+    return noticias.slice().sort(function (a, b) {
+      return b.fecha.localeCompare(a.fecha);
+    });
+  }
+
+  /* Crea la tarjeta de una noticia (la usan el inicio y Novedades).
+     variante: 'destacada' (grande, con resumen), 'compacta' (foto a un lado,
+     sin resumen) o nada (normal, con resumen).
+     tamanos: el atributo sizes de la foto, según lo que ocupe en la página. */
+  function crearTarjetaNoticia(noticia, variante, tamanos) {
+    const $tarjeta = $('<article>', { class: 'tarjeta-noticia' });
+    if (variante) {
+      $tarjeta.addClass('tarjeta-noticia--' + variante);
+    }
+
+    $('<div>', { class: 'tarjeta-noticia__imagen' })
+      .append(crearImagen(noticia.imagen, tamanos))
+      .appendTo($tarjeta);
+
+    const $cuerpo = $('<div>', { class: 'tarjeta-noticia__cuerpo' }).appendTo($tarjeta);
+
+    /* Categoría y fecha. <time datetime> da la fecha en un formato que entienden
+       las máquinas. El punto que las separa lo pone el CSS (::after), porque en
+       las tarjetas compactas la categoría va en su propia línea y sin punto. */
+    $('<p>', { class: 'tarjeta-noticia__meta' })
+      .append($('<span>', { class: 'tarjeta-noticia__categoria' }).text(noticia.categoria))
+      .append($('<time>', { datetime: noticia.fecha }).text(formatearFecha(noticia.fecha)))
+      .appendTo($cuerpo);
+
+    $('<h3>', { class: 'tarjeta-noticia__titulo' })
+      .append($('<a>', { class: 'tarjeta-noticia__enlace', href: BASE + 'noticia.html?id=' + noticia.id }).text(noticia.titulo))
+      .appendTo($cuerpo);
+
+    if (variante !== 'compacta') {
+      $('<p>', { class: 'tarjeta-noticia__resumen' }).text(noticia.resumen).appendTo($cuerpo);
+    }
+
+    return $tarjeta;
+  }
+
   // Lo que el resto de archivos pueden usar
   return {
     base: BASE,
@@ -189,6 +233,8 @@ const NoctuaDatos = (function () {
     formatearPrecio: formatearPrecio,
     formatearFecha: formatearFecha,
     crearImagen: crearImagen,
-    crearTarjetaCoche: crearTarjetaCoche
+    crearTarjetaCoche: crearTarjetaCoche,
+    ordenarPorFecha: ordenarPorFecha,
+    crearTarjetaNoticia: crearTarjetaNoticia
   };
 })();

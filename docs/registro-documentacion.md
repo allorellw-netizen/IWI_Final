@@ -14,7 +14,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Scripts al final del `<body>` | El HTML ya está construido cuando se ejecutan y no bloquean el pintado de la página. |
 | Archivo `.nojekyll` en la raíz | Indica a GitHub Pages que publique los archivos tal cual, sin procesarlos con Jekyll. |
 | Copia `.js` de cada JSON | Ver apartado 2. |
-| Fuentes variables en `fonts/` (Syne y Plus Jakarta Sans) | Un solo archivo por familia con todos los grosores; funcionan sin internet. |
+| Una sola fuente variable en `fonts/` (Plus Jakarta Sans) para títulos y texto | Un solo archivo con todos los grosores; funciona sin internet y se ve igual en cualquier dispositivo. Los titulares usan los grosores 700 y 800. |
 | Un único esquema de color, claro, en todos los dispositivos | `<meta name="color-scheme" content="only light">` y `color-scheme: only light` en el CSS: aunque el móvil o el ordenador estén en modo oscuro, la web se ve igual (y Chrome en Android no la oscurece automáticamente). Bootstrap queda fijado en claro con `data-bs-theme="light"`. |
 | Animación de entrada de la portada con `@keyframes` y `animation-fill-mode: both` | Es solo CSS: no depende de que cargue el JavaScript, y si el usuario pide menos movimiento aparece todo directamente. |
 | Foto de portada con `<picture>`, `srcset` y `sizes` | El navegador descarga el tamaño adecuado (1024, 1600 o 2400 px) y en móvil un recorte vertical. En WebP. Es la imagen principal, así que no lleva `loading="lazy"` y tiene `fetchpriority="high"`. |
@@ -31,6 +31,16 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `loading="lazy"` y `decoding="async"` en las fotos de las tarjetas | Las fotos que están fuera de la pantalla no se descargan hasta que el usuario se acerca a ellas. |
 | Números con el formato de la RAE | Sin separador hasta cuatro cifras (`6400 km`) y, desde cinco, grupos de tres con un espacio fino que no se parte (`244 900 €`). Decimales con coma (`3,4 s`). Lo hace la función `formatearNumero`. |
 | Fechas guardadas en formato ISO (`2026-11-28`) | Es el formato estándar y se puede ordenar como texto. `formatearFecha` lo muestra como "28 de noviembre de 2026". |
+| Animaciones al hacer scroll con `IntersectionObserver` (fase 3) | El navegador avisa cuando un elemento entra en la pantalla; es más eficiente que escuchar el evento `scroll` y calcular posiciones. Cada elemento se anima una sola vez y después se deja de observar. |
+| Las animaciones solo usan `opacity` y `transform` | El navegador las resuelve en la tarjeta gráfica sin recalcular la página, así que van fluidas incluso en móviles. |
+| Clase `js` en `<html>`, puesta con una línea de JavaScript en el `<head>` | El CSS solo oculta los elementos animados si existe esa clase. Si el JavaScript fallara, todo el contenido se vería igualmente. Va en el `<head>` para aplicarse antes de pintar la página y evitar un parpadeo. |
+| `NoctuaAnimaciones` es global y está fuera de `$(function)` | Las tarjetas creadas desde el JSON llegan después de cargar la página; el JS de cada página llama a `NoctuaAnimaciones.observar()` con los elementos nuevos. |
+| `data-animar` va en la columna de la rejilla, no en la tarjeta | La tarjeta ya tiene su propio `transform` al pasar el ratón; si la animación de entrada estuviera en el mismo elemento, las dos transiciones se pisarían. |
+| Retardo escalonado calculado en el momento (`--retardo`) | Los elementos que entran a la vez en la pantalla aparecen uno detrás de otro (90 ms entre cada uno, con un máximo). Sirve para cualquier rejilla, tenga las columnas que tenga. |
+| Coches destacados en rejilla de 2 × 2 (no 4 en fila) | Con 4 en fila, a 1440 px cada dato de la tarjeta medía 69 px y "0-100 km/h" se partía en dos líneas. Lo medimos en las pruebas: con 2 columnas cada dato tiene 179 px. |
+| `$.grep` para filtrar los destacados y `ordenarPorFecha` para las noticias | `$.grep` es el filtro de arrays de jQuery. `ordenarPorFecha` (en `js/datos.js`) devuelve una copia ordenada con `slice()` y `sort()`, sin modificar los datos originales; la reutilizará la página de Novedades. |
+| `aria-busy` en los contenedores que se rellenan con datos | Indica a los lectores de pantalla que el contenido se está cargando. Mientras está vacío, el contenedor reserva 24rem de alto para que la página no dé un salto cuando llegan las tarjetas. |
+| El punto entre categoría y fecha de una noticia se pone con CSS (`::after`) | En las tarjetas compactas la categoría va en su propia línea y sin punto; así solo cambia el CSS. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -70,6 +80,13 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Cargador de datos (`js/datos.js`) | Todas las que usan datos | Propio (jQuery). | Ver apartado 2. También da formato a números, precios y fechas, y crea las fotos y las tarjetas de coche. |
 | Tarjeta de coche | Inicio, catálogo | Propia, generada con jQuery desde el JSON. | Foto, marca y estado, modelo, potencia, 0-100 km/h, velocidad punta, precio y tipo. Toda la tarjeta es un enlace a la ficha. Con ratón, se eleva y la foto se acerca; con teclado, se marca con un borde naranja. |
 | Página de prueba de datos (`docs/prueba-datos.html`) | Interna | Propia. | Comprueba la carga de datos; no forma parte de la navegación. |
+| Presentación y marcas | Inicio | Propia. | Frase grande, texto de presentación con enlace a Nosotros y la fila de marcas con las que trabajamos. Aparecen al hacer scroll. |
+| Coches destacados | Inicio | Propia; datos de `coches.json`; JS en `js/inicio.js`. | Muestra con `crearTarjetaCoche` los coches marcados con `"destacado": true` (ahora cuatro), en una columna en móvil y en rejilla de 2 × 2 desde tablet. El enlace "Ver los 10 coches del catálogo" se escribe con jQuery según el número de coches del JSON. Si los datos no cargan, aparece un aviso. |
+| Cómo trabajamos | Inicio | Propia. | Sección en tinta con tres pasos numerados (historial comprobado, revisión en taller y entrega a domicilio). Da ritmo entre las secciones claras. |
+| Novedades del inicio | Inicio | Propia; datos de `noticias.json`; JS en `js/inicio.js`. | Las tres noticias más recientes (ordenadas por fecha). La más reciente, grande a la izquierda; las otras dos, compactas a la derecha. En escritorio, la columna de la derecha mide lo mismo que la noticia grande. Cada tarjeta abre `noticia.html?id=…`. |
+| Tarjeta de noticia | Inicio (y Novedades en la fase 7) | Propia, generada con jQuery (`crearTarjetaNoticia` en `js/datos.js`). | Foto, categoría, fecha (con `<time datetime>`), título y resumen. Tres variantes: normal, destacada (más grande) y compacta (foto a un lado y sin resumen). Toda la tarjeta es un enlace; con ratón, la foto se acerca y el título se vuelve naranja; con teclado, se marca con un borde naranja. |
+| Animaciones al hacer scroll | Todas | Propias (jQuery + `IntersectionObserver` en `js/main.js`; estilos en el apartado 12 del CSS). | Los elementos con el atributo `data-animar` aparecen subiendo suavemente al entrar en la pantalla, uno detrás de otro si entran a la vez. `data-animar="aparecer"` solo cambia la opacidad. Si el usuario pide menos movimiento, o el navegador no admite `IntersectionObserver`, todo se muestra directamente. |
+| Antetítulo y cabecera de sección (`.antetitulo`, `.titular-seccion`) | Inicio (reutilizables) | Propios. | Etiqueta corta en mayúsculas y naranja sobre el título de la sección, y el título con un enlace a la derecha (en móvil, el enlace baja debajo). |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js` y `data/noticias.js` a partir de los JSON. |
 
 ## 4. Recursos de terceros y licencias
@@ -78,7 +95,6 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 |---|---|---|
 | Bootstrap 5.3.9 | https://getbootstrap.com/ (descargado del registro npm) | MIT |
 | jQuery 3.7.1 | https://jquery.com/ (descargado del registro npm) | MIT |
-| Fuente Syne | Google Fonts (https://fonts.google.com/specimen/Syne), descargada en `fonts/` | SIL Open Font License 1.1 |
 | Fuente Plus Jakarta Sans | Google Fonts (https://fonts.google.com/specimen/Plus+Jakarta+Sans), descargada en `fonts/` | SIL Open Font License 1.1 |
 | Fuente Archivo (solo en el logo, convertida a trazados) | Google Fonts (https://fonts.google.com/specimen/Archivo) | SIL Open Font License 1.1 |
 
@@ -88,7 +104,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 - **Emblema:** la cabeza de una lechuza dibujada con líneas. Los ojos son dos anillos concéntricos, como dos faros de proyector, y las cejas forman una sola línea que recuerda la arista de un capó. Hay dos versiones del logo: texto claro (para fondos oscuros y fotos) y texto oscuro (para fondos claros).
 - **Paleta (versión 2):** Papel `#F5F6F7` (fondo), Blanco `#FFFFFF` (tarjetas), Niebla `#E6E8EB` (bordes), Gris `#5E6470` (texto secundario), Tinta `#12141A` (texto y secciones oscuras) y un único acento, Naranja `#FF8A1F`, el de los ojos de la lechuza y el del Lamborghini de la portada. Para texto naranja sobre fondo claro se usa `#B85407`.
 - **Contraste (WCAG AA ≥ 4,5:1):** Tinta sobre Papel 17:1; Gris sobre Blanco 5,9:1; Tinta sobre Naranja (botones) 7,8:1; Naranja oscuro sobre Papel 4,5:1.
-- **Tipografías:** Syne (titulares), ancha y con mucha personalidad en negrita, y Plus Jakarta Sans (texto), moderna y legible.
+- **Tipografía:** Plus Jakarta Sans para toda la web: en negrita (700 y 800) para los titulares y en grosor normal para el texto. Es moderna, redonda y muy legible.
 - **Historia del diseño:** la primera versión era oscura (fondo casi negro y acento ámbar). La cambiamos por esta, más luminosa y con foto a pantalla completa, porque transmitía más energía y se parecía menos a una plantilla.
 
 ## 6. Imágenes
@@ -138,6 +154,20 @@ Las fotos se descargaron, se recortaron a 3:2 y se convirtieron a WebP en dos ta
 Algunas noticias reutilizan la foto de su coche. La primera foto del Aventador es la misma que la de la portada.
 Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Unsplash eran incorrectas
 (por ejemplo, McLaren descritos como Lamborghini).
+
+## 6 bis. Pruebas de la fase 3 (página de inicio)
+
+- **Cómo:** `index.html` abierto con doble clic (`file://`) y con un servidor local (`python -m http.server`),
+  a 360, 768, 1024 y 1440 px, en Chrome y Edge. En cada caso se recorrió la página entera haciendo scroll.
+- **Qué se comprobó:** sin errores en la consola ni archivos que no carguen; sin scroll horizontal; ninguna
+  foto rota; 4 coches destacados y 3 noticias; todos los elementos animados terminan visibles. También que,
+  con "reducir movimiento" activado, todo se ve sin hacer scroll, y que, sin JavaScript, no se oculta nada.
+- **Cambio de tipografía:** el commit "Corrección del modo oscuro o claro de la página" retiró las fuentes
+  del primer boceto (Syne y Hanken Grotesk) para que la web tenga un único estilo. Como el CSS todavía pedía
+  Syne para los titulares, la consola daba un error 404 y cada dispositivo mostraba los títulos con una fuente
+  de respaldo distinta (Arial Black en Windows y Mac, la del sistema en Android). Se quitó el `@font-face` de
+  Syne y su licencia, y los titulares pasaron a Plus Jakarta Sans en negrita. Así la página se ve igual en
+  todos los dispositivos y sin errores.
 
 ## 7. Herramientas utilizadas
 

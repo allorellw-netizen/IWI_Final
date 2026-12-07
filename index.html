@@ -23,6 +23,11 @@
   <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
   <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
   <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <!-- Accesibilidad: permite saltar el menú con el teclado -->
@@ -102,21 +107,22 @@
       </div>
     </section>
 
-    <!-- PRESENTACIÓN (provisional; en la fase 3 se añaden coches destacados y novedades) -->
+    <!-- PRESENTACIÓN: qué es Noctua y con qué marcas trabajamos.
+         data-animar: el elemento aparece al entrar en la pantalla (js/main.js) -->
     <section class="seccion" aria-labelledby="titulo-presentacion">
       <div class="container-xxl">
         <div class="row gy-4 align-items-end mb-5 pb-lg-4">
-          <div class="col-lg-6">
+          <div class="col-lg-6" data-animar>
             <h2 class="presentacion__frase" id="titulo-presentacion">Pocos coches, elegidos uno a uno.</h2>
           </div>
-          <div class="col-lg-5 offset-lg-1">
+          <div class="col-lg-5 offset-lg-1" data-animar>
             <p class="entradilla">No tenemos cien coches en exposición. Tenemos los que de verdad merecen la pena: con historial completo, revisados en nuestro taller y listos para entregarte en casa.</p>
             <a class="enlace-linea" href="nosotros.html">Conoce Noctua</a>
           </div>
         </div>
 
         <!-- Marcas con las que trabajamos -->
-        <ul class="marcas" aria-label="Marcas con las que trabajamos">
+        <ul class="marcas" aria-label="Marcas con las que trabajamos" data-animar="aparecer">
           <li>Porsche</li>
           <li>Ferrari</li>
           <li>Lamborghini</li>
@@ -124,6 +130,76 @@
           <li>Audi Sport</li>
           <li>Mercedes-AMG</li>
         </ul>
+      </div>
+    </section>
+
+    <!-- COCHES DESTACADOS: los coches con "destacado": true en data/coches.json.
+         Las tarjetas las crea js/inicio.js. pt-0: continúa la sección anterior. -->
+    <section class="seccion pt-0" aria-labelledby="titulo-destacados">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">Selección Noctua</p>
+            <h2 class="mb-0" id="titulo-destacados">Coches destacados</h2>
+          </div>
+          <a class="enlace-linea" href="catalogo.html" id="enlace-catalogo">Ver todo el catálogo</a>
+        </div>
+
+        <!-- aria-busy: avisa a los lectores de pantalla de que el contenido se está cargando -->
+        <div class="row g-4" id="destacados" aria-busy="true"></div>
+      </div>
+    </section>
+
+    <!-- CÓMO TRABAJAMOS: sección en tinta para dar ritmo entre las secciones claras -->
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-metodo">
+      <div class="container-xxl">
+        <div class="row gy-5">
+          <div class="col-lg-5" data-animar>
+            <p class="antetitulo">Cómo trabajamos</p>
+            <h2 id="titulo-metodo">Comprar un deportivo también debería ser un placer.</h2>
+          </div>
+          <div class="col-lg-6 offset-lg-1">
+            <ol class="metodo">
+              <li class="metodo__paso" data-animar>
+                <span class="metodo__numero cifra" aria-hidden="true">01</span>
+                <div>
+                  <h3>Historial comprobado</h3>
+                  <p>Cada coche llega con su libro de mantenimiento al día y con el kilometraje verificado. Si algo no encaja, no entra en nuestra exposición.</p>
+                </div>
+              </li>
+              <li class="metodo__paso" data-animar>
+                <span class="metodo__numero cifra" aria-hidden="true">02</span>
+                <div>
+                  <h3>Revisado en nuestro taller</h3>
+                  <p>Nuestros técnicos lo revisan a fondo antes de ponerlo a la venta y te entregamos el informe completo, con todo lo que hemos cambiado.</p>
+                </div>
+              </li>
+              <li class="metodo__paso" data-animar>
+                <span class="metodo__numero cifra" aria-hidden="true">03</span>
+                <div>
+                  <h3>Entregado en tu casa</h3>
+                  <p>Lo llevamos en un camión cerrado a cualquier punto de la península, y uno de nuestros técnicos te explica el coche al llegar.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOVEDADES: las tres noticias más recientes de data/noticias.json.
+         La primera, grande; las otras dos, compactas. Las crea js/inicio.js. -->
+    <section class="seccion" aria-labelledby="titulo-novedades">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">Diario de Noctua</p>
+            <h2 class="mb-0" id="titulo-novedades">Novedades</h2>
+          </div>
+          <a class="enlace-linea" href="novedades.html">Ver todas las novedades</a>
+        </div>
+
+        <div class="row g-4 g-lg-5" id="novedades" aria-busy="true"></div>
       </div>
     </section>
   </main>
@@ -200,6 +276,9 @@
   <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
   <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
   <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
   <script src="js/main.js"></script>
+  <!-- JavaScript propio de la página de inicio -->
+  <script src="js/inicio.js"></script>
 </body>
 </html>

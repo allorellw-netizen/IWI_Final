@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Noctua Automóviles · Página de inicio (jQuery)
+   - Coches destacados: los que tienen "destacado": true en data/coches.json
+   - Novedades: las tres noticias más recientes de data/noticias.json
+   Los datos los carga NoctuaDatos (js/datos.js) y las animaciones al hacer
+   scroll las gestiona NoctuaAnimaciones (js/main.js).
+   ========================================================================== */
+
+$(function () {
+  'use strict';
+
+  /* Mensaje para cuando los datos no llegan. role="status" hace que los
+     lectores de pantalla lo lean en voz alta. */
+  function mostrarError($contenedor, texto) {
+    $('<div>', { class: 'col-12' })
+      .append($('<p>', { class: 'aviso-carga', role: 'status' }).text(texto))
+      .appendTo($contenedor);
+    $contenedor.attr('aria-busy', 'false');
+  }
+
+
+  /* 1. COCHES DESTACADOS ---------------------------------------------------- */
+  const $destacados = $('#destacados');
+
+  NoctuaDatos.coches()
+    .done(function (coches) {
+      // $.grep filtra un array: se queda con los coches que cumplen la condición
+      const destacados = $.grep(coches, function (coche) {
+        return coche.destacado;
+      });
+
+      /* Una columna de la rejilla por coche: 1 en móvil y 2 desde tablet (rejilla de 2 × 2).
+         Con 4 en fila, a 1440 px cada dato de la tarjeta tendría solo 69 px y
+         "0-100 km/h" se partiría en dos líneas. */
+      $.each(destacados, function (i, coche) {
+        $('<div>', { class: 'col-12 col-md-6', 'data-animar': '' })
+          .append(NoctuaDatos.crearTarjetaCoche(coche))
+          .appendTo($destacados);
+      });
+      $destacados.attr('aria-busy', 'false');
+
+      // El enlace al catálogo dice cuántos coches hay en total
+      $('#enlace-catalogo').text('Ver los ' + coches.length + ' coches del catálogo');
+
+      NoctuaAnimaciones.observar($destacados.children());
+    })
+    .fail(function () {
+      mostrarError($destacados, 'No hemos podido cargar los coches destacados. Puedes verlos todos en el catálogo.');
+    });
+
+
+  /* 2. NOVEDADES ------------------------------------------------------------- */
+  const $novedades = $('#novedades');
+
+  NoctuaDatos.noticias()
+    .done(function (noticias) {
+      // Las tres más recientes: ordenamos por fecha y nos quedamos con las tres primeras
+      const recientes = NoctuaDatos.ordenarPorFecha(noticias).slice(0, 3);
+
+      // La más reciente, grande a la izquierda (7 de 12 columnas en escritorio)
+      $('<div>', { class: 'col-12 col-lg-7', 'data-animar': '' })
+        .append(NoctuaDatos.crearTarjetaNoticia(recientes[0], 'destacada', '(min-width: 992px) 55vw, 100vw'))
+        .appendTo($novedades);
+
+      // Las otras dos, compactas y una encima de otra a la derecha
+      const $columna = $('<div>', { class: 'col-12 col-lg-5 novedades__lista' }).appendTo($novedades);
+      $.each(recientes.slice(1), function (i, noticia) {
+        $('<div>', { 'data-animar': '' })
+          .append(NoctuaDatos.crearTarjetaNoticia(noticia, 'compacta', '(min-width: 992px) 18vw, 40vw'))
+          .appendTo($columna);
+      });
+      $novedades.attr('aria-busy', 'false');
+
+      NoctuaAnimaciones.observar($novedades.find('[data-animar]'));
+    })
+    .fail(function () {
+      mostrarError($novedades, 'No hemos podido cargar las novedades. Inténtalo de nuevo en unos minutos.');
+    });
+});
