@@ -18,9 +18,10 @@
    12. Catálogo (filtros y resultados)
    13. Ficha de coche (galería, colores, cifras, historia y reserva)
    14. Comparador (cara a cara con barras)
-   15. Pie de página
-   16. Animaciones al hacer scroll (data-animar)
-   17. Movimiento reducido (prefers-reduced-motion)
+   15. Novedades y página de noticia
+   16. Pie de página
+   17. Animaciones al hacer scroll (data-animar)
+   18. Movimiento reducido (prefers-reduced-motion)
    ========================================================================== */
 
 
@@ -2147,7 +2148,147 @@ textarea.campo {
 }
 
 
-/* 15. PIE DE PÁGINA ======================================================== */
+/* 15. NOVEDADES Y NOTICIA ==================================================
+   Listado con filtro por categoría (novedades.html) y página de cada
+   noticia (noticia.html?id=…), con una columna de lectura estrecha.     */
+.novedades__filtro {
+  margin-bottom: 1.25rem;
+}
+.novedades__filtro fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.novedades__contador {
+  margin-bottom: 2rem;
+  font-weight: 600;
+}
+
+/* La noticia más reciente: en escritorio, foto a la izquierda y texto a la derecha */
+@media (min-width: 992px) {
+  .tarjeta-noticia--horizontal {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(2rem, 1rem + 2.5vw, 4rem);
+  }
+  .tarjeta-noticia--horizontal .tarjeta-noticia__imagen {
+    flex: 0 0 58%;
+  }
+}
+
+/* Página de una noticia: cabecera, foto y texto en una columna de unos
+   70 caracteres por línea, la medida más cómoda para leer */
+.articulo__estrecho {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.articulo__titulo {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.articulo__meta {
+  margin: 0;
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.articulo__meta strong {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.articulo__foto {
+  margin: 0 0 clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+}
+.articulo__foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+/* En pantallas anchas, una foto más apaisada para que el texto se vea sin bajar tanto */
+@media (min-width: 992px) {
+  .articulo__foto img {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+.articulo__texto {
+  margin-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
+}
+.articulo__texto p {
+  margin-bottom: 1.5em;
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+.articulo__texto p:last-child {
+  margin-bottom: 0;
+}
+
+.articulo__subtitulo {
+  margin-bottom: 1.5rem;
+  font-size: var(--t-h3);
+}
+.articulo__coche {
+  margin-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
+}
+
+/* Noticia anterior y siguiente: dos cajas enlazadas, una a cada lado */
+.articulo__pasos {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--niebla);
+}
+@media (min-width: 768px) {
+  .articulo__pasos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .articulo__paso--siguiente {
+    grid-column: 2;
+    text-align: right;
+  }
+}
+.articulo__paso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid var(--niebla);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--tinta);
+  text-decoration: none;
+  transition: border-color 0.25s var(--curva);
+}
+.articulo__paso:hover {
+  border-color: var(--naranja);
+}
+.articulo__paso:hover .articulo__paso-titulo {
+  color: var(--naranja-texto);
+}
+.articulo__paso-etiqueta {
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.articulo__paso--anterior .articulo__paso-etiqueta::before {
+  content: "← ";
+}
+.articulo__paso--siguiente .articulo__paso-etiqueta::after {
+  content: " →";
+}
+.articulo__paso-titulo {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+
+/* 16. PIE DE PÁGINA ======================================================== */
 .pie {
   padding-block: 5rem 2rem;
   background: var(--tinta);
@@ -2250,7 +2391,7 @@ address {
 }
 
 
-/* 16. ANIMACIONES AL HACER SCROLL ==========================================
+/* 17. ANIMACIONES AL HACER SCROLL ==========================================
    Los elementos con data-animar empiezan invisibles y un poco más abajo.
    Cuando entran en la pantalla, js/main.js les añade la clase .visible y
    suben a su sitio. Solo se animan transform y opacity: el navegador
@@ -2274,7 +2415,7 @@ address {
 }
 
 
-/* 17. MOVIMIENTO REDUCIDO ==================================================
+/* 18. MOVIMIENTO REDUCIDO ==================================================
    Si el usuario ha pedido al sistema menos animaciones, las desactivamos. */
 @media (prefers-reduced-motion: reduce) {
   /* Los elementos que aparecen al hacer scroll se muestran desde el principio */

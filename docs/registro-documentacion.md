@@ -79,6 +79,14 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Espacio que no se parte entre la cifra y la unidad | Se usa el espacio de no separación (carácter U+00A0, el `&nbsp;` de HTML): en móvil, "kg/CV" nunca se queda sola al principio de la línea siguiente. |
 | Ampliación del catálogo a 20 coches | Se añadieron 10 coches a `coches.json`: Aston Martin DB12, Bentley Continental GT Speed, BMW M4 Competition, Porsche Cayenne Turbo GT, Mercedes-AMG G 63, Lamborghini Huracán EVO, McLaren Artura, Audi RS e-tron GT, Ferrari Roma y Maserati MC20. Se eligieron para variar el catálogo: un tipo nuevo (Gran turismo), cuatro marcas nuevas, más SUV y un precio de entrada más bajo. No se tocó ni una línea de JavaScript: catálogo, filtros, fichas, comparador y contador se adaptaron solos. Solo se añadieron a mano las cuatro marcas nuevas en la fila de marcas del inicio. |
 | Fotos descargadas ya recortadas y en WebP | La dirección de cada foto de Unsplash admite parámetros (`w`, `h`, `fit=crop`, `fm=webp`, `q`), así que cada una se descargó directamente en los dos tamaños de la web (1600 × 1066 y 800 × 533) y en WebP, con una calidad que deja cada coche en unos 700 KB, como los demás. Antes se revisaron a simple vista todas las candidatas de cada búsqueda, porque muchas eran de otros modelos. |
+| Novedades: filtro por categoría con botones de opción (fase 7) | Una noticia tiene una sola categoría, así que se elige una (o "Todas") con botones de opción con forma de pastilla, los mismos del catálogo. Las categorías salen de `noticias.json` y se ordenan alfabéticamente. Con teclado, las flechas pasan de una a otra. |
+| En Novedades, las tarjetas se vuelven a crear al filtrar | A diferencia del catálogo (20 tarjetas que se ocultan y se muestran), aquí son 8 y la más reciente de la categoría elegida debe salir grande, así que es más sencillo vaciar la rejilla y crearla de nuevo. Las fotos ya descargadas salen de la caché. Al filtrar entran con la animación corta `.entrando`; al cargar, aparecen al hacer scroll. |
+| Noticia más reciente en horizontal | Desde 992 px, la tarjeta grande pone la foto (58 % del ancho) a la izquierda y el texto a la derecha (`.tarjeta-noticia--horizontal`), para que no ocupe toda la pantalla. En móvil y tablet es vertical, como las demás. |
+| Categoría guardada en la dirección (`novedades.html?categoria=Eventos`) | Como en el catálogo y el comparador, con `history.replaceState`. El valor de la URL se compara con `.filter()`: si no es una categoría que exista, se muestran todas. |
+| Una sola página `noticia.html` para todas las noticias | Igual que la ficha de coche: lee el `id` de la dirección y rellena título, categoría, autor, fecha (`<time datetime>`), foto, texto y título de la pestaña. Sin `id` o con un `id` que no existe, va a la 404 con `location.replace`. |
+| Columna de lectura estrecha | El texto de la noticia va en una columna de 46rem (unos 70 caracteres por línea), la medida más cómoda para leer párrafos largos; la foto ocupa todo el ancho y en escritorio es más apaisada (2:1). |
+| Noticia anterior y siguiente | Las noticias se ordenan por fecha con `ordenarPorFecha` y se busca la posición de la actual: la anterior es la publicada justo antes y la siguiente, la de después. La más antigua no tiene anterior y la más reciente no tiene siguiente. |
+| El coche de la noticia | Si la noticia tiene `cocheRelacionado`, se cargan también los coches y se muestra su tarjeta con `crearTarjetaCoche`, que enlaza a la ficha. Si no, la sección se queda oculta (`hidden`). |
 | Las páginas nuevas se generan a partir de `index.html` | Un script copia la cabecera, el menú y el pie, y cambia solo el título, la descripción, el contenido y los scripts propios. Así todas las páginas comparten exactamente la misma estructura. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
@@ -149,7 +157,9 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | También te puede gustar | Ficha | Propia; datos de `coches.json`. | Tres coches: primero los del mismo tipo y después los de precio más parecido. |
 | Comparador (`comparador.html`) | Comparador | Propio; datos de `coches.json`; JS en `js/comparador.js`. | Dos desplegables (agrupados por marca) para elegir los coches y un botón ⇄ para intercambiarlos. Debajo, la foto, el nombre con enlace a la ficha y el precio de cada coche. La foto del que gana en más datos lleva un marco verde. |
 | Datos cara a cara con barras | Comparador | Propios (jQuery y CSS). | Potencia, par, 0-100 km/h, velocidad máxima, peso, kilos por CV y precio. Cada fila muestra los dos valores, dos barras que crecen desde el centro y la diferencia ("Diferencia: 110 CV" o "Empate"). El mejor, en naranja con ✓. En móvil, el botón ⇄ gira y los desplegables van uno encima del otro. |
-| Página 404 (`404.html`) | Error | Propia. | "Esta página se ha salido de la carretera.", con botones al catálogo y al inicio. Se abre si el coche no existe y la muestra GitHub Pages para cualquier dirección inexistente. |
+| Novedades (`novedades.html`) | Novedades | Propia; datos de `noticias.json`; JS en `js/novedades.js`. | Las 8 noticias de la más reciente a la más antigua: la primera, grande (en horizontal en escritorio), y el resto en rejilla de 1, 2 o 3 columnas. Encima, pastillas para filtrar por categoría (Todas, Entregas, Eventos, Llegadas y Servicios) y el contador ("8 noticias" o "2 de 8 noticias"), que el lector de pantalla anuncia. |
+| Página de una noticia (`noticia.html?id=…`) | Noticia | Propia; datos de `noticias.json` y `coches.json`; JS en `js/noticia.js`. | Migas de pan, categoría, título, entradilla, autor y fecha; foto a todo el ancho con su autor; texto en una columna estrecha; tarjeta del coche del que habla (si lo hay); enlaces a la noticia anterior y a la siguiente; y "Otras noticias" con las tres más recientes. En el menú se marca "Novedades". |
+| Página 404 (`404.html`) | Error | Propia. | "Esta página se ha salido de la carretera.", con botones al catálogo y al inicio. Se abre si el coche o la noticia no existen y la muestra GitHub Pages para cualquier dirección inexistente. |
 | Formularios (estados de error, casilla, `.tarjeta-formulario`) | Ficha (y Contacto en la fase 8) | Propios, sobre Bootstrap. | Etiquetas en negrita, campos de 52 px, borde y mensaje en naranja oscuro con un "!" cuando hay error, casilla en tinta y caja del formulario en blanco o papel según el fondo. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js` y `data/noticias.js` a partir de los JSON. |
 
@@ -323,6 +333,22 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
   comparador tiene 20 coches en 10 grupos y acierta los ganadores en 7 parejas (dos de ellas con coches nuevos);
   el rival propuesto para el 720S es ahora el Huracán EVO (mismo tipo y 10 000 € de diferencia). Sin errores en la
   consola, sin scroll horizontal y sin fotos rotas.
+
+## 6 septies. Pruebas de la fase 7 (Novedades y noticia)
+
+- **Cómo:** igual que en las fases anteriores (doble clic y servidor local; 360, 768, 1024 y 1440 px; Chrome
+  y Edge). Además, una prueba automática de 30 comprobaciones por navegador y modo, que compara la página con
+  `noticias.json`.
+- **Qué se comprobó (todo correcto):** Novedades muestra las 8 noticias de la más reciente a la más antigua, la
+  primera en horizontal a 1440 px, con las pastillas Todas, Entregas, Eventos, Llegadas y Servicios; "Eventos"
+  deja 2 ("2 de 8 noticias"), la más reciente sigue siendo la grande y la dirección lo guarda; "Todas" vuelve a 8
+  y limpia la dirección; las flechas del teclado cambian de categoría; `?categoria=Llegadas` abre con 3, y una
+  categoría inventada o en minúsculas muestra todas. Las 8 noticias cargan con su título (también en la pestaña),
+  sus párrafos, autor, fecha, foto (sin carga diferida) y enlace al autor de la foto; el coche relacionado
+  aparece solo cuando lo hay y es el correcto; la anterior y la siguiente son las que tocan por fecha (la más
+  reciente no tiene siguiente y la más antigua no tiene anterior); "Otras noticias" muestra 3 y no repite la
+  actual; el menú marca "Novedades". `noticia.html?id=no-existe` y `noticia.html` llevan a la 404, y las tarjetas
+  del inicio y de Novedades llevan a su noticia. Sin errores en la consola, sin scroll horizontal y sin fotos rotas.
 
 ## 7. Herramientas utilizadas
 

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: título y descripción propios de cada página -->
+  <title>Novedades | Noctua Automóviles</title>
+  <meta name="description" content="Noticias de Noctua Automóviles: coches que llegan, entregas, quedadas y nuevos servicios de nuestro concesionario de Madrid.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
+  <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
+  <header class="cabecera" data-siempre-solida>
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html">Reservar prueba</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <!-- ENCABEZADO DE LA PÁGINA -->
+    <section class="encabezado-pagina" aria-labelledby="titulo-novedades">
+      <div class="container-xxl">
+        <p class="antetitulo">Novedades</p>
+        <h1 id="titulo-novedades">Lo último de Noctua</h1>
+        <p class="entradilla mb-0">Coches que llegan, coches que entregamos, quedadas y nuevos servicios: lo que pasa en nuestro concesionario de Madrid.</p>
+      </div>
+    </section>
+
+    <section class="seccion pt-0" aria-label="Noticias">
+      <div class="container-xxl">
+
+        <!-- FILTRO POR CATEGORÍA. Las pastillas las crea js/novedades.js a partir de noticias.json -->
+        <form class="novedades__filtro" id="filtro" novalidate>
+          <fieldset>
+            <legend class="visually-hidden">Ver noticias de la categoría</legend>
+            <div class="pastillas" id="categorias">
+              <label class="pastilla"><input type="radio" name="categoria" value="" checked><span>Todas</span></label>
+            </div>
+          </fieldset>
+        </form>
+
+        <!-- Número de noticias. role="status": el lector de pantalla lo anuncia al filtrar -->
+        <p class="novedades__contador" id="contador" role="status"></p>
+
+        <!-- NOTICIAS: la más reciente, grande; el resto, en rejilla. Las crea js/novedades.js -->
+        <div class="row g-4 g-lg-5" id="noticias" aria-busy="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>¿Lo pruebas en persona?</h2>
+        <a class="boton boton--principal" href="contacto.html">Reservar una prueba</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Explora</h2>
+          <ul class="pie__lista">
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="comparador.html">Comparador</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Visítanos</h2>
+          <address class="pie__lista">
+            Calle de Jorge Juan,&nbsp;47<br>
+            28001 Madrid
+          </address>
+          <ul class="pie__lista mt-2">
+            <li><a href="contacto.html">Cómo llegar</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes<br>10:00 a 20:00</li>
+            <li>Sábados<br>10:00 a 14:00</li>
+            <li>Domingos, con cita previa</li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
+  <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/main.js"></script>
+  <!-- JavaScript propio de esta página -->
+  <script src="js/novedades.js"></script>
+</body>
+</html>
