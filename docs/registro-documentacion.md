@@ -54,7 +54,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Deslizadores con `accent-color` en naranja oscuro (`#B85407`) | Colorea el control nativo en todos los navegadores actuales. El naranja original no llega al contraste mínimo de 3:1 para controles sobre el fondo claro. |
 | Consulta de contenedor (`@container`) en la tarjeta de coche | Cuando la tarjeta mide menos de 300 px (3 columnas a 1440 px o 2 junto a los filtros a 1024 px), reduce un poco el relleno y la letra de las etiquetas. Depende del ancho de la tarjeta, no de la pantalla, así que sirve en cualquier rejilla. Medido: sin ella, "0-100 km/h" se partía en dos líneas. |
 | `catalogo.html` se generó a partir de `index.html` | La cabecera, el menú y el pie se copiaron con un script, así que son idénticos. En el catálogo, la cabecera lleva `data-siempre-solida` porque no hay foto de portada. |
-| Una sola página `coche.html` para los 10 coches (fase 5) | Lee el `id` de la dirección con `URLSearchParams`, busca el coche en el JSON con `$.grep` y rellena la página. Para añadir un coche basta con añadirlo al JSON. El título de la pestaña y la descripción para buscadores también cambian con cada coche. |
+| Una sola página `coche.html` para todos los coches (fase 5) | Lee el `id` de la dirección con `URLSearchParams`, busca el coche en el JSON con `$.grep` y rellena la página. Para añadir un coche basta con añadirlo al JSON. El título de la pestaña y la descripción para buscadores también cambian con cada coche. |
 | Si el `id` no existe (o no hay `id`), se va a `404.html` con `location.replace` | `replace` sustituye la dirección en el historial: al pulsar "Atrás" en la 404 no se vuelve a la ficha rota. La 404 se adelantó de la fase 8 porque la ficha la necesita; GitHub Pages también la muestra sola para cualquier dirección que no exista. |
 | Galería y selector de color comparten la misma foto grande | Al pulsar una miniatura o una flecha, se marca el color de esa foto; al elegir un color, se muestra su primera foto. Las fotos sin color (p. ej. una vista trasera) dejan marcado el color anterior. |
 | Cambio de foto con un fundido de jQuery (`fadeTo`) | Baja la opacidad, cambia `src`, `srcset` y `alt`, y la vuelve a subir cuando la foto nueva ha cargado (evento `load`). Si ya estaba en la caché, sube enseguida. Solo anima la opacidad. |
@@ -66,7 +66,19 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Errores accesibles | Cada campo con error lleva `aria-invalid="true"` y `aria-describedby` apuntando a su mensaje, así que el lector de pantalla lo lee al llegar. El resumen tiene `role="alert"`. El error va en naranja oscuro (4,9:1) y siempre con texto: no se usa `.is-invalid` de Bootstrap porque añade iconos rojos que no son de la paleta. |
 | Reglas de la reserva | Fecha de mañana a 60 días vista (`min` y `max` calculados con la fecha local: `toISOString()` usa la hora UTC y cerca de medianoche daría otro día). Los sábados solo se puede elegir la mañana, porque es el horario del concesionario; si cambia la fecha, la franja se vuelve a comprobar. |
 | El formulario no se envía a ningún servidor | Es un proyecto académico sin servidor: al enviarlo, se sustituye por un resumen de la solicitud ("¡Gracias, Lucía! … el sábado 12 de diciembre de 2026, por la mañana") y se avisa de que los datos no se guardan. El foco va al mensaje para que el lector de pantalla lo lea. |
-| "Comparar con otro" enlaza a `comparador.html?coches=<id>` | Así el comparador (fase 6) podrá abrir con este coche ya elegido. |
+| "Comparar con otro" enlaza a `comparador.html?coches=<id>` | Así el comparador (fase 6) abre con este coche ya elegido. |
+| Comparador: siete datos definidos en una lista (fase 6) | Cada dato de `js/comparador.js` dice su nombre, su unidad, sus decimales, cómo se saca del coche y si gana la cifra más baja (0-100 km/h, peso, kilos por CV y precio). Las filas se crean recorriendo esa lista con `$.each`: añadir un dato es añadir una línea. |
+| Las barras miden cada valor frente al máximo de todo el catálogo | Si se midieran solo frente al otro coche, la barra más larga siempre llenaría la columna y no diría nada. Frente al máximo del catálogo (calculado con `$.map` y `Math.max`), una barra significa lo mismo en cualquier pareja. |
+| Barras animadas con `transform: scaleX()` y una variable CSS | jQuery pone la proporción (de 0 a 1) en `--proporcion` con `.css()`, y el CSS anima el cambio con una transición. Solo se anima `transform`, sin tocar el ancho, así que no se recoloca nada. La barra del primer coche crece hacia la izquierda y la del segundo hacia la derecha, desde el centro. Arrancan en 0 y crecen cuando la fila entra en la pantalla. |
+| El ganador se decide con los valores redondeados | Si en pantalla los dos dicen "2,9 s", es un empate, aunque en los datos uno sea 2,94 y el otro 2,86. Los empates se muestran ("Empate") y no cuentan para el resumen. |
+| El mejor de cada dato no se indica solo con el color | Va en naranja oscuro y con una marca ✓. Para el lector de pantalla, cada valor lleva oculto (`visually-hidden`) el nombre del coche y "(mejor)": lee "Porsche 911 GT3: 510 CV (mejor)". |
+| El que gana en más datos se marca con un marco verde en su foto | Al principio era una frase grande ("El McLaren 720S es mejor en 4 de los 7 datos."); se cambió por un marco de 4 px en la foto del ganador, más visual y sin texto que leer. Primero se probó en naranja, pero sobre un coche naranja (como el McLaren 720S) apenas se distinguía de la carrocería y se confundía con el naranja de "mejor en este dato". Por eso es verde (`--verde: #1E9E57`, contraste de 3,2:1 sobre el fondo, el mínimo para elementos gráficos): naranja significa "mejor en este dato" y verde, "gana en total". Con empate, ninguna foto lo lleva. El marco es una capa `::after` encima de la foto, así que no cambia su tamaño. La frase sigue en la página, oculta (`visually-hidden`) y con `aria-live`, para que el lector de pantalla la anuncie al cambiar de coche: un marco de color no se puede leer. La entradilla de la página explica qué significa el marco. |
+| Un coche no se puede comparar consigo mismo | En cada desplegable se desactiva el coche elegido en el otro. El botón ⇄ intercambia los dos; antes reactiva todas las opciones, porque jQuery no devuelve el valor de una opción desactivada (`.val()` daba `null` y la página fallaba). Lo detectó la prueba automática. |
+| Pareja guardada en la dirección (`comparador.html?coches=id1,id2`) | Como en el catálogo, con `history.replaceState`. Si llega un solo coche (desde la ficha), se le propone como rival el más parecido; si no llega ninguno o no existen, el primer destacado y su rival. |
+| `cochesParecidos` pasa a `js/datos.js` | La usaban la ficha ("También te puede gustar") y ahora el comparador (rival propuesto). Está en un solo sitio para que las dos páginas den el mismo resultado: primero los del mismo tipo y después los de precio más parecido. |
+| Espacio que no se parte entre la cifra y la unidad | Se usa el espacio de no separación (carácter U+00A0, el `&nbsp;` de HTML): en móvil, "kg/CV" nunca se queda sola al principio de la línea siguiente. |
+| Ampliación del catálogo a 20 coches | Se añadieron 10 coches a `coches.json`: Aston Martin DB12, Bentley Continental GT Speed, BMW M4 Competition, Porsche Cayenne Turbo GT, Mercedes-AMG G 63, Lamborghini Huracán EVO, McLaren Artura, Audi RS e-tron GT, Ferrari Roma y Maserati MC20. Se eligieron para variar el catálogo: un tipo nuevo (Gran turismo), cuatro marcas nuevas, más SUV y un precio de entrada más bajo. No se tocó ni una línea de JavaScript: catálogo, filtros, fichas, comparador y contador se adaptaron solos. Solo se añadieron a mano las cuatro marcas nuevas en la fila de marcas del inicio. |
+| Fotos descargadas ya recortadas y en WebP | La dirección de cada foto de Unsplash admite parámetros (`w`, `h`, `fit=crop`, `fm=webp`, `q`), así que cada una se descargó directamente en los dos tamaños de la web (1600 × 1066 y 800 × 533) y en WebP, con una calidad que deja cada coche en unos 700 KB, como los demás. Antes se revisaron a simple vista todas las candidatas de cada búsqueda, porque muchas eran de otros modelos. |
 | Las páginas nuevas se generan a partir de `index.html` | Un script copia la cabecera, el menú y el pie, y cambia solo el título, la descripción, el contenido y los scripts propios. Así todas las páginas comparten exactamente la misma estructura. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
@@ -83,7 +95,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 - **Cómo se generan las copias:** `node tools/generar-copias-js.js`. El script lee cada JSON, comprueba que
   es válido (`JSON.parse`) y escribe su copia `.js`. Así el JSON es la única fuente de los datos: si se
   edita un coche, se vuelve a ejecutar el script y no hay que tocar las copias a mano.
-- **Prueba:** `docs/prueba-datos.html` muestra los 10 coches y las 8 noticias e indica de dónde se han
+- **Prueba:** `docs/prueba-datos.html` muestra todos los coches y las 8 noticias e indica de dónde se han
   leído. Comprobado en Chrome con doble clic (copia `.js`) y con un servidor local (`python -m http.server`,
   JSON), a 360 y 1440 px, sin errores en la consola.
 - **Fuente:** MDN, "Reason: CORS request not HTTP":
@@ -115,12 +127,12 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Animaciones al hacer scroll | Todas | Propias (jQuery + `IntersectionObserver` en `js/main.js`; estilos en el apartado 12 del CSS). | Los elementos con el atributo `data-animar` aparecen subiendo suavemente al entrar en la pantalla, uno detrás de otro si entran a la vez. `data-animar="aparecer"` solo cambia la opacidad. Si el usuario pide menos movimiento, o el navegador no admite `IntersectionObserver`, todo se muestra directamente. |
 | Antetítulo y cabecera de sección (`.antetitulo`, `.titular-seccion`) | Inicio (reutilizables) | Propios. | Etiqueta corta en mayúsculas y naranja sobre el título de la sección, y el título con un enlace a la derecha (en móvil, el enlace baja debajo). |
 | Fila de marcas con enlaces | Inicio | Propia. | Cada marca abre el catálogo ya filtrado por ella (por ejemplo, `catalogo.html?marca=Porsche`). |
-| Página del catálogo (`catalogo.html`) | Catálogo | Propia; datos de `coches.json`; JS en `js/catalogo.js`. | Encabezado, columna de filtros y rejilla con los 10 coches (1 columna en móvil, 2 en tablet y portátil, 3 en pantallas grandes). Cada tarjeta abre `coche.html?id=…`. |
+| Página del catálogo (`catalogo.html`) | Catálogo | Propia; datos de `coches.json`; JS en `js/catalogo.js`. | Encabezado, columna de filtros y rejilla con todos los coches (1 columna en móvil, 2 en tablet y portátil, 3 en pantallas grandes). Cada tarjeta abre `coche.html?id=…`. |
 | Buscador | Catálogo | Propio (jQuery). | Filtra mientras se escribe por marca, modelo o tipo, sin tener en cuenta tildes, mayúsculas ni espacios. |
 | Filtros de marca, tipo y estado | Catálogo | Propios; las opciones de marca y tipo se crean desde el JSON. | Pastillas que se pueden marcar varias a la vez (marca y tipo) o una sola (estado). Sin ninguna marcada, no filtran. |
 | Deslizadores de precio y potencia | Catálogo | Propios (`input type="range"`). | "Precio máximo" y "Potencia mínima", con el valor escrito al lado según la RAE ("Hasta 200 000 €", "Desde 700 CV"). Filtran mientras se arrastran. |
 | Ordenación | Catálogo | Propia. | Destacados primero (por defecto), precio de menor a mayor o de mayor a menor, más potentes o más recientes. Al cambiar el orden, las tarjetas entran de nuevo con una animación corta. |
-| Contador de resultados | Catálogo | Propio. | "10 coches" o "7 de 10 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
+| Contador de resultados | Catálogo | Propio. | "20 coches" o "7 de 20 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
 | Aviso de "ningún coche" | Catálogo | Propio. | Aparece si ningún coche cumple los filtros, con un botón para borrarlos y otro para pedirnos un coche (contacto). |
 | Panel de filtros en móvil y tablet | Catálogo | Offcanvas de Bootstrap 5.3 con estilos propios. | El botón "Filtros" (con el número de filtros activos) abre el panel desde la derecha. Abajo, "Ver 7 coches" lo cierra y muestra los resultados. También se cierra con la X, con Escape o tocando fuera. |
 | Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo (y Contacto en la fase 8) | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
@@ -135,6 +147,8 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Ficha técnica y equipamiento | Ficha | Propios; datos de `coches.json`. | Tabla de 15 datos (motor, potencia, par, cambio, peso…) con el formato de la RAE y lista del equipamiento destacado. |
 | Reserva de prueba | Ficha | Propia; validación en `js/formularios.js`. | Nombre, correo, teléfono, día (de mañana a 60 días), franja (mañana o tarde; los sábados, solo mañana), comentarios y aceptación de la privacidad. Mensajes de error junto a cada campo y resumen arriba. Al enviarlo, se muestra la confirmación con los datos elegidos. |
 | También te puede gustar | Ficha | Propia; datos de `coches.json`. | Tres coches: primero los del mismo tipo y después los de precio más parecido. |
+| Comparador (`comparador.html`) | Comparador | Propio; datos de `coches.json`; JS en `js/comparador.js`. | Dos desplegables (agrupados por marca) para elegir los coches y un botón ⇄ para intercambiarlos. Debajo, la foto, el nombre con enlace a la ficha y el precio de cada coche. La foto del que gana en más datos lleva un marco verde. |
+| Datos cara a cara con barras | Comparador | Propios (jQuery y CSS). | Potencia, par, 0-100 km/h, velocidad máxima, peso, kilos por CV y precio. Cada fila muestra los dos valores, dos barras que crecen desde el centro y la diferencia ("Diferencia: 110 CV" o "Empate"). El mejor, en naranja con ✓. En móvil, el botón ⇄ gira y los desplegables van uno encima del otro. |
 | Página 404 (`404.html`) | Error | Propia. | "Esta página se ha salido de la carretera.", con botones al catálogo y al inicio. Se abre si el coche no existe y la muestra GitHub Pages para cualquier dirección inexistente. |
 | Formularios (estados de error, casilla, `.tarjeta-formulario`) | Ficha (y Contacto en la fase 8) | Propios, sobre Bootstrap. | Etiquetas en negrita, campos de 52 px, borde y mensaje en naranja oscuro con un "!" cuando hay error, casilla en tinta y caja del formulario en blanco o papel según el fondo. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js` y `data/noticias.js` a partir de los JSON. |
@@ -152,7 +166,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 
 - **Nombre:** Noctua (del latín *noctua*, "lechuza"). La lechuza ve en la oscuridad: de ahí el lema "Vemos lo que otros no ven" (encontramos los coches que otros no encuentran).
 - **Emblema:** la cabeza de una lechuza dibujada con líneas. Los ojos son dos anillos concéntricos, como dos faros de proyector, y las cejas forman una sola línea que recuerda la arista de un capó. Hay dos versiones del logo: texto claro (para fondos oscuros y fotos) y texto oscuro (para fondos claros).
-- **Paleta (versión 2):** Papel `#F5F6F7` (fondo), Blanco `#FFFFFF` (tarjetas), Niebla `#E6E8EB` (bordes), Gris `#5E6470` (texto secundario), Tinta `#12141A` (texto y secciones oscuras) y un único acento, Naranja `#FF8A1F`, el de los ojos de la lechuza y el del Lamborghini de la portada. Para texto naranja sobre fondo claro se usa `#B85407`.
+- **Paleta (versión 2):** Papel `#F5F6F7` (fondo), Blanco `#FFFFFF` (tarjetas), Niebla `#E6E8EB` (bordes), Gris `#5E6470` (texto secundario), Tinta `#12141A` (texto y secciones oscuras) y un único acento, Naranja `#FF8A1F`, el de los ojos de la lechuza y el del Lamborghini de la portada. Para texto naranja sobre fondo claro se usa `#B85407`. Única excepción: un verde `#1E9E57` solo para el marco del coche ganador en el comparador (ver apartado 1).
 - **Contraste (WCAG AA ≥ 4,5:1):** Tinta sobre Papel 17:1; Gris sobre Blanco 5,9:1; Tinta sobre Naranja (botones) 7,8:1; Naranja oscuro sobre Papel 4,5:1.
 - **Tipografía:** Plus Jakarta Sans para toda la web: en negrita (700 y 800) para los titulares y en grosor normal para el texto. Es moderna, redonda y muy legible.
 - **Historia del diseño:** la primera versión era oscura (fondo casi negro y acento ámbar). La cambiamos por esta, más luminosa y con foto a pantalla completa, porque transmitía más energía y se parecía menos a una plantilla.
@@ -196,6 +210,35 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `img/coches/mercedes-amg-gt-r/1-*.webp` | @aahubs | Unsplash | https://unsplash.com/photos/8qYE6LGHW-c |
 | `img/coches/mercedes-amg-gt-r/2-*.webp` | @aahubs | Unsplash | https://unsplash.com/photos/7Nsarl91394 |
 | `img/coches/mercedes-amg-gt-r/3-*.webp` | @faliven | Unsplash | https://unsplash.com/photos/MaraDXSaTho |
+| `img/coches/aston-martin-db12/1-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/3l7h85vODVg |
+| `img/coches/aston-martin-db12/2-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/vpoVtOZpz3o |
+| `img/coches/aston-martin-db12/3-*.webp` | @fresfries | Unsplash | https://unsplash.com/photos/MLPd3YSnleo |
+| `img/coches/bentley-continental-gt-speed/1-*.webp` | @eric_soubeyrand | Unsplash | https://unsplash.com/photos/MFweyoZ_ges |
+| `img/coches/bentley-continental-gt-speed/2-*.webp` | @lennyyx2z | Unsplash | https://unsplash.com/photos/UmXrU5n1P6k |
+| `img/coches/bentley-continental-gt-speed/3-*.webp` | @redcharlie | Unsplash | https://unsplash.com/photos/lRfD8qgZesQ |
+| `img/coches/bmw-m4-competition/1-*.webp` | @huntleytography | Unsplash | https://unsplash.com/photos/yoqHLUayUTg |
+| `img/coches/bmw-m4-competition/2-*.webp` | @ceorana | Unsplash | https://unsplash.com/photos/vTUks1Bew8E |
+| `img/coches/bmw-m4-competition/3-*.webp` | @ahmad11222 | Unsplash | https://unsplash.com/photos/qs4COSSNwY4 |
+| `img/coches/porsche-cayenne-turbo-gt/1-*.webp` | @ricoreynaldii | Unsplash | https://unsplash.com/photos/BRTO8ru7-M8 |
+| `img/coches/porsche-cayenne-turbo-gt/2-*.webp` | @ricoreynaldii | Unsplash | https://unsplash.com/photos/Dnwgwb1FtiA |
+| `img/coches/porsche-cayenne-turbo-gt/3-*.webp` | @ricoreynaldii | Unsplash | https://unsplash.com/photos/CPxS-W7zGjo |
+| `img/coches/mercedes-amg-g-63/1-*.webp` | @dpanyukov | Unsplash | https://unsplash.com/photos/xZJ6uV5F4_k |
+| `img/coches/mercedes-amg-g-63/2-*.webp` | @dpanyukov | Unsplash | https://unsplash.com/photos/bYR-hWhX2so |
+| `img/coches/mercedes-amg-g-63/3-*.webp` | @antek_photography_poland | Unsplash | https://unsplash.com/photos/G_z3IY-nhsI |
+| `img/coches/lamborghini-huracan-evo/1-*.webp` | @danny_lincoln | Unsplash | https://unsplash.com/photos/JxbvdKB6_3g |
+| `img/coches/lamborghini-huracan-evo/2-*.webp` | @marckleen | Unsplash | https://unsplash.com/photos/AqlFIaCxMHU |
+| `img/coches/lamborghini-huracan-evo/3-*.webp` | @dhivakrishna | Unsplash | https://unsplash.com/photos/X16zXcbxU4U |
+| `img/coches/mclaren-artura/1-*.webp` | @automotivelens | Unsplash | https://unsplash.com/photos/8xUROCtvcdw |
+| `img/coches/mclaren-artura/2-*.webp` | @sukrith | Unsplash | https://unsplash.com/photos/OL-yVOWB1-E |
+| `img/coches/mclaren-artura/3-*.webp` | @j_booker_official | Unsplash | https://unsplash.com/photos/ZKiNRgY0v6E |
+| `img/coches/audi-rs-e-tron-gt/1-*.webp` | @kennyleys | Unsplash | https://unsplash.com/photos/nzUW1Yd4C40 |
+| `img/coches/audi-rs-e-tron-gt/2-*.webp` | @lovesyautopics | Unsplash | https://unsplash.com/photos/FL8xxrNrC0A |
+| `img/coches/ferrari-roma/1-*.webp` | @christogr6 | Unsplash | https://unsplash.com/photos/V5Hhw_BBFZQ |
+| `img/coches/ferrari-roma/2-*.webp` | @jonathan_rthg | Unsplash | https://unsplash.com/photos/4T2UFOBisCw |
+| `img/coches/ferrari-roma/3-*.webp` | @carshootz_nl | Unsplash | https://unsplash.com/photos/KbVctVHb4mg |
+| `img/coches/maserati-mc20/1-*.webp` | @venajeborec | Unsplash | https://unsplash.com/photos/GVEnl2XIO-I |
+| `img/coches/maserati-mc20/2-*.webp` | @jeanlucbe | Unsplash | https://unsplash.com/photos/6xedNefW_ro |
+| `img/coches/maserati-mc20/3-*.webp` | @kevinmsegal | Unsplash | https://unsplash.com/photos/lFMJyfelFyw |
 | `img/noticias/concentracion-*.webp` | @anewevisual | Unsplash | https://unsplash.com/photos/xuyESt8KM8g |
 
 Todas las fotos tienen la licencia de Unsplash (https://unsplash.com/license): uso gratuito, también comercial,
@@ -250,6 +293,37 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
   semana. Las 10 fichas cargan; `coche.html?id=no-existe` y `coche.html` llevan a la 404; desde el catálogo se
   llega a la ficha y el menú marca "Catálogo". Sin errores en la consola, sin scroll horizontal y sin fotos rotas.
 
+## 6 quinquies. Pruebas de la fase 6 (comparador)
+
+- **Cómo:** igual que en las fases anteriores (doble clic y servidor local; 360, 768, 1024 y 1440 px; Chrome
+  y Edge). La prueba automática (unas 35 comprobaciones por navegador y modo) calcula por su cuenta, a partir
+  de `coches.json`, quién debe ganar cada dato, y lo compara con lo que muestra la página.
+- **Qué se comprobó (todo correcto):** sin parámetros se comparan el 911 GT3 y el R8; 10 coches en 6 grupos
+  por marca; 7 filas; la dirección guarda la pareja; el coche elegido en un lado está desactivado en el otro;
+  ganadores, resumen oculto y marco verde (solo en la foto del ganador, y en ninguna si empatan) correctos en
+  5 parejas distintas; empate en potencia entre el F8 Tributo y el 720S (720 CV
+  los dos); precio "244 900 €" y kilos por CV "2,90 kg/CV"; la barra de potencia del 911 mide 510/952 y crece
+  desde el centro; el botón ⇄ intercambia coches, cabeceras y ganadores; del nombre se va a la ficha y desde la
+  ficha, "Comparar con otro" vuelve con ese coche y su rival; `?coches=` con un coche repetido o con ids que no
+  existen elige una pareja válida. En móvil, sin scroll horizontal y con las 7 filas visibles al bajar. Sin
+  errores en la consola.
+- **Errores encontrados y corregidos:** el botón ⇄ dejaba la página sin coche (ver apartado 1) y la unidad
+  podía quedarse sola en otra línea (ahora va unida a la cifra). La ficha se volvió a probar tras mover
+  `cochesParecidos` a `js/datos.js`: todo correcto.
+
+## 6 sexies. Pruebas de la ampliación a 20 coches
+
+- **Cómo:** se repitieron las pruebas automáticas del catálogo, la ficha y el comparador (Chrome y Edge, con
+  doble clic y con servidor local), ajustadas a 20 coches, y la revisión general de inicio, catálogo, comparador
+  y varias fichas nuevas a 360, 768, 1024 y 1440 px.
+- **Qué se comprobó (todo correcto):** el catálogo muestra 20 coches y los filtros nuevos (Gran turismo y las
+  cuatro marcas nuevas); "Porsche" da 3 coches, "suv" encuentra Urus S, Cayenne Turbo GT y G 63, y "huracan"
+  (sin tilde) encuentra el Huracán EVO; hasta 200 000 € salen 8 coches; el más barato es ahora el RS e-tron GT.
+  Las cuatro marcas nuevas del inicio abren el catálogo filtrado. Las 20 fichas cargan con sus fotos. El
+  comparador tiene 20 coches en 10 grupos y acierta los ganadores en 7 parejas (dos de ellas con coches nuevos);
+  el rival propuesto para el 720S es ahora el Huracán EVO (mismo tipo y 10 000 € de diferencia). Sin errores en la
+  consola, sin scroll horizontal y sin fotos rotas.
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
@@ -262,6 +336,8 @@ Los datos técnicos (potencia, par, 0-100 km/h, velocidad máxima, peso) son los
 fabricante para el modelo y año indicados, contrastados con prensa del motor:
 
 - Web oficial de Porsche España (porsche.com/spain) y fichas técnicas de km77.com y motor.es.
+- Los 10 coches de la ampliación usan las cifras que publicó cada fabricante al presentar el modelo (Aston
+  Martin, Bentley, BMW, Porsche, Mercedes-AMG, Lamborghini, McLaren, Audi, Ferrari y Maserati).
 - Pendiente (fase 9): contrastar cada ficha con la web oficial de su marca y apuntar aquí el enlace exacto.
 
 Los precios son orientativos: los de los coches nuevos parten del precio de catálogo en España, y los de

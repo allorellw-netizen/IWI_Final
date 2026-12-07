@@ -708,5 +708,685 @@
         "hex": "#1A1A1A"
       }
     ]
+  },
+  {
+    "id": "aston-martin-db12",
+    "marca": "Aston Martin",
+    "modelo": "DB12",
+    "tipo": "Gran turismo",
+    "estado": "Nuevo",
+    "anio": 2026,
+    "kilometros": 0,
+    "precio": 249000,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V8 de 4,0 litros, biturbo",
+    "potencia": 680,
+    "par": 800,
+    "aceleracion": 3.6,
+    "velocidadMaxima": 325,
+    "cambio": "Automático de 8 velocidades",
+    "traccion": "Trasera",
+    "peso": 1685,
+    "plazas": 4,
+    "lema": "El primer superturismo del mundo.",
+    "resumen": "Aston Martin lo llama el primer superturismo: 680 CV, cuatro plazas y todo el lujo de un gran turismo británico.",
+    "historia": [
+      {
+        "titulo": "Más que un gran turismo",
+        "texto": "Aston Martin inventó una categoría para él: el superturismo. Tiene la comodidad de un gran turismo para cruzar Europa y la fuerza de un superdeportivo."
+      },
+      {
+        "titulo": "Un V8 de 680 CV",
+        "texto": "Su V8 biturbo de 4,0 litros entrega 680 CV y 800 Nm, y lleva a este coupé de cuatro plazas hasta los 325 km/h."
+      },
+      {
+        "titulo": "Hecho a mano en Gaydon",
+        "texto": "Cada unidad se monta a mano en la fábrica inglesa de Aston Martin. El interior combina cuero, aluminio y fibra de carbono."
+      }
+    ],
+    "equipamiento": [
+      "Diferencial trasero electrónico E-Diff",
+      "Suspensión adaptativa",
+      "Pantalla táctil de 10,25 pulgadas",
+      "Sonido Bowers & Wilkins",
+      "Faros LED matriciales"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/aston-martin-db12/1",
+        "alt": "Aston Martin DB12 gris mate aparcado en una calle",
+        "autor": "@rm_reins",
+        "enlace": "https://unsplash.com/photos/3l7h85vODVg",
+        "color": "Gris",
+        "hex": "#4B4E50"
+      },
+      {
+        "archivo": "img/coches/aston-martin-db12/2",
+        "alt": "Aston Martin DB12 gris mate visto de frente",
+        "autor": "@rm_reins",
+        "enlace": "https://unsplash.com/photos/vpoVtOZpz3o"
+      },
+      {
+        "archivo": "img/coches/aston-martin-db12/3",
+        "alt": "Aston Martin DB12 verde en un concesionario, visto desde atrás",
+        "autor": "@fresfries",
+        "enlace": "https://unsplash.com/photos/MLPd3YSnleo",
+        "color": "Verde",
+        "hex": "#3E5B45"
+      }
+    ]
+  },
+  {
+    "id": "bentley-continental-gt-speed",
+    "marca": "Bentley",
+    "modelo": "Continental GT Speed",
+    "tipo": "Gran turismo",
+    "estado": "Seminuevo",
+    "anio": 2022,
+    "kilometros": 12900,
+    "precio": 229000,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "W12 de 6,0 litros, biturbo",
+    "potencia": 659,
+    "par": 900,
+    "aceleracion": 3.6,
+    "velocidadMaxima": 335,
+    "cambio": "Doble embrague de 8 velocidades",
+    "traccion": "Total",
+    "peso": 2273,
+    "plazas": 4,
+    "lema": "Doce cilindros y un salón con ruedas.",
+    "resumen": "El Bentley más rápido de su generación: motor W12, 335 km/h y un interior hecho a mano en Crewe.",
+    "historia": [
+      {
+        "titulo": "El último W12",
+        "texto": "Bentley dejó de fabricar su motor de doce cilindros en W en 2024. Este Continental GT Speed lleva su versión más potente: 659 CV."
+      },
+      {
+        "titulo": "Las cuatro ruedas giran",
+        "texto": "Fue el primer Continental con eje trasero direccional. En las curvas lentas se mueve como un coche más pequeño y en autopista transmite una calma total."
+      },
+      {
+        "titulo": "Hecho a mano en Crewe",
+        "texto": "Su interior lleva cuero cosido a mano y maderas elegidas una a una. Unidad de un solo propietario, con mantenimiento oficial Bentley."
+      }
+    ],
+    "equipamiento": [
+      "Dirección en las cuatro ruedas",
+      "Pantalla giratoria Bentley Rotating Display",
+      "Sonido Naim for Bentley",
+      "Asientos con masaje y ventilación",
+      "Frenos carbocerámicos"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/bentley-continental-gt-speed/1",
+        "alt": "Bentley Continental GT azul claro aparcado en una calle",
+        "autor": "@eric_soubeyrand",
+        "enlace": "https://unsplash.com/photos/MFweyoZ_ges",
+        "color": "Azul claro",
+        "hex": "#9FC3CF"
+      },
+      {
+        "archivo": "img/coches/bentley-continental-gt-speed/2",
+        "alt": "Bentley Continental GT blanco aparcado junto a unas escaleras",
+        "autor": "@lennyyx2z",
+        "enlace": "https://unsplash.com/photos/UmXrU5n1P6k",
+        "color": "Blanco",
+        "hex": "#E9ECEE"
+      },
+      {
+        "archivo": "img/coches/bentley-continental-gt-speed/3",
+        "alt": "Volante y salpicadero del Bentley Continental GT, en cuero blanco",
+        "autor": "@redcharlie",
+        "enlace": "https://unsplash.com/photos/lRfD8qgZesQ"
+      }
+    ]
+  },
+  {
+    "id": "bmw-m4-competition",
+    "marca": "BMW",
+    "modelo": "M4 Competition",
+    "tipo": "Deportivo",
+    "estado": "Nuevo",
+    "anio": 2026,
+    "kilometros": 0,
+    "precio": 112900,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "6 cilindros en línea de 3,0 litros, biturbo",
+    "potencia": 530,
+    "par": 650,
+    "aceleracion": 3.9,
+    "velocidadMaxima": 250,
+    "cambio": "Automático M Steptronic de 8 velocidades",
+    "traccion": "Trasera",
+    "peso": 1725,
+    "plazas": 4,
+    "lema": "El deportivo de cada día.",
+    "resumen": "Seis cilindros en línea, 530 CV y cuatro plazas: el coupé de BMW M para disfrutar a diario.",
+    "historia": [
+      {
+        "titulo": "Seis en línea",
+        "texto": "BMW lleva décadas fiel al motor de seis cilindros en línea. En el M4 Competition rinde 530 CV y sube de vueltas con una suavidad de reloj."
+      },
+      {
+        "titulo": "Diez niveles de control",
+        "texto": "El control de tracción M se ajusta en diez niveles: desde la máxima ayuda para un día de lluvia hasta dejar deslizar el eje trasero en un circuito."
+      },
+      {
+        "titulo": "Cuatro plazas y maletero",
+        "texto": "Detrás caben dos adultos y el maletero tiene 440 litros. Es un deportivo con el que también se puede ir de vacaciones."
+      }
+    ],
+    "equipamiento": [
+      "Asientos M de fibra de carbono",
+      "Control de tracción M en diez niveles",
+      "Pantalla curva BMW",
+      "Faros LED adaptativos",
+      "Sonido Harman Kardon"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/bmw-m4-competition/1",
+        "alt": "BMW M4 Competition rojo aparcado delante de un edificio de cristal",
+        "autor": "@huntleytography",
+        "enlace": "https://unsplash.com/photos/yoqHLUayUTg",
+        "color": "Rojo",
+        "hex": "#C62A1E"
+      },
+      {
+        "archivo": "img/coches/bmw-m4-competition/2",
+        "alt": "BMW M4 blanco con los faros encendidos, visto de frente",
+        "autor": "@ceorana",
+        "enlace": "https://unsplash.com/photos/vTUks1Bew8E",
+        "color": "Blanco",
+        "hex": "#ECECEC"
+      },
+      {
+        "archivo": "img/coches/bmw-m4-competition/3",
+        "alt": "BMW M4 negro mate en un garaje iluminado",
+        "autor": "@ahmad11222",
+        "enlace": "https://unsplash.com/photos/qs4COSSNwY4",
+        "color": "Negro",
+        "hex": "#1B1C1E"
+      }
+    ]
+  },
+  {
+    "id": "porsche-cayenne-turbo-gt",
+    "marca": "Porsche",
+    "modelo": "Cayenne Turbo GT",
+    "tipo": "SUV",
+    "estado": "Seminuevo",
+    "anio": 2023,
+    "kilometros": 9400,
+    "precio": 198000,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V8 de 4,0 litros, biturbo",
+    "potencia": 640,
+    "par": 850,
+    "aceleracion": 3.3,
+    "velocidadMaxima": 300,
+    "cambio": "Tiptronic S de 8 velocidades",
+    "traccion": "Total",
+    "peso": 2220,
+    "plazas": 4,
+    "lema": "El SUV que manda en Nürburgring.",
+    "resumen": "El Cayenne más radical: 640 CV, cuatro asientos individuales y un récord en Nürburgring.",
+    "historia": [
+      {
+        "titulo": "Récord en Nürburgring",
+        "texto": "En 2021 dio la vuelta al Nordschleife en 7 minutos y 38,9 segundos, el mejor tiempo de un SUV en aquel momento."
+      },
+      {
+        "titulo": "Cuatro plazas de competición",
+        "texto": "Detrás lleva dos asientos individuales en lugar de un banco. El interior combina Alcantara y fibra de carbono."
+      },
+      {
+        "titulo": "Una unidad cuidada",
+        "texto": "Un solo propietario, mantenimiento siempre en la red oficial Porsche y la garantía Porsche Approved vigente."
+      }
+    ],
+    "equipamiento": [
+      "Frenos cerámicos PCCB",
+      "Escape deportivo de titanio",
+      "Techo de fibra de carbono",
+      "Suspensión neumática adaptativa",
+      "Llantas GT Design de 22 pulgadas"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/porsche-cayenne-turbo-gt/1",
+        "alt": "Porsche Cayenne Turbo GT gris con llantas doradas en una azotea",
+        "autor": "@ricoreynaldii",
+        "enlace": "https://unsplash.com/photos/BRTO8ru7-M8",
+        "color": "Gris",
+        "hex": "#6E777B"
+      },
+      {
+        "archivo": "img/coches/porsche-cayenne-turbo-gt/2",
+        "alt": "Vista trasera del Porsche Cayenne Turbo GT gris",
+        "autor": "@ricoreynaldii",
+        "enlace": "https://unsplash.com/photos/Dnwgwb1FtiA"
+      },
+      {
+        "archivo": "img/coches/porsche-cayenne-turbo-gt/3",
+        "alt": "Frontal del Porsche Cayenne Turbo GT gris",
+        "autor": "@ricoreynaldii",
+        "enlace": "https://unsplash.com/photos/CPxS-W7zGjo"
+      }
+    ]
+  },
+  {
+    "id": "mercedes-amg-g-63",
+    "marca": "Mercedes-AMG",
+    "modelo": "G 63",
+    "tipo": "SUV",
+    "estado": "Seminuevo",
+    "anio": 2022,
+    "kilometros": 21300,
+    "precio": 189900,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V8 de 4,0 litros, biturbo",
+    "potencia": 585,
+    "par": 850,
+    "aceleracion": 4.5,
+    "velocidadMaxima": 220,
+    "cambio": "AMG Speedshift de 9 velocidades",
+    "traccion": "Total",
+    "peso": 2560,
+    "plazas": 5,
+    "lema": "Un clásico de 1979 con 585 CV.",
+    "resumen": "El todoterreno más famoso del mundo, con un V8 biturbo de 585 CV y tres bloqueos de diferencial.",
+    "historia": [
+      {
+        "titulo": "Desde 1979",
+        "texto": "La Clase G nació como vehículo militar y su silueta apenas ha cambiado desde entonces. Se sigue fabricando a mano en Graz (Austria)."
+      },
+      {
+        "titulo": "Tres bloqueos de diferencial",
+        "texto": "Es uno de los pocos coches de lujo que pueden salir de verdad del asfalto: tres bloqueos de diferencial y reductora para el barro y la nieve."
+      },
+      {
+        "titulo": "Revisado a fondo",
+        "texto": "Mantenimiento oficial Mercedes-Benz y revisión completa en nuestro taller, con especial atención a los bajos y a la suspensión."
+      }
+    ],
+    "equipamiento": [
+      "Tres bloqueos de diferencial",
+      "Suspensión adaptativa AMG RIDE CONTROL",
+      "Doble pantalla de 12,3 pulgadas",
+      "Sonido Burmester",
+      "Techo solar eléctrico"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/mercedes-amg-g-63/1",
+        "alt": "Mercedes-AMG G 63 negro frente a una montaña nevada",
+        "autor": "@dpanyukov",
+        "enlace": "https://unsplash.com/photos/xZJ6uV5F4_k",
+        "color": "Negro",
+        "hex": "#141517"
+      },
+      {
+        "archivo": "img/coches/mercedes-amg-g-63/2",
+        "alt": "Mercedes-AMG G 63 negro sobre el asfalto mojado bajo un cielo gris",
+        "autor": "@dpanyukov",
+        "enlace": "https://unsplash.com/photos/bYR-hWhX2so"
+      },
+      {
+        "archivo": "img/coches/mercedes-amg-g-63/3",
+        "alt": "Mercedes-AMG G 63 rojo con los faros encendidos en un garaje",
+        "autor": "@antek_photography_poland",
+        "enlace": "https://unsplash.com/photos/G_z3IY-nhsI",
+        "color": "Rojo",
+        "hex": "#A3161C"
+      }
+    ]
+  },
+  {
+    "id": "lamborghini-huracan-evo",
+    "marca": "Lamborghini",
+    "modelo": "Huracán EVO",
+    "tipo": "Superdeportivo",
+    "estado": "Seminuevo",
+    "anio": 2021,
+    "kilometros": 9900,
+    "precio": 229000,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V10 de 5,2 litros, atmosférico",
+    "potencia": 640,
+    "par": 600,
+    "aceleracion": 2.9,
+    "velocidadMaxima": 325,
+    "cambio": "Doble embrague de 7 velocidades",
+    "traccion": "Total",
+    "peso": 1422,
+    "plazas": 2,
+    "lema": "Un V10 que se adelanta a cada curva.",
+    "resumen": "El V10 atmosférico de Lamborghini, con 640 CV, tracción total y un cerebro electrónico que predice lo que vas a hacer.",
+    "historia": [
+      {
+        "titulo": "Un cerebro que predice",
+        "texto": "Su sistema LDVI controla la tracción, la dirección y la suspensión, y se anticipa a los movimientos del conductor. Lamborghini lo llama conducción predictiva."
+      },
+      {
+        "titulo": "Diez cilindros sin turbo",
+        "texto": "El V10 de 5,2 litros es el mismo del Huracán Performante y sube hasta las 8500 vueltas. Su sonido es inconfundible."
+      },
+      {
+        "titulo": "Listo para disfrutar",
+        "texto": "Unidad con mantenimiento oficial, neumáticos nuevos y revisión de 150 puntos en nuestro taller."
+      }
+    ],
+    "equipamiento": [
+      "Dirección en las cuatro ruedas",
+      "Sistema de elevación del eje delantero",
+      "Pantalla táctil de 8,4 pulgadas",
+      "Suspensión magnetorreológica",
+      "Escape deportivo"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/lamborghini-huracan-evo/1",
+        "alt": "Lamborghini Huracán EVO blanco aparcado en un garaje",
+        "autor": "@danny_lincoln",
+        "enlace": "https://unsplash.com/photos/JxbvdKB6_3g",
+        "color": "Blanco",
+        "hex": "#E3E6E6"
+      },
+      {
+        "archivo": "img/coches/lamborghini-huracan-evo/2",
+        "alt": "Lamborghini Huracán EVO gris visto de frente en una calle",
+        "autor": "@marckleen",
+        "enlace": "https://unsplash.com/photos/AqlFIaCxMHU",
+        "color": "Gris",
+        "hex": "#5A5D60"
+      },
+      {
+        "archivo": "img/coches/lamborghini-huracan-evo/3",
+        "alt": "Lamborghini Huracán amarillo aparcado en una calle con árboles",
+        "autor": "@dhivakrishna",
+        "enlace": "https://unsplash.com/photos/X16zXcbxU4U",
+        "color": "Amarillo",
+        "hex": "#E3C21B"
+      }
+    ]
+  },
+  {
+    "id": "mclaren-artura",
+    "marca": "McLaren",
+    "modelo": "Artura",
+    "tipo": "Superdeportivo",
+    "estado": "Seminuevo",
+    "anio": 2023,
+    "kilometros": 7600,
+    "precio": 199000,
+    "destacado": false,
+    "combustible": "Híbrido",
+    "motor": "V6 de 3,0 litros biturbo y motor eléctrico (híbrido enchufable)",
+    "potencia": 680,
+    "par": 720,
+    "aceleracion": 3.0,
+    "velocidadMaxima": 330,
+    "cambio": "Doble embrague de 8 velocidades",
+    "traccion": "Trasera",
+    "peso": 1498,
+    "plazas": 2,
+    "lema": "El McLaren que también es eléctrico.",
+    "resumen": "El primer superdeportivo híbrido enchufable de serie de McLaren: 680 CV y hasta 31 km sin gastar gasolina.",
+    "historia": [
+      {
+        "titulo": "Un McLaren enchufable",
+        "texto": "Su V6 biturbo trabaja junto a un motor eléctrico. Juntos suman 680 CV, y en modo eléctrico recorre hasta 31 km en silencio."
+      },
+      {
+        "titulo": "Una estructura nueva",
+        "texto": "Estrena un chasis de fibra de carbono diseñado para alojar la batería sin añadir peso. Por eso es uno de los híbridos más ligeros de su clase."
+      },
+      {
+        "titulo": "Puertas diédricas",
+        "texto": "Como todos los McLaren, sus puertas se abren hacia arriba, pero ahora más pegadas a la carrocería: se sale sin problemas en un aparcamiento estrecho."
+      }
+    ],
+    "equipamiento": [
+      "Modo eléctrico E-mode",
+      "Frenos carbocerámicos",
+      "Puertas diédricas",
+      "Sonido Bowers & Wilkins",
+      "Apple CarPlay inalámbrico"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/mclaren-artura/1",
+        "alt": "McLaren Artura naranja aparcado de noche",
+        "autor": "@automotivelens",
+        "enlace": "https://unsplash.com/photos/8xUROCtvcdw",
+        "color": "Naranja",
+        "hex": "#F08A1C"
+      },
+      {
+        "archivo": "img/coches/mclaren-artura/2",
+        "alt": "McLaren Artura rojo con las puertas abiertas",
+        "autor": "@sukrith",
+        "enlace": "https://unsplash.com/photos/OL-yVOWB1-E",
+        "color": "Rojo",
+        "hex": "#C5231D"
+      },
+      {
+        "archivo": "img/coches/mclaren-artura/3",
+        "alt": "McLaren Artura verde lima en un garaje oscuro",
+        "autor": "@j_booker_official",
+        "enlace": "https://unsplash.com/photos/ZKiNRgY0v6E",
+        "color": "Verde",
+        "hex": "#8DB51E"
+      }
+    ]
+  },
+  {
+    "id": "audi-rs-e-tron-gt",
+    "marca": "Audi",
+    "modelo": "RS e-tron GT",
+    "tipo": "Berlina",
+    "estado": "Seminuevo",
+    "anio": 2022,
+    "kilometros": 14500,
+    "precio": 109900,
+    "destacado": false,
+    "combustible": "Eléctrico",
+    "motor": "Dos motores eléctricos síncronos, batería de 93 kWh",
+    "potencia": 646,
+    "par": 830,
+    "aceleracion": 3.3,
+    "velocidadMaxima": 250,
+    "cambio": "Automático de 2 velocidades en el eje trasero",
+    "traccion": "Total",
+    "peso": 2347,
+    "plazas": 5,
+    "lema": "Electricidad con el estilo de Audi.",
+    "resumen": "Una berlina eléctrica de 646 CV con tracción quattro y una de las siluetas más bonitas de Audi.",
+    "historia": [
+      {
+        "titulo": "Hermano del Taycan",
+        "texto": "Comparte plataforma, motores y batería con el Porsche Taycan. Lo que cambia es el carácter: más confort y un diseño propio de Audi."
+      },
+      {
+        "titulo": "Carga a 270 kW",
+        "texto": "Gracias a su sistema de 800 voltios, pasa del 5 al 80 % de batería en unos 23 minutos en un cargador rápido."
+      },
+      {
+        "titulo": "Silencio con sonido",
+        "texto": "Al ser eléctrico no tiene escape, pero lleva un sonido propio, el e-tron sport sound, que cambia con la velocidad y el acelerador."
+      }
+    ],
+    "equipamiento": [
+      "Suspensión neumática adaptativa",
+      "Dirección en las cuatro ruedas",
+      "Audi virtual cockpit",
+      "Bomba de calor",
+      "Faros Matrix LED con luz láser"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/audi-rs-e-tron-gt/1",
+        "alt": "Audi RS e-tron GT gris saliendo de un aparcamiento",
+        "autor": "@kennyleys",
+        "enlace": "https://unsplash.com/photos/nzUW1Yd4C40",
+        "color": "Gris",
+        "hex": "#5E666B"
+      },
+      {
+        "archivo": "img/coches/audi-rs-e-tron-gt/2",
+        "alt": "Audi RS e-tron GT gris en una explanada bajo un cielo nublado",
+        "autor": "@lovesyautopics",
+        "enlace": "https://unsplash.com/photos/FL8xxrNrC0A"
+      }
+    ]
+  },
+  {
+    "id": "ferrari-roma",
+    "marca": "Ferrari",
+    "modelo": "Roma",
+    "tipo": "Gran turismo",
+    "estado": "Seminuevo",
+    "anio": 2022,
+    "kilometros": 8700,
+    "precio": 209000,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V8 de 3,9 litros, biturbo",
+    "potencia": 620,
+    "par": 760,
+    "aceleracion": 3.4,
+    "velocidadMaxima": 320,
+    "cambio": "Doble embrague de 8 velocidades",
+    "traccion": "Trasera",
+    "peso": 1570,
+    "plazas": 4,
+    "lema": "La elegancia de los años sesenta.",
+    "resumen": "Un coupé de líneas limpias inspirado en la Roma de los años sesenta, con dos plazas traseras y un V8 biturbo de 620 CV.",
+    "historia": [
+      {
+        "titulo": "La dolce vita",
+        "texto": "Su diseño recuerda a los gran turismo que se paseaban por Roma en los años sesenta: elegante y sin alerones ni tomas de aire a la vista."
+      },
+      {
+        "titulo": "Un V8 premiado",
+        "texto": "Lleva el V8 biturbo de 3,9 litros de la familia que ganó cuatro veces el premio al mejor motor del mundo, aquí con 620 CV."
+      },
+      {
+        "titulo": "Un Ferrari para cada día",
+        "texto": "Dos plazas traseras para trayectos cortos, un maletero útil y una suspensión cómoda. Es el Ferrari que se puede usar a diario."
+      }
+    ],
+    "equipamiento": [
+      "Cuadro digital de 16 pulgadas",
+      "Pantalla para el acompañante",
+      "Control de derrape Ferrari Dynamic Enhancer",
+      "Alerón trasero móvil",
+      "Apple CarPlay"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/ferrari-roma/1",
+        "alt": "Ferrari Roma rojo aparcado delante de una casa moderna",
+        "autor": "@christogr6",
+        "enlace": "https://unsplash.com/photos/V5Hhw_BBFZQ",
+        "color": "Rojo",
+        "hex": "#C8102E"
+      },
+      {
+        "archivo": "img/coches/ferrari-roma/2",
+        "alt": "Ferrari Roma plateado en una plaza con edificios clásicos",
+        "autor": "@jonathan_rthg",
+        "enlace": "https://unsplash.com/photos/4T2UFOBisCw",
+        "color": "Plata",
+        "hex": "#B5B8BA"
+      },
+      {
+        "archivo": "img/coches/ferrari-roma/3",
+        "alt": "Ferrari Roma negro aparcado delante de un edificio de oficinas",
+        "autor": "@carshootz_nl",
+        "enlace": "https://unsplash.com/photos/KbVctVHb4mg",
+        "color": "Negro",
+        "hex": "#141414"
+      }
+    ]
+  },
+  {
+    "id": "maserati-mc20",
+    "marca": "Maserati",
+    "modelo": "MC20",
+    "tipo": "Superdeportivo",
+    "estado": "Nuevo",
+    "anio": 2025,
+    "kilometros": 0,
+    "precio": 239000,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V6 de 3,0 litros, biturbo",
+    "potencia": 630,
+    "par": 730,
+    "aceleracion": 2.9,
+    "velocidadMaxima": 325,
+    "cambio": "Doble embrague de 8 velocidades",
+    "traccion": "Trasera",
+    "peso": 1500,
+    "plazas": 2,
+    "lema": "Maserati vuelve a los superdeportivos.",
+    "resumen": "Un motor de 630 CV diseñado en Módena, chasis de fibra de carbono y puertas de mariposa.",
+    "historia": [
+      {
+        "titulo": "Motor Nettuno",
+        "texto": "Su V6 biturbo usa precámaras de combustión, una técnica que viene de la Fórmula 1. Es el primer motor diseñado por completo por Maserati en más de veinte años."
+      },
+      {
+        "titulo": "Puertas de mariposa",
+        "texto": "Se abren hacia arriba y hacia delante. Debajo, un chasis de fibra de carbono que pesa menos de 100 kg."
+      },
+      {
+        "titulo": "Hecho en Módena",
+        "texto": "Se fabrica en la histórica planta de Viale Ciro Menotti, donde Maserati trabaja desde 1940."
+      }
+    ],
+    "equipamiento": [
+      "Puertas de mariposa",
+      "Frenos carbocerámicos",
+      "Sistema de elevación del eje delantero",
+      "Sonido Sonus faber",
+      "Dos pantallas de 10,25 pulgadas"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/maserati-mc20/1",
+        "alt": "Maserati MC20 azul en una carretera de montaña",
+        "autor": "@venajeborec",
+        "enlace": "https://unsplash.com/photos/GVEnl2XIO-I",
+        "color": "Azul",
+        "hex": "#1E78D2"
+      },
+      {
+        "archivo": "img/coches/maserati-mc20/2",
+        "alt": "Maserati MC20 rojo en una exposición",
+        "autor": "@jeanlucbe",
+        "enlace": "https://unsplash.com/photos/6xedNefW_ro",
+        "color": "Rojo",
+        "hex": "#B5121B"
+      },
+      {
+        "archivo": "img/coches/maserati-mc20/3",
+        "alt": "Maserati MC20 blanco aparcado de noche",
+        "autor": "@kevinmsegal",
+        "enlace": "https://unsplash.com/photos/lFMJyfelFyw",
+        "color": "Blanco",
+        "hex": "#E8E9EA"
+      }
+    ]
   }
 ]

@@ -369,15 +369,10 @@ $(function () {
 
 
   /* 7. OTROS COCHES -----------------------------------------------------------
-     Primero los del mismo tipo; después, los de precio más parecido. */
+     Los tres más parecidos: primero los del mismo tipo y después los de
+     precio más cercano (NoctuaDatos.cochesParecidos, en js/datos.js). */
   function mostrarRelacionados(coche, coches) {
-    const otros = $.grep(coches, function (c) { return c.id !== coche.id; });
-    otros.sort(function (a, b) {
-      const mismoTipo = (b.tipo === coche.tipo) - (a.tipo === coche.tipo);
-      return mismoTipo || Math.abs(a.precio - coche.precio) - Math.abs(b.precio - coche.precio);
-    });
-
-    $.each(otros.slice(0, 3), function (i, otro) {
+    $.each(NoctuaDatos.cochesParecidos(coche, coches).slice(0, 3), function (i, otro) {
       $('<div>', { class: 'col-12 col-md-6 col-lg-4', 'data-animar': '' })
         .append(NoctuaDatos.crearTarjetaCoche(otro))
         .appendTo('#relacionados');

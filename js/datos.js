@@ -178,6 +178,19 @@ const NoctuaDatos = (function () {
     return $tarjeta;
   }
 
+  /* Los demás coches, del más parecido al menos parecido a uno dado:
+     primero los del mismo tipo y, dentro de cada grupo, los de precio más
+     cercano. La usan la ficha ("También te puede gustar") y el comparador
+     (para proponer un rival). */
+  function cochesParecidos(coche, coches) {
+    return $.grep(coches, function (otro) { return otro.id !== coche.id; })
+      .sort(function (a, b) {
+        // true - false = 1: el del mismo tipo va antes
+        const mismoTipo = (b.tipo === coche.tipo) - (a.tipo === coche.tipo);
+        return mismoTipo || Math.abs(a.precio - coche.precio) - Math.abs(b.precio - coche.precio);
+      });
+  }
+
   /* Devuelve una copia de las noticias ordenada de la más reciente a la más
      antigua. Las fechas están en formato ISO (2026-11-28), así que basta con
      compararlas como texto. slice() hace la copia: no tocamos el original. */
@@ -234,6 +247,7 @@ const NoctuaDatos = (function () {
     formatearFecha: formatearFecha,
     crearImagen: crearImagen,
     crearTarjetaCoche: crearTarjetaCoche,
+    cochesParecidos: cochesParecidos,
     ordenarPorFecha: ordenarPorFecha,
     crearTarjetaNoticia: crearTarjetaNoticia
   };
