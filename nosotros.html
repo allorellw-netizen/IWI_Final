@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: título y descripción propios de cada página -->
+  <title>Nosotros | Noctua Automóviles</title>
+  <meta name="description" content="Noctua Automóviles: concesionario boutique de deportivos y coches de lujo en el barrio de Salamanca de Madrid desde 2012. Nuestra historia y nuestro equipo.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
+  <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
+  <header class="cabecera" data-siempre-solida>
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar prueba</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <!-- ENCABEZADO DE LA PÁGINA -->
+    <section class="encabezado-pagina" aria-labelledby="titulo-nosotros">
+      <div class="container-xxl">
+        <p class="antetitulo">Nosotros</p>
+        <h1 id="titulo-nosotros">Vemos lo que otros no ven</h1>
+        <p class="entradilla mb-0">Somos un concesionario pequeño del barrio de Salamanca. Desde 2012 buscamos, revisamos y entregamos deportivos y coches de lujo, uno a uno.</p>
+      </div>
+    </section>
+
+    <!-- 1. NUESTRA HISTORIA: foto y texto -->
+    <section class="seccion pt-0" aria-labelledby="titulo-historia">
+      <div class="container-xxl">
+        <div class="row gy-5 gx-lg-5 align-items-center">
+          <div class="col-lg-6" data-animar>
+            <figure class="nosotros__foto">
+              <img src="img/noticias/concentracion-800.webp"
+                   srcset="img/noticias/concentracion-800.webp 800w, img/noticias/concentracion-1600.webp 1600w"
+                   sizes="(min-width: 992px) 45vw, 100vw" width="800" height="533" loading="lazy" decoding="async"
+                   alt="Fila de deportivos rojos aparcados durante una de nuestras quedadas">
+              <figcaption class="galeria__credito">Foto: <a href="https://unsplash.com/photos/xuyESt8KM8g" target="_blank" rel="noopener">@anewevisual</a> en Unsplash</figcaption>
+            </figure>
+          </div>
+          <div class="col-lg-5 offset-lg-1" data-animar>
+            <p class="antetitulo">Nuestra historia</p>
+            <h2 id="titulo-historia">Una tienda pequeña con una idea grande</h2>
+            <p>Noctua nació en 2012 en un antiguo taller de la calle de Jorge Juan. Éramos tres amigos con la misma afición: los coches que se recuerdan. Empezamos vendiendo los deportivos de clientes a los que conocíamos y, poco a poco, se corrió la voz.</p>
+            <p>Hoy seguimos en la misma calle, con una exposición para veinte coches y un taller propio. No queremos ser los más grandes: queremos que cada coche que sale por nuestra puerta sea justo lo que su dueño esperaba.</p>
+            <p class="mb-0">La lechuza de nuestro logotipo no está ahí por casualidad. Ve en la oscuridad, y eso intentamos hacer nosotros: encontrar los coches que otros no encuentran y fijarnos en los detalles que otros no ven.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EN CIFRAS: contadores que suben desde 0 al entrar en la pantalla (NoctuaAnimaciones.contar, en js/main.js) -->
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-cifras">
+      <div class="container-xxl">
+        <div class="row gy-4 mb-5">
+          <div class="col-lg-5" data-animar>
+            <p class="antetitulo">En cifras</p>
+            <h2 class="mb-0" id="titulo-cifras">Catorce años de deportivos</h2>
+          </div>
+          <div class="col-lg-6 offset-lg-1" data-animar>
+            <p class="cifras__resumen mb-0">Cada coche pasa por nuestro taller antes de salir a la venta, y muchos de nuestros clientes vuelven cuando llega el momento de cambiar.</p>
+          </div>
+        </div>
+        <dl class="cifras" id="cifras" data-contadores>
+          <div class="cifras__dato">
+            <dt>Abiertos desde 2012</dt>
+            <dd><span class="cifras__numero cifra" data-valor="14">14</span> <span class="cifras__unidad">años</span></dd>
+          </div>
+          <div class="cifras__dato">
+            <dt>Coches entregados</dt>
+            <dd><span class="cifras__numero cifra" data-valor="1350">1350</span> <span class="cifras__unidad">coches</span></dd>
+          </div>
+          <div class="cifras__dato">
+            <dt>Revisión antes de la venta</dt>
+            <dd><span class="cifras__numero cifra" data-valor="150">150</span> <span class="cifras__unidad">puntos</span></dd>
+          </div>
+          <div class="cifras__dato">
+            <dt>Clientes que repiten</dt>
+            <dd><span class="cifras__numero cifra" data-valor="62">62</span> <span class="cifras__unidad">%</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3. EL EQUIPO: las personas que firman las noticias -->
+    <section class="seccion seccion--blanca" aria-labelledby="titulo-equipo">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">El equipo</p>
+            <h2 class="mb-0" id="titulo-equipo">Las personas detrás de cada coche</h2>
+          </div>
+        </div>
+        <ul class="equipo">
+          <li class="persona" data-animar>
+            <span class="persona__iniciales" aria-hidden="true">LF</span>
+            <h3 class="persona__nombre">Lucía Ferrer</h3>
+            <p class="persona__cargo">Cofundadora y directora comercial</p>
+            <p class="persona__texto">Conoce la historia de cada coche de la exposición y quién lo tuvo antes. Es quien te recibirá en tu primera visita.</p>
+          </li>
+          <li class="persona" data-animar>
+            <span class="persona__iniciales" aria-hidden="true">DS</span>
+            <h3 class="persona__nombre">Diego Sanz</h3>
+            <p class="persona__cargo">Cofundador y jefe de taller</p>
+            <p class="persona__texto">Lleva veinte años trabajando con motores de Porsche y Ferrari. Él firma cada una de las revisiones de 150 puntos.</p>
+          </li>
+          <li class="persona" data-animar>
+            <span class="persona__iniciales" aria-hidden="true">ÁM</span>
+            <h3 class="persona__nombre">Álvaro Méndez</h3>
+            <p class="persona__cargo">Cofundador, eventos y comunidad</p>
+            <p class="persona__texto">Organiza los Cars &amp; Coffee y las rutas por la sierra. Si hay una quedada de Noctua, la ha preparado él.</p>
+          </li>
+          <li class="persona" data-animar>
+            <span class="persona__iniciales" aria-hidden="true">MO</span>
+            <h3 class="persona__nombre">Marta Ortiz</h3>
+            <p class="persona__cargo">Atención al cliente</p>
+            <p class="persona__texto">Coordina las pruebas, las entregas a domicilio y todo el papeleo, para que tú solo tengas que disfrutar del coche.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>¿Lo pruebas en persona?</h2>
+        <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar una prueba</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Explora</h2>
+          <ul class="pie__lista">
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="comparador.html">Comparador</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Visítanos</h2>
+          <address class="pie__lista">
+            Calle de Jorge Juan,&nbsp;47<br>
+            28001 Madrid
+          </address>
+          <ul class="pie__lista mt-2">
+            <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes<br>10:00 a 20:00</li>
+            <li>Sábados<br>10:00 a 14:00</li>
+            <li>Domingos, con cita previa</li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
+  <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

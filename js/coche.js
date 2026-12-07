@@ -264,38 +264,12 @@ $(function () {
      anima estilos: aquí anima la propiedad "valor" de un objeto normal y,
      en cada paso (step), escribimos el número redondeado en la página. */
   function prepararContadores(coche) {
-    const $numeros = $('#cifras .cifras__numero');
-
-    function formatear(valor, decimales) {
-      return NoctuaDatos.formatearNumero(decimales ? valor.toFixed(decimales) : Math.round(valor));
-    }
-
-    function contar() {
-      $numeros.each(function () {
-        const $numero = $(this);
-        const final = coche[$numero.data('campo')];
-        const decimales = $numero.data('decimales') || 0;
-        $({ valor: 0 }).animate({ valor: final }, {
-          duration: 1800,
-          easing: 'swing',
-          step: function (ahora) { $numero.text(formatear(ahora, decimales)); },
-          complete: function () { $numero.text(formatear(final, decimales)); }
-        });
-      });
-    }
-
-    // Sin IntersectionObserver (navegadores muy antiguos), contamos directamente
-    if (!('IntersectionObserver' in window)) {
-      contar();
-      return;
-    }
-    const observador = new IntersectionObserver(function (entradas) {
-      if (entradas[0].isIntersecting) {
-        observador.disconnect(); // solo una vez
-        contar();
-      }
-    }, { threshold: 0.4 });
-    observador.observe($('#cifras')[0]);
+    // Cada número dice en data-campo qué dato del coche muestra: lo copiamos a
+    // data-valor, que es donde lo lee el contador común (NoctuaAnimaciones.contar, en js/main.js)
+    $('#cifras .cifras__numero').each(function () {
+      $(this).data('valor', coche[$(this).data('campo')]);
+    });
+    NoctuaAnimaciones.contar('#cifras');
   }
 
 

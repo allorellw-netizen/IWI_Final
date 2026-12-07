@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: título y descripción propios de cada página -->
+  <title>Aviso legal | Noctua Automóviles</title>
+  <meta name="description" content="Aviso legal de Noctua Automóviles, proyecto académico de la asignatura Ingeniería Web I.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
+  <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
+  <header class="cabecera" data-siempre-solida>
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar prueba</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <article class="legal" aria-labelledby="titulo-aviso">
+      <header class="encabezado-pagina">
+        <div class="container-xxl">
+          <div class="articulo__estrecho">
+            <p class="antetitulo">Información legal</p>
+            <h1 id="titulo-aviso">Aviso legal</h1>
+            <p class="articulo__meta">Última actualización: 7 de diciembre de 2026</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="container-xxl">
+        <div class="articulo__estrecho legal__texto">
+          <p class="aviso-academico"><strong>Proyecto académico.</strong> Noctua Automóviles es una empresa ficticia creada para la asignatura Ingeniería Web I de la Universidad Alfonso X el Sabio. Los datos de la empresa, los precios y las noticias son inventados, y los formularios no envían información a ningún sitio.</p>
+
+          <h2>1. Datos del titular</h2>
+          <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se informa de los datos del titular de esta web:</p>
+          <ul>
+            <li><strong>Titular:</strong> Noctua Automóviles, S. L. (empresa ficticia)</li>
+            <li><strong>NIF:</strong> B00000000 (ficticio)</li>
+            <li><strong>Domicilio:</strong> calle de Jorge Juan, 47, 28001 Madrid</li>
+            <li><strong>Correo electrónico:</strong> <a href="mailto:hola@noctuaautomoviles.es">hola@noctuaautomoviles.es</a></li>
+            <li><strong>Teléfono:</strong> <a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><strong>Registro:</strong> Registro Mercantil de Madrid (datos ficticios)</li>
+          </ul>
+
+          <h2>2. Objeto y uso de la web</h2>
+          <p>Esta web informa sobre los coches que vende Noctua Automóviles, sus servicios y sus novedades. Quien la visita se compromete a usarla de forma lícita, sin dañar su funcionamiento ni el de los equipos de otras personas.</p>
+
+          <h2>3. Precios y disponibilidad</h2>
+          <p>Los precios, las características técnicas y la disponibilidad de los coches son orientativos y pueden cambiar sin previo aviso. La información de la web no es una oferta vinculante: las condiciones de cada venta se acuerdan por escrito con el cliente.</p>
+
+          <h2>4. Propiedad intelectual</h2>
+          <p>Los textos, el diseño, el logotipo y el código de esta web son obra de sus autores y no se pueden copiar sin su permiso. Además:</p>
+          <ul>
+            <li>Las fotografías proceden de <a href="https://unsplash.com/" target="_blank" rel="noopener">Unsplash<span class="visually-hidden"> (se abre en otra pestaña)</span></a> y se usan con su licencia, que permite el uso libre. Junto a cada foto se indica su autor.</li>
+            <li>Las marcas y los modelos de coches pertenecen a sus fabricantes. Se citan solo para identificar los coches.</li>
+            <li>La web usa Bootstrap y jQuery (licencia MIT) y la tipografía Plus Jakarta Sans (licencia SIL Open Font License).</li>
+          </ul>
+
+          <h2>5. Enlaces a otras webs</h2>
+          <p>Esta web enlaza a otras páginas, como Unsplash, OpenStreetMap o redes sociales. Noctua Automóviles no controla su contenido ni se hace responsable de él.</p>
+
+          <h2>6. Responsabilidad</h2>
+          <p>Noctua Automóviles revisa la información de esta web, pero no garantiza que esté libre de errores ni que funcione sin interrupciones. Si detectas un error, puedes avisarnos desde la página de <a href="contacto.html">contacto</a>.</p>
+
+          <h2>7. Legislación aplicable</h2>
+          <p>Este aviso legal se rige por la legislación española. Para cualquier conflicto, las partes se someten a los juzgados y tribunales de Madrid, salvo que la ley disponga otra cosa.</p>
+
+          <p class="legal__relacionado">Consulta también la <a href="privacidad.html">política de privacidad y cookies</a>.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>¿Lo pruebas en persona?</h2>
+        <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar una prueba</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Explora</h2>
+          <ul class="pie__lista">
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="comparador.html">Comparador</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Visítanos</h2>
+          <address class="pie__lista">
+            Calle de Jorge Juan,&nbsp;47<br>
+            28001 Madrid
+          </address>
+          <ul class="pie__lista mt-2">
+            <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes<br>10:00 a 20:00</li>
+            <li>Sábados<br>10:00 a 14:00</li>
+            <li>Domingos, con cita previa</li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
+  <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

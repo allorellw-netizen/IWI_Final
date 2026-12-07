@@ -19,9 +19,10 @@
    13. Ficha de coche (galería, colores, cifras, historia y reserva)
    14. Comparador (cara a cara con barras)
    15. Novedades y página de noticia
-   16. Pie de página
-   17. Animaciones al hacer scroll (data-animar)
-   18. Movimiento reducido (prefers-reduced-motion)
+   16. Nosotros, contacto y textos legales
+   17. Pie de página
+   18. Animaciones al hacer scroll (data-animar)
+   19. Movimiento reducido (prefers-reduced-motion)
    ========================================================================== */
 
 
@@ -2288,7 +2289,158 @@ textarea.campo {
 }
 
 
-/* 16. PIE DE PÁGINA ======================================================== */
+/* 16. NOSOTROS, CONTACTO Y TEXTOS LEGALES ==================================
+   Equipo, datos de contacto, contador de caracteres y páginas legales.
+   Reutilizan piezas de otras secciones: .cifras (ficha de coche),
+   .tarjeta-formulario (formularios) y .articulo__estrecho (noticia).   */
+
+/* Nosotros: foto de la historia */
+.nosotros__foto {
+  margin: 0;
+}
+.nosotros__foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+/* Nosotros: el equipo, en 1, 2 o 4 columnas */
+.equipo {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .equipo {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1200px) {
+  .equipo {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.persona {
+  padding: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  border-radius: var(--radio);
+  background: var(--papel);
+}
+/* Iniciales en un círculo, en lugar de fotos de personas reales */
+.persona__iniciales {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--naranja);
+  font-family: var(--fuente-titulo);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.persona__nombre {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+}
+.persona__cargo {
+  margin-bottom: 0.9rem;
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+  color: var(--naranja-texto);
+}
+.persona__texto {
+  margin: 0;
+  color: var(--gris);
+}
+
+/* Contacto */
+.contacto__titulo {
+  margin-bottom: 1.5rem;
+  font-size: var(--t-h3);
+}
+.contacto__direccion {
+  margin-bottom: 1.5rem;
+  font-size: 1.125rem;
+  font-style: normal;
+  line-height: 1.6;
+}
+.contacto__subtitulo {
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+/* "Cómo llegar" tiene un enlace desde el pie: que la cabecera fija no lo tape */
+#como-llegar {
+  scroll-margin-top: calc(var(--altura-cabecera) + 1.5rem);
+}
+.contacto__lista {
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+.contacto__lista li {
+  margin-bottom: 0.6rem;
+}
+.contacto__etiqueta {
+  display: block;
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+  color: var(--gris);
+}
+.contacto__lista a {
+  color: var(--tinta);
+}
+
+/* Ayuda bajo un campo (p. ej. el contador de caracteres del mensaje) */
+.campo-ayuda {
+  margin: 0.5rem 0 0;
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.campo-ayuda--aviso {
+  font-weight: 600;
+  color: var(--naranja-texto);
+}
+
+/* Páginas legales: columna estrecha, como una noticia */
+.legal__texto {
+  padding-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+}
+.legal__texto h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+}
+.legal__texto p,
+.legal__texto li {
+  line-height: 1.7;
+}
+.legal__texto ul {
+  padding-left: 1.25rem;
+}
+.legal__texto li {
+  margin-bottom: 0.4rem;
+}
+.aviso-academico {
+  padding: 1.25rem 1.5rem;
+  border-left: 4px solid var(--naranja);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+.legal__relacionado {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--niebla);
+}
+
+
+/* 17. PIE DE PÁGINA ======================================================== */
 .pie {
   padding-block: 5rem 2rem;
   background: var(--tinta);
@@ -2391,7 +2543,7 @@ address {
 }
 
 
-/* 17. ANIMACIONES AL HACER SCROLL ==========================================
+/* 18. ANIMACIONES AL HACER SCROLL ==========================================
    Los elementos con data-animar empiezan invisibles y un poco más abajo.
    Cuando entran en la pantalla, js/main.js les añade la clase .visible y
    suben a su sitio. Solo se animan transform y opacity: el navegador
@@ -2415,7 +2567,7 @@ address {
 }
 
 
-/* 18. MOVIMIENTO REDUCIDO ==================================================
+/* 19. MOVIMIENTO REDUCIDO ==================================================
    Si el usuario ha pedido al sistema menos animaciones, las desactivamos. */
 @media (prefers-reduced-motion: reduce) {
   /* Los elementos que aparecen al hacer scroll se muestran desde el principio */

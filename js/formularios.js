@@ -44,7 +44,13 @@ const NoctuaFormularios = (function () {
     }
 
     if (valor === '') {
-      return $campo.prop('required') ? ($campo.data('mensaje') || 'Este campo es obligatorio.') : '';
+      if ($campo.prop('required')) {
+        return $campo.data('mensaje') || 'Este campo es obligatorio.';
+      }
+      /* Un campo opcional vacío es correcto… salvo que la regla propia de la
+         página diga otra cosa (p. ej. en Contacto, el coche pasa a ser
+         obligatorio si el motivo es pedir una prueba). */
+      return validarExtra ? validarExtra($campo) : '';
     }
 
     const minimo = Number($campo.attr('minlength'));

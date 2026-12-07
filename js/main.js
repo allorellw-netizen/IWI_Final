@@ -4,7 +4,7 @@
    - Menú móvil (abrir, cerrar, tecla Escape)
    - Marcar en el menú la página actual
    - Año actual en el pie
-   - Animaciones al hacer scroll (NoctuaAnimaciones)
+   - Animaciones al hacer scroll y contadores (NoctuaAnimaciones)
    ========================================================================== */
 
 
@@ -69,7 +69,52 @@ const NoctuaAnimaciones = (function () {
     });
   }
 
-  return { observar: observar };
+  /* CONTADORES: números que suben desde 0 cuando su bloque entra en la pantalla.
+     Los usan la ficha de coche y la página Nosotros. Cada número es un elemento
+     .cifras__numero con su valor final en data-valor (y, si hace falta,
+     data-decimales). .animate() de jQuery no anima solo estilos: aquí anima la
+     propiedad "valor" de un objeto normal, { valor: 0 }, y en cada paso (step)
+     se escribe el número redondeado con el formato de la RAE. */
+  function contar(contenedor) {
+    const $contenedor = $(contenedor);
+    const $numeros = $contenedor.find('.cifras__numero');
+
+    function formatear(valor, decimales) {
+      return NoctuaDatos.formatearNumero(decimales ? valor.toFixed(decimales) : Math.round(valor));
+    }
+
+    function empezar() {
+      $numeros.each(function () {
+        const $numero = $(this);
+        const final = Number($numero.data('valor'));
+        const decimales = $numero.data('decimales') || 0;
+        $({ valor: 0 }).animate({ valor: final }, {
+          duration: 1800,
+          easing: 'swing',
+          step: function (ahora) { $numero.text(formatear(ahora, decimales)); },
+          complete: function () { $numero.text(formatear(final, decimales)); }
+        });
+      });
+    }
+
+    // Sin IntersectionObserver (navegadores muy antiguos), se cuenta directamente
+    if (!$contenedor.length || !('IntersectionObserver' in window)) {
+      empezar();
+      return;
+    }
+    /* En el HTML los números llevan ya su valor final (por si no hay JavaScript).
+       Como van a contar desde 0 al aparecer, los ponemos a 0 mientras tanto. */
+    $numeros.text('0');
+    const observadorCifras = new IntersectionObserver(function (entradas) {
+      if (entradas[0].isIntersecting) {
+        observadorCifras.disconnect(); // solo una vez
+        empezar();
+      }
+    }, { threshold: 0.4 });
+    observadorCifras.observe($contenedor[0]);
+  }
+
+  return { observar: observar, contar: contar };
 })();
 
 
@@ -180,4 +225,12 @@ $(function () {
      Elementos escritos en el HTML. Los que se crean desde el JSON los
      registra el JS de cada página cuando llegan los datos. */
   NoctuaAnimaciones.observar('[data-animar]');
+
+  /* 6. CONTADORES ESCRITOS EN EL HTML -----------------------------------------
+     Un bloque con el atributo data-contadores (p. ej. las cifras de Nosotros)
+     cuenta solo, sin JavaScript propio de la página. La ficha de coche no lo
+     lleva: sus valores llegan del JSON y js/coche.js llama a contar() después. */
+  $('[data-contadores]').each(function () {
+    NoctuaAnimaciones.contar(this);
+  });
 });

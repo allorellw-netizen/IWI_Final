@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: título y descripción propios de cada página -->
+  <title>Contacto | Noctua Automóviles</title>
+  <meta name="description" content="Escríbenos, pide una prueba o pregúntanos por cualquier coche. Noctua Automóviles, calle de Jorge Juan, 47, Madrid. Teléfono +34 915 76 43 20.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
+  <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
+  <header class="cabecera" data-siempre-solida>
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar prueba</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <!-- ENCABEZADO DE LA PÁGINA -->
+    <section class="encabezado-pagina" aria-labelledby="titulo-contacto">
+      <div class="container-xxl">
+        <p class="antetitulo">Contacto</p>
+        <h1 id="titulo-contacto">Hablemos</h1>
+        <p class="entradilla mb-0">Cuéntanos qué buscas, pide una prueba o pregúntanos por cualquier coche. Te respondemos en menos de 24 horas laborables.</p>
+      </div>
+    </section>
+
+    <section class="seccion pt-0" aria-label="Formulario y datos de contacto">
+      <div class="container-xxl">
+        <div class="row gy-5 gx-lg-5">
+
+          <!-- FORMULARIO. La validación está en js/formularios.js (la misma de la reserva de prueba)
+               y las reglas propias de este formulario, en js/contacto.js -->
+          <div class="col-lg-7">
+            <div class="tarjeta-formulario" id="caja-contacto">
+              <h2 class="contacto__titulo">Escríbenos</h2>
+              <form id="formulario-contacto" novalidate>
+                <!-- Resumen de errores: role="alert" hace que se lea en voz alta al aparecer -->
+                <p class="formulario__aviso" role="alert" hidden></p>
+
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label" for="contacto-nombre">Nombre y apellidos</label>
+                    <input class="form-control campo" type="text" id="contacto-nombre" name="nombre" autocomplete="name" required minlength="2">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="contacto-correo">Correo electrónico</label>
+                    <input class="form-control campo" type="email" id="contacto-correo" name="correo" autocomplete="email" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="contacto-telefono">Teléfono <span class="texto-secundario fw-normal">(opcional)</span></label>
+                    <input class="form-control campo" type="tel" id="contacto-telefono" name="telefono" autocomplete="tel" inputmode="tel" data-validar="telefono">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="contacto-motivo">Motivo</label>
+                    <select class="form-select campo" id="contacto-motivo" name="motivo" required data-mensaje="Elige el motivo de tu mensaje.">
+                      <option value="">Elige un motivo</option>
+                      <option value="informacion">Información sobre un coche</option>
+                      <option value="prueba">Reservar una prueba</option>
+                      <option value="tasacion">Tasar mi coche</option>
+                      <option value="venta">Vender mi coche</option>
+                      <option value="otro">Otro motivo</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="contacto-coche">Coche que te interesa</label>
+                    <!-- Las opciones (agrupadas por marca) las crea js/contacto.js a partir de coches.json -->
+                    <select class="form-select campo" id="contacto-coche" name="coche">
+                      <option value="">Ninguno en concreto</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="contacto-mensaje">Mensaje</label>
+                    <textarea class="form-control campo" id="contacto-mensaje" name="mensaje" rows="5" required minlength="10" maxlength="1000" aria-describedby="contacto-mensaje-ayuda" data-mensaje="Escribe tu mensaje."></textarea>
+                    <!-- Contador de caracteres: lo actualiza js/contacto.js mientras se escribe -->
+                    <p class="campo-ayuda" id="contacto-mensaje-ayuda">Máximo 1000 caracteres.</p>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="contacto-privacidad" name="privacidad" required data-mensaje="Para enviar el mensaje tienes que aceptar la política de privacidad.">
+                      <label class="form-check-label" for="contacto-privacidad">He leído y acepto la <a href="privacidad.html">política de privacidad</a>.</label>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <button class="boton boton--principal" type="submit">Enviar mensaje</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- DATOS DEL CONCESIONARIO -->
+          <div class="col-lg-5">
+            <div class="contacto__datos" data-animar>
+              <h2 class="contacto__titulo">Visítanos</h2>
+              <address class="contacto__direccion">
+                Noctua Automóviles<br>
+                Calle de Jorge Juan, 47<br>
+                28001 Madrid
+              </address>
+              <ul class="contacto__lista">
+                <li><span class="contacto__etiqueta">Teléfono</span> <a href="tel:+34915764320">+34 915 76 43 20</a></li>
+                <li><span class="contacto__etiqueta">Correo</span> <a href="mailto:hola@noctuaautomoviles.es">hola@noctuaautomoviles.es</a></li>
+              </ul>
+
+              <h3 class="contacto__subtitulo">Horario</h3>
+              <ul class="contacto__lista">
+                <li><span class="contacto__etiqueta">Lunes a viernes</span> 10:00 a 20:00</li>
+                <li><span class="contacto__etiqueta">Sábados</span> 10:00 a 14:00</li>
+                <li><span class="contacto__etiqueta">Domingos</span> con cita previa</li>
+              </ul>
+
+              <h3 class="contacto__subtitulo" id="como-llegar">Cómo llegar</h3>
+              <ul class="contacto__lista">
+                <li><span class="contacto__etiqueta">Metro</span> Velázquez (línea 4) y Príncipe de Vergara (líneas 2 y 9)</li>
+                <li><span class="contacto__etiqueta">Coche</span> plazas para clientes en nuestro garaje: avísanos al pedir cita</li>
+              </ul>
+              <a class="boton boton--contorno" href="https://www.openstreetmap.org/search?query=Calle%20de%20Jorge%20Juan%2047%2C%20Madrid" target="_blank" rel="noopener">Ver en el mapa <span class="visually-hidden">(se abre en otra pestaña)</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>¿Lo pruebas en persona?</h2>
+        <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar una prueba</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Explora</h2>
+          <ul class="pie__lista">
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="comparador.html">Comparador</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Visítanos</h2>
+          <address class="pie__lista">
+            Calle de Jorge Juan,&nbsp;47<br>
+            28001 Madrid
+          </address>
+          <ul class="pie__lista mt-2">
+            <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes<br>10:00 a 20:00</li>
+            <li>Sábados<br>10:00 a 14:00</li>
+            <li>Domingos, con cita previa</li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
+  <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/main.js"></script>
+  <!-- JavaScript propio de esta página -->
+  <script src="js/formularios.js"></script>
+  <script src="js/contacto.js"></script>
+</body>
+</html>

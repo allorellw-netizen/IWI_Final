@@ -88,6 +88,14 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Noticia anterior y siguiente | Las noticias se ordenan por fecha con `ordenarPorFecha` y se busca la posición de la actual: la anterior es la publicada justo antes y la siguiente, la de después. La más antigua no tiene anterior y la más reciente no tiene siguiente. |
 | El coche de la noticia | Si la noticia tiene `cocheRelacionado`, se cargan también los coches y se muestra su tarjeta con `crearTarjetaCoche`, que enlaza a la ficha. Si no, la sección se queda oculta (`hidden`). |
 | Las páginas nuevas se generan a partir de `index.html` | Un script copia la cabecera, el menú y el pie, y cambia solo el título, la descripción, el contenido y los scripts propios. Así todas las páginas comparten exactamente la misma estructura. |
+| Contadores compartidos (`NoctuaAnimaciones.contar`, fase 8) | Los contadores animados de la ficha pasan a `js/main.js` para usarlos también en Nosotros. Un bloque con el atributo `data-contadores` cuenta solo, sin JavaScript propio de la página; la ficha lo llama después de recibir los datos del coche. Los números están escritos en el HTML (por si no hay JavaScript) y se ponen a 0 hasta que el bloque entra en la pantalla. |
+| El equipo con iniciales en lugar de fotos | Las personas del equipo son ficticias: poner fotos de personas reales haría creer que son ellas. Un círculo en tinta con las iniciales en naranja mantiene la identidad de la web. Son las mismas personas que firman las noticias. |
+| El formulario de contacto reutiliza `js/formularios.js` | Es la misma validación que la reserva de prueba (obligatorios, correo, teléfono, longitud mínima, casilla de privacidad). Lo propio de Contacto va en `js/contacto.js` con la opción `validarExtra`: si el motivo es pedir información o una prueba, hay que elegir el coche, y el error cambia según el motivo. |
+| Reglas propias también en campos opcionales vacíos | `formularios.js` daba por bueno cualquier campo opcional vacío sin llamar a `validarExtra`, así que la regla del coche nunca se cumplía. Ahora un campo opcional vacío también pasa por la regla de la página. Lo detectó la prueba automática; la reserva de prueba no cambia, porque su regla solo mira la franja cuando hay fecha. |
+| Contador de caracteres del mensaje | "Te quedan 940 caracteres." bajo el mensaje, enlazado con `aria-describedby` para que el lector de pantalla lo lea; cuando quedan menos de 100, se resalta en naranja. El máximo (1000) sale del atributo `maxlength` del HTML. |
+| Contacto con el coche y el motivo ya elegidos | `contacto.html?coche=ferrari-roma&motivo=prueba`. Todos los botones "Reservar prueba" de la web llevan `?motivo=prueba`. Los valores se comparan con `.filter()`: si no existen en el desplegable, se ignoran. |
+| Sin mapa incrustado | Un `<iframe>` de mapas carga cookies y peticiones a otro servidor, y la política de privacidad dice que la web no usa ninguna. En su lugar, "Cómo llegar" da el metro y el aparcamiento, y un botón abre la dirección en OpenStreetMap. El enlace "Cómo llegar" del pie lleva directamente a esa parte (`contacto.html#como-llegar`), sin que la cabecera fija la tape (`scroll-margin-top`). |
+| Aviso legal y privacidad | Textos propios y breves, con los apartados que pide la LSSI-CE (datos del titular) y el RGPD (responsable, finalidad, base legal, plazos, destinatarios y derechos). Un recuadro al principio deja claro que la empresa es ficticia y que los formularios no envían datos. Se enlazan entre sí y desde el pie y la casilla de privacidad. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -131,7 +139,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Coches destacados | Inicio | Propia; datos de `coches.json`; JS en `js/inicio.js`. | Muestra con `crearTarjetaCoche` los coches marcados con `"destacado": true` (ahora cuatro), en una columna en móvil y en rejilla de 2 × 2 desde tablet. El enlace "Ver los 10 coches del catálogo" se escribe con jQuery según el número de coches del JSON. Si los datos no cargan, aparece un aviso. |
 | Cómo trabajamos | Inicio | Propia. | Sección en tinta con tres pasos numerados (historial comprobado, revisión en taller y entrega a domicilio). Da ritmo entre las secciones claras. |
 | Novedades del inicio | Inicio | Propia; datos de `noticias.json`; JS en `js/inicio.js`. | Las tres noticias más recientes (ordenadas por fecha). La más reciente, grande a la izquierda; las otras dos, compactas a la derecha. En escritorio, la columna de la derecha mide lo mismo que la noticia grande. Cada tarjeta abre `noticia.html?id=…`. |
-| Tarjeta de noticia | Inicio (y Novedades en la fase 7) | Propia, generada con jQuery (`crearTarjetaNoticia` en `js/datos.js`). | Foto, categoría, fecha (con `<time datetime>`), título y resumen. Tres variantes: normal, destacada (más grande) y compacta (foto a un lado y sin resumen). Toda la tarjeta es un enlace; con ratón, la foto se acerca y el título se vuelve naranja; con teclado, se marca con un borde naranja. |
+| Tarjeta de noticia | Inicio, Novedades y noticia | Propia, generada con jQuery (`crearTarjetaNoticia` en `js/datos.js`). | Foto, categoría, fecha (con `<time datetime>`), título y resumen. Tres variantes: normal, destacada (más grande) y compacta (foto a un lado y sin resumen). Toda la tarjeta es un enlace; con ratón, la foto se acerca y el título se vuelve naranja; con teclado, se marca con un borde naranja. |
 | Animaciones al hacer scroll | Todas | Propias (jQuery + `IntersectionObserver` en `js/main.js`; estilos en el apartado 12 del CSS). | Los elementos con el atributo `data-animar` aparecen subiendo suavemente al entrar en la pantalla, uno detrás de otro si entran a la vez. `data-animar="aparecer"` solo cambia la opacidad. Si el usuario pide menos movimiento, o el navegador no admite `IntersectionObserver`, todo se muestra directamente. |
 | Antetítulo y cabecera de sección (`.antetitulo`, `.titular-seccion`) | Inicio (reutilizables) | Propios. | Etiqueta corta en mayúsculas y naranja sobre el título de la sección, y el título con un enlace a la derecha (en móvil, el enlace baja debajo). |
 | Fila de marcas con enlaces | Inicio | Propia. | Cada marca abre el catálogo ya filtrado por ella (por ejemplo, `catalogo.html?marca=Porsche`). |
@@ -143,7 +151,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Contador de resultados | Catálogo | Propio. | "20 coches" o "7 de 20 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
 | Aviso de "ningún coche" | Catálogo | Propio. | Aparece si ningún coche cumple los filtros, con un botón para borrarlos y otro para pedirnos un coche (contacto). |
 | Panel de filtros en móvil y tablet | Catálogo | Offcanvas de Bootstrap 5.3 con estilos propios. | El botón "Filtros" (con el número de filtros activos) abre el panel desde la derecha. Abajo, "Ver 7 coches" lo cierra y muestra los resultados. También se cierra con la X, con Escape o tocando fuera. |
-| Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo (y Contacto en la fase 8) | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
+| Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo y Contacto | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
 | Encabezado de página interior (`.encabezado-pagina`) | Catálogo (y el resto de páginas sin portada) | Propio. | Deja sitio a la cabecera fija y da aire antes del título. |
 | Ficha de coche (`coche.html?id=…`) | Ficha | Propia; datos de `coches.json`; JS en `js/coche.js`. | Una sola página para todos los coches. Se llega desde cualquier tarjeta de coche. En el menú se marca "Catálogo". |
 | Migas de pan | Ficha | Propias. | "Inicio / Catálogo / Ferrari 296 GTB", con enlaces a las dos primeras. |
@@ -159,8 +167,14 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Datos cara a cara con barras | Comparador | Propios (jQuery y CSS). | Potencia, par, 0-100 km/h, velocidad máxima, peso, kilos por CV y precio. Cada fila muestra los dos valores, dos barras que crecen desde el centro y la diferencia ("Diferencia: 110 CV" o "Empate"). El mejor, en naranja con ✓. En móvil, el botón ⇄ gira y los desplegables van uno encima del otro. |
 | Novedades (`novedades.html`) | Novedades | Propia; datos de `noticias.json`; JS en `js/novedades.js`. | Las 8 noticias de la más reciente a la más antigua: la primera, grande (en horizontal en escritorio), y el resto en rejilla de 1, 2 o 3 columnas. Encima, pastillas para filtrar por categoría (Todas, Entregas, Eventos, Llegadas y Servicios) y el contador ("8 noticias" o "2 de 8 noticias"), que el lector de pantalla anuncia. |
 | Página de una noticia (`noticia.html?id=…`) | Noticia | Propia; datos de `noticias.json` y `coches.json`; JS en `js/noticia.js`. | Migas de pan, categoría, título, entradilla, autor y fecha; foto a todo el ancho con su autor; texto en una columna estrecha; tarjeta del coche del que habla (si lo hay); enlaces a la noticia anterior y a la siguiente; y "Otras noticias" con las tres más recientes. En el menú se marca "Novedades". |
+| Nosotros (`nosotros.html`) | Nosotros | Propia; foto de Unsplash (la misma de la noticia de la concentración, ver apartado 6). | Historia del concesionario con foto, cifras en tinta y el equipo. Sin JavaScript propio: las animaciones y los contadores salen de `js/main.js`. |
+| Cifras de Nosotros | Nosotros | Propias (`NoctuaAnimaciones.contar` en `js/main.js`). | 14 años, 1350 coches, 150 puntos y 62 %, que suben desde 0 al entrar en la pantalla (en 2 columnas en móvil y 4 en escritorio). |
+| Equipo | Nosotros | Propio. | Cuatro tarjetas (1 columna en móvil, 2 en tablet y 4 en escritorio) con iniciales, nombre, cargo y una frase. |
+| Contacto (`contacto.html`) | Contacto | Propia; JS en `js/formularios.js` y `js/contacto.js`; coches de `coches.json`. | Formulario a la izquierda y datos a la derecha (debajo en móvil): dirección, teléfono, correo, horario y cómo llegar, con un botón a OpenStreetMap. |
+| Formulario de contacto | Contacto | Propio (jQuery). | Nombre, correo, teléfono (opcional), motivo, coche (agrupado por marca, creado desde el JSON), mensaje con contador y casilla de privacidad. Errores junto a cada campo y resumen arriba ("Revisa los 5 campos marcados."), con el foco en el primero. Al enviarlo, una confirmación personalizada ("¡Gracias, Lucía! Hemos recibido tu solicitud para probar el Ferrari Roma…") sustituye al formulario y recibe el foco. |
+| Aviso legal (`aviso-legal.html`) y Privacidad y cookies (`privacidad.html`) | Legales | Textos propios. | Columna de lectura estrecha con apartados numerados, el recuadro "Proyecto académico" y la fecha de la última actualización. Se abren desde el pie de todas las páginas. |
 | Página 404 (`404.html`) | Error | Propia. | "Esta página se ha salido de la carretera.", con botones al catálogo y al inicio. Se abre si el coche o la noticia no existen y la muestra GitHub Pages para cualquier dirección inexistente. |
-| Formularios (estados de error, casilla, `.tarjeta-formulario`) | Ficha (y Contacto en la fase 8) | Propios, sobre Bootstrap. | Etiquetas en negrita, campos de 52 px, borde y mensaje en naranja oscuro con un "!" cuando hay error, casilla en tinta y caja del formulario en blanco o papel según el fondo. |
+| Formularios (estados de error, casilla, `.tarjeta-formulario`) | Ficha y Contacto | Propios, sobre Bootstrap. | Etiquetas en negrita, campos de 52 px, borde y mensaje en naranja oscuro con un "!" cuando hay error, casilla en tinta y caja del formulario en blanco o papel según el fondo. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js` y `data/noticias.js` a partir de los JSON. |
 
 ## 4. Recursos de terceros y licencias
@@ -349,6 +363,23 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
   reciente no tiene siguiente y la más antigua no tiene anterior); "Otras noticias" muestra 3 y no repite la
   actual; el menú marca "Novedades". `noticia.html?id=no-existe` y `noticia.html` llevan a la 404, y las tarjetas
   del inicio y de Novedades llevan a su noticia. Sin errores en la consola, sin scroll horizontal y sin fotos rotas.
+
+## 6 octies. Pruebas de la fase 8 (Nosotros, Contacto y páginas legales)
+
+- **Cómo:** igual que en las fases anteriores (doble clic y servidor local; 360, 768, 1024 y 1440 px; Chrome
+  y Edge). Además, una prueba automática de 37 comprobaciones por navegador y modo.
+- **Qué se comprobó (todo correcto):** en Nosotros, el menú marca "Nosotros", hay 4 personas y las cifras están a 0
+  hasta que se ven y terminan en 14, 1350, 150 y 62. En Contacto, el desplegable tiene los 20 coches en 10 marcas
+  y "Ninguno en concreto"; enviarlo vacío da "Revisa los 5 campos marcados.", lleva el foco al nombre, no marca el
+  teléfono (es opcional) y pone `aria-invalid`; un correo sin dominio, un teléfono de 3 cifras y un mensaje de 4
+  letras dan su error; con el motivo "Reservar una prueba" y sin coche sale "Elige el coche que quieres probar.",
+  que desaparece al cambiar a "Tasación" o al elegir el coche; el contador baja al escribir y se resalta cuando
+  quedan pocos; el envío correcto muestra "¡Gracias, Lucía!" con el coche, el correo y el teléfono, y recibe el
+  foco. `?coche=ferrari-roma&motivo=informacion` llega con los dos elegidos y valores inventados se ignoran. El
+  botón "Reservar prueba" de la cabecera abre Contacto con el motivo elegido; "Cómo llegar" del pie baja a esa
+  parte sin quedar debajo de la cabecera; la casilla enlaza a la política de privacidad. Las dos páginas legales
+  cargan con su título y su recuadro. Ningún enlace interno de las 11 páginas está roto. La ficha de coche sigue
+  contando bien tras mover los contadores a `main.js`. Sin errores en la consola y sin scroll horizontal.
 
 ## 7. Herramientas utilizadas
 
