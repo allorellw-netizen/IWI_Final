@@ -14,9 +14,11 @@
     8. Secciones de la página de inicio
     9. Tarjeta de coche (se genera desde coches.json con js/datos.js)
    10. Tarjeta de noticia (se genera desde noticias.json con js/datos.js)
-   11. Pie de página
-   12. Animaciones al hacer scroll (data-animar)
-   13. Movimiento reducido (prefers-reduced-motion)
+   11. Formularios (campos, pastillas y deslizadores)
+   12. Catálogo (filtros y resultados)
+   13. Pie de página
+   14. Animaciones al hacer scroll (data-animar)
+   15. Movimiento reducido (prefers-reduced-motion)
    ========================================================================== */
 
 
@@ -251,6 +253,34 @@ code {
    así el contenido de debajo no da un salto cuando aparecen las tarjetas */
 [aria-busy="true"]:empty {
   min-height: 24rem;
+}
+
+/* Encabezado de las páginas interiores (sin foto de portada): deja sitio
+   a la cabecera fija y da aire antes del título */
+.encabezado-pagina {
+  padding-top: calc(var(--altura-cabecera) + clamp(2.5rem, 1.5rem + 4vw, 5.5rem));
+  padding-bottom: clamp(2.5rem, 1.75rem + 2.5vw, 4.5rem);
+}
+.encabezado-pagina h1 {
+  margin-bottom: 1.25rem;
+}
+
+/* Número pequeño dentro de un botón (p. ej., filtros activos) */
+.insignia {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radio-pildora);
+  background: var(--naranja);
+  color: var(--tinta);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.insignia[hidden] {
+  display: none; /* display: inline-grid anularía el atributo hidden */
 }
 
 
@@ -787,6 +817,17 @@ code {
   font-weight: 700;
   color: var(--gris);
 }
+/* Cada marca enlaza al catálogo filtrado por ella */
+.marcas a {
+  display: inline-block;
+  padding-block: 0.35rem; /* zona táctil más alta */
+  color: inherit;
+  text-decoration: none;
+}
+.marcas a:hover,
+.marcas a:focus-visible {
+  color: var(--naranja-texto);
+}
 
 /* Cómo trabajamos: tres pasos numerados sobre fondo tinta */
 .metodo {
@@ -935,6 +976,22 @@ code {
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* Tarjeta estrecha (menos de 300 px, p. ej. 3 columnas a 1440 px o 2 junto a
+   los filtros a 1024 px). Es una consulta de contenedor (@container): depende
+   del ancho de la TARJETA, no del de la pantalla, así que sirve en cualquier
+   rejilla. Sin ella, "0-100 km/h" se partía en dos líneas y descuadraba los datos. */
+.tarjeta-coche {
+  container: tarjeta / inline-size;
+}
+@container tarjeta (max-width: 300px) {
+  .tarjeta-coche__cuerpo {
+    padding: 1.25rem;
+  }
+  .tarjeta-coche__datos dt {
+    font-size: 0.75rem;
+  }
 }
 
 /* Toda la tarjeta es clicable: el enlace del modelo se estira sobre ella */
@@ -1095,7 +1152,245 @@ code {
 }
 
 
-/* 11. PIE DE PÁGINA ======================================================== */
+/* 11. FORMULARIOS ==========================================================
+   Campos de texto y desplegables (sobre las clases de Bootstrap), pastillas
+   para elegir opciones y deslizadores. Los usan el catálogo y el contacto. */
+
+/* Campo: se añade a .form-control o .form-select de Bootstrap.
+   Mismo alto que los botones (52 px) y forma de píldora. */
+.campo {
+  min-height: 52px;
+  padding: 0.7rem 1.25rem;
+  border: 1.5px solid var(--niebla);
+  border-radius: var(--radio-pildora);
+  background-color: var(--blanco);
+  color: var(--tinta);
+  font-size: 1rem;
+}
+.campo::placeholder {
+  color: var(--gris);
+  opacity: 1; /* Firefox aclara el texto de ejemplo por defecto */
+}
+.campo:hover {
+  border-color: var(--gris);
+}
+/* Al escribir: borde tinta y halo naranja (en vez del azul de Bootstrap) */
+.campo:focus {
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 0.25rem rgba(255, 138, 31, 0.35);
+}
+.form-select.campo {
+  padding-right: 2.75rem;
+  background-position: right 1.1rem center; /* la flecha del desplegable */
+}
+
+/* Pastillas: casillas o botones de opción con aspecto de píldora.
+   La casilla real sigue ahí (invisible, encima de la pastilla), así que se
+   puede marcar con el ratón, el dedo o el teclado (Tab y barra espaciadora). */
+.pastillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pastilla {
+  position: relative;
+  margin: 0;
+}
+.pastilla input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pastilla span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px; /* tamaño táctil mínimo */
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--niebla);
+  border-radius: var(--radio-pildora);
+  background: var(--blanco);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 0.25s var(--curva), border-color 0.25s var(--curva), color 0.25s var(--curva);
+}
+.pastilla:hover span {
+  border-color: var(--tinta);
+}
+/* Marcada: en tinta y con una marca ✓ (el estado no depende solo del color) */
+.pastilla input:checked + span {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--blanco);
+}
+.pastilla input:checked + span::before {
+  content: "✓";
+  color: var(--naranja);
+}
+.pastilla input:focus-visible + span {
+  outline: 3px solid var(--naranja);
+  outline-offset: 2px;
+}
+
+/* Deslizador (input type="range"). accent-color colorea el control nativo en
+   todos los navegadores actuales. Naranja oscuro: contraste de 4,5:1 sobre el fondo. */
+.deslizador {
+  display: block;
+  width: 100%;
+  height: 44px; /* zona táctil cómoda aunque la barra sea fina */
+  margin: 0;
+  accent-color: var(--naranja-texto);
+  cursor: pointer;
+}
+
+
+/* 12. CATÁLOGO ============================================================= */
+
+/* Panel de filtros. Por debajo de 992 px es un offcanvas de Bootstrap
+   (panel que entra desde la derecha); desde 992 px, una columna fija. */
+.filtros {
+  --bs-offcanvas-width: min(26rem, 100%);
+}
+.filtros__cabecera {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--niebla);
+}
+.filtros__titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.filtros__cuerpo {
+  padding: 1.5rem;
+}
+.filtros__pie {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--niebla);
+  background: var(--blanco);
+}
+
+/* Cada grupo de filtros, separado del siguiente por una línea */
+.filtro {
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  padding: 0 0 1.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--niebla);
+}
+.filtro__titulo {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: var(--t-pequeno);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+/* Título y valor del deslizador en la misma línea */
+.filtro__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.filtro__valor {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+/* El fondo oscuro detrás del panel, en tinta en vez de negro */
+.offcanvas-backdrop {
+  --bs-backdrop-bg: var(--tinta);
+}
+
+@media (min-width: 992px) {
+  /* Bootstrap oculta la cabecera del offcanvas en escritorio: la mostramos (es el título "Filtros") */
+  .filtros .filtros__cabecera {
+    display: block;
+    padding: 0 0 1.25rem;
+    border: 0;
+  }
+  .filtros .filtros__cuerpo {
+    display: block;
+    padding: 0;
+  }
+  /* La columna de filtros acompaña al usuario mientras baja por los resultados.
+     Si no cabe en la pantalla, tiene su propio scroll. El relleno de 4 px evita
+     que el borde de foco de las pastillas quede recortado. */
+  .filtros {
+    position: sticky;
+    top: calc(var(--altura-cabecera) + 1.5rem);
+    max-height: calc(100vh - var(--altura-cabecera) - 3rem);
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Barra sobre los resultados: contador a la izquierda, filtros y orden a la derecha */
+.catalogo__barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.catalogo__contador {
+  margin: 0;
+  font-weight: 600;
+}
+.catalogo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.catalogo__orden {
+  width: auto;
+}
+/* En móvil, el botón de filtros y el orden se reparten el ancho */
+@media (max-width: 575.98px) {
+  .catalogo__acciones {
+    width: 100%;
+  }
+  .catalogo__acciones > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* Tarjeta que aparece al filtrar: entra desde un poco más abajo */
+@keyframes catalogo-entrar {
+  from { opacity: 0; transform: translateY(1rem); }
+  to   { opacity: 1; transform: none; }
+}
+.entrando {
+  animation: catalogo-entrar 0.5s var(--curva) both;
+}
+
+/* Aviso cuando ningún coche cumple los filtros */
+.catalogo__vacio {
+  padding: clamp(2rem, 1.5rem + 3vw, 4rem) 1.5rem;
+  border: 1.5px dashed var(--niebla);
+  border-radius: var(--radio);
+  text-align: center;
+}
+.catalogo__vacio p {
+  margin-inline: auto;
+}
+.catalogo__vacio-titulo {
+  margin-bottom: 0.5rem;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-h3);
+  font-weight: 700;
+}
+
+
+/* 13. PIE DE PÁGINA ======================================================== */
 .pie {
   padding-block: 5rem 2rem;
   background: var(--tinta);
@@ -1198,7 +1493,7 @@ address {
 }
 
 
-/* 12. ANIMACIONES AL HACER SCROLL ==========================================
+/* 14. ANIMACIONES AL HACER SCROLL ==========================================
    Los elementos con data-animar empiezan invisibles y un poco más abajo.
    Cuando entran en la pantalla, js/main.js les añade la clase .visible y
    suben a su sitio. Solo se animan transform y opacity: el navegador
@@ -1222,7 +1517,7 @@ address {
 }
 
 
-/* 13. MOVIMIENTO REDUCIDO ==================================================
+/* 15. MOVIMIENTO REDUCIDO ==================================================
    Si el usuario ha pedido al sistema menos animaciones, las desactivamos. */
 @media (prefers-reduced-motion: reduce) {
   /* Los elementos que aparecen al hacer scroll se muestran desde el principio */

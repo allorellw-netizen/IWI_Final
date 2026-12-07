@@ -41,6 +41,19 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `$.grep` para filtrar los destacados y `ordenarPorFecha` para las noticias | `$.grep` es el filtro de arrays de jQuery. `ordenarPorFecha` (en `js/datos.js`) devuelve una copia ordenada con `slice()` y `sort()`, sin modificar los datos originales; la reutilizará la página de Novedades. |
 | `aria-busy` en los contenedores que se rellenan con datos | Indica a los lectores de pantalla que el contenido se está cargando. Mientras está vacío, el contenedor reserva 24rem de alto para que la página no dé un salto cuando llegan las tarjetas. |
 | El punto entre categoría y fecha de una noticia se pone con CSS (`::after`) | En las tarjetas compactas la categoría va en su propia línea y sin punto; así solo cambia el CSS. |
+| Catálogo: las tarjetas se crean una sola vez (fase 4) | Al filtrar no se crean ni se borran tarjetas: se ocultan con el atributo `hidden` y se reordenan con `appendTo` (que mueve el elemento). Así no se vuelven a descargar las fotos y no hay parpadeos. |
+| Filtros que actúan al momento, sin botón de "Buscar" | Eventos de jQuery: `input` en el buscador y en los deslizadores (salta con cada letra o mientras se arrastra) y `change` en las casillas y en el desplegable de orden. |
+| Delegación de eventos (`$formulario.on('change', '[name="marca"]…', …)`) | Las casillas de marca y tipo se crean con jQuery después de cargar la página; un único manejador en el formulario sirve para todas, también las nuevas. |
+| Opciones de marca y tipo generadas desde el JSON | Si se añade un coche de otra marca a `coches.json`, aparece solo en los filtros. Los límites de los deslizadores también salen de los datos (precio redondeado a decenas de miles y potencia a decenas). |
+| Búsqueda sin tildes ni mayúsculas | `normalize('NFD')` separa las letras de sus tildes y una expresión regular las borra. Cada palabra se compara también con el texto sin espacios, para que "rs6" encuentre el "RS 6". |
+| Filtros guardados en la dirección (`catalogo.html?marca=Porsche&orden=precio-asc`) | Con `URLSearchParams` y `history.replaceState`: la dirección cambia sin recargar ni llenar el historial. Se puede recargar o compartir el enlace, y la fila de marcas del inicio abre el catálogo ya filtrado. |
+| Los valores de la dirección se comprueban antes de usarlos | Las casillas se marcan comparando con `.filter()`, sin meter el texto de la URL en un selector. Los deslizadores solo aceptan números: con `?precio=abc` el navegador ponía el deslizador en su punto medio y ocultaba coches. Lo detectó la prueba automática. |
+| Panel de filtros con el offcanvas responsive de Bootstrap (`offcanvas-lg`) | Por debajo de 992 px es un panel lateral; desde 992 px, una columna normal. Bootstrap gestiona la apertura, el cierre con Escape, el foco y el fondo oscuro. Es el uso de un framework que pide el enunciado. |
+| Columna de filtros `position: sticky` en escritorio | Acompaña al usuario mientras baja por los resultados. Si no cabe en la pantalla, tiene su propio scroll. |
+| Pastillas: la casilla real sigue en la página, invisible y encima del texto | Se pueden marcar con ratón, dedo o teclado (Tab y barra espaciadora). La marcada se pinta en tinta y lleva una marca ✓, para no depender solo del color. |
+| Deslizadores con `accent-color` en naranja oscuro (`#B85407`) | Colorea el control nativo en todos los navegadores actuales. El naranja original no llega al contraste mínimo de 3:1 para controles sobre el fondo claro. |
+| Consulta de contenedor (`@container`) en la tarjeta de coche | Cuando la tarjeta mide menos de 300 px (3 columnas a 1440 px o 2 junto a los filtros a 1024 px), reduce un poco el relleno y la letra de las etiquetas. Depende del ancho de la tarjeta, no de la pantalla, así que sirve en cualquier rejilla. Medido: sin ella, "0-100 km/h" se partía en dos líneas. |
+| `catalogo.html` se generó a partir de `index.html` | La cabecera, el menú y el pie se copiaron con un script, así que son idénticos. En el catálogo, la cabecera lleva `data-siempre-solida` porque no hay foto de portada. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -87,6 +100,17 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Tarjeta de noticia | Inicio (y Novedades en la fase 7) | Propia, generada con jQuery (`crearTarjetaNoticia` en `js/datos.js`). | Foto, categoría, fecha (con `<time datetime>`), título y resumen. Tres variantes: normal, destacada (más grande) y compacta (foto a un lado y sin resumen). Toda la tarjeta es un enlace; con ratón, la foto se acerca y el título se vuelve naranja; con teclado, se marca con un borde naranja. |
 | Animaciones al hacer scroll | Todas | Propias (jQuery + `IntersectionObserver` en `js/main.js`; estilos en el apartado 12 del CSS). | Los elementos con el atributo `data-animar` aparecen subiendo suavemente al entrar en la pantalla, uno detrás de otro si entran a la vez. `data-animar="aparecer"` solo cambia la opacidad. Si el usuario pide menos movimiento, o el navegador no admite `IntersectionObserver`, todo se muestra directamente. |
 | Antetítulo y cabecera de sección (`.antetitulo`, `.titular-seccion`) | Inicio (reutilizables) | Propios. | Etiqueta corta en mayúsculas y naranja sobre el título de la sección, y el título con un enlace a la derecha (en móvil, el enlace baja debajo). |
+| Fila de marcas con enlaces | Inicio | Propia. | Cada marca abre el catálogo ya filtrado por ella (por ejemplo, `catalogo.html?marca=Porsche`). |
+| Página del catálogo (`catalogo.html`) | Catálogo | Propia; datos de `coches.json`; JS en `js/catalogo.js`. | Encabezado, columna de filtros y rejilla con los 10 coches (1 columna en móvil, 2 en tablet y portátil, 3 en pantallas grandes). Cada tarjeta abre `coche.html?id=…`. |
+| Buscador | Catálogo | Propio (jQuery). | Filtra mientras se escribe por marca, modelo o tipo, sin tener en cuenta tildes, mayúsculas ni espacios. |
+| Filtros de marca, tipo y estado | Catálogo | Propios; las opciones de marca y tipo se crean desde el JSON. | Pastillas que se pueden marcar varias a la vez (marca y tipo) o una sola (estado). Sin ninguna marcada, no filtran. |
+| Deslizadores de precio y potencia | Catálogo | Propios (`input type="range"`). | "Precio máximo" y "Potencia mínima", con el valor escrito al lado según la RAE ("Hasta 200 000 €", "Desde 700 CV"). Filtran mientras se arrastran. |
+| Ordenación | Catálogo | Propia. | Destacados primero (por defecto), precio de menor a mayor o de mayor a menor, más potentes o más recientes. Al cambiar el orden, las tarjetas entran de nuevo con una animación corta. |
+| Contador de resultados | Catálogo | Propio. | "10 coches" o "7 de 10 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
+| Aviso de "ningún coche" | Catálogo | Propio. | Aparece si ningún coche cumple los filtros, con un botón para borrarlos y otro para pedirnos un coche (contacto). |
+| Panel de filtros en móvil y tablet | Catálogo | Offcanvas de Bootstrap 5.3 con estilos propios. | El botón "Filtros" (con el número de filtros activos) abre el panel desde la derecha. Abajo, "Ver 7 coches" lo cierra y muestra los resultados. También se cierra con la X, con Escape o tocando fuera. |
+| Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo (y Contacto en la fase 8) | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
+| Encabezado de página interior (`.encabezado-pagina`) | Catálogo (y el resto de páginas sin portada) | Propio. | Deja sitio a la cabecera fija y da aire antes del título. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js` y `data/noticias.js` a partir de los JSON. |
 
 ## 4. Recursos de terceros y licencias
@@ -168,6 +192,22 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
   de respaldo distinta (Arial Black en Windows y Mac, la del sistema en Android). Se quitó el `@font-face` de
   Syne y su licencia, y los titulares pasaron a Plus Jakarta Sans en negrita. Así la página se ve igual en
   todos los dispositivos y sin errores.
+
+## 6 ter. Pruebas de la fase 4 (catálogo)
+
+- **Cómo:** igual que en la fase 3 (doble clic y servidor local; 360, 768, 1024 y 1440 px; Chrome y Edge).
+  Además, una prueba automática que usa el catálogo como lo haría una persona: marca filtros, escribe en el
+  buscador, mueve los deslizadores, cambia el orden, usa el teclado y abre y cierra el panel en el móvil.
+- **Qué se comprobó (28 comprobaciones por navegador y modo, todas correctas):** Porsche da 2 coches;
+  Porsche + SUV, ninguno y aparece el aviso; "Borrar filtros" vuelve a los 10 y limpia la dirección; "aventador",
+  "rs6", "FERRARI" y "suv" encuentran lo esperado; hasta 200 000 € salen 3 coches y desde 700 CV, 5; el orden por
+  precio y por potencia es correcto; la barra espaciadora marca una pastilla; `?marca=Ferrari&orden=precio-desc`
+  abre el catálogo filtrado y ordenado; una dirección con valores raros no rompe nada; la marca del inicio abre
+  el catálogo filtrado; en el móvil, el panel se abre, muestra "Ver 2 coches", se cierra con ese botón y con
+  Escape, y el botón "Filtros" muestra 1 filtro activo. Sin errores en la consola.
+- **Fallos encontrados y corregidos:** (1) con `?precio=abc` el deslizador se ponía en el punto medio y ocultaba
+  un coche; (2) de 992 a 1199 px y desde 1400 px la tarjeta medía unos 285 px y "0-100 km/h" se partía en dos
+  líneas (se midió el ancho de cada dato: 74 px). Se corrigió con la consulta de contenedor y se volvió a medir.
 
 ## 7. Herramientas utilizadas
 

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: título y descripción propios de cada página -->
+  <title>Catálogo de coches | Noctua Automóviles</title>
+  <meta name="description" content="Deportivos y coches de lujo nuevos y seminuevos en Madrid: Porsche, Ferrari, Lamborghini, McLaren, Audi y Mercedes-AMG. Filtra por marca, tipo, precio y potencia.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
+  <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
+  <header class="cabecera" data-siempre-solida>
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html">Reservar prueba</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <!-- ENCABEZADO DE LA PÁGINA -->
+    <section class="encabezado-pagina" aria-labelledby="titulo-catalogo">
+      <div class="container-xxl">
+        <p class="antetitulo">Catálogo</p>
+        <h1 id="titulo-catalogo">Nuestros coches</h1>
+        <p class="entradilla mb-0">Nuevos y seminuevos, revisados en nuestro taller y listos para entregar. Filtra por marca, tipo, precio o potencia, o busca directamente el modelo que tienes en mente.</p>
+      </div>
+    </section>
+
+    <section class="seccion pt-0" aria-label="Coches en venta">
+      <div class="container-xxl">
+        <div class="row gx-lg-5">
+
+          <!-- FILTROS
+               offcanvas-lg (Bootstrap): por debajo de 992 px es un panel lateral que se
+               abre con el botón "Filtros"; desde 992 px es una columna fija a la izquierda.
+               Bootstrap se encarga de abrirlo, cerrarlo (también con Escape) y del foco. -->
+          <div class="col-lg-4 col-xl-3">
+            <aside class="offcanvas-lg offcanvas-end filtros" tabindex="-1" id="filtros" aria-labelledby="titulo-filtros">
+              <div class="offcanvas-header filtros__cabecera">
+                <h2 class="filtros__titulo" id="titulo-filtros">Filtros</h2>
+                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#filtros" aria-label="Cerrar los filtros"></button>
+              </div>
+
+              <div class="offcanvas-body filtros__cuerpo">
+                <!-- Los filtros actúan al momento (sin botón de enviar): js/catalogo.js
+                     escucha los cambios de cada campo y vuelve a filtrar las tarjetas -->
+                <form id="formulario-filtros" novalidate>
+                  <div class="filtro">
+                    <label class="filtro__titulo" for="buscar">Buscar</label>
+                    <input class="form-control campo" type="search" id="buscar" name="q" placeholder="Marca o modelo, p. ej. 911" autocomplete="off">
+                  </div>
+
+                  <!-- Las opciones de marca y tipo se crean con jQuery a partir de coches.json -->
+                  <fieldset class="filtro">
+                    <legend class="filtro__titulo">Marca</legend>
+                    <div class="pastillas" id="filtro-marca"></div>
+                  </fieldset>
+
+                  <fieldset class="filtro">
+                    <legend class="filtro__titulo">Tipo</legend>
+                    <div class="pastillas" id="filtro-tipo"></div>
+                  </fieldset>
+
+                  <fieldset class="filtro">
+                    <legend class="filtro__titulo">Estado</legend>
+                    <div class="pastillas">
+                      <label class="pastilla"><input type="radio" name="estado" value="" checked><span>Todos</span></label>
+                      <label class="pastilla"><input type="radio" name="estado" value="Nuevo"><span>Nuevo</span></label>
+                      <label class="pastilla"><input type="radio" name="estado" value="Seminuevo"><span>Seminuevo</span></label>
+                    </div>
+                  </fieldset>
+
+                  <!-- Deslizadores: los límites (min y max) los pone js/catalogo.js según los datos -->
+                  <div class="filtro">
+                    <div class="filtro__fila">
+                      <label class="filtro__titulo" for="precio-maximo">Precio máximo</label>
+                      <output class="filtro__valor cifra" id="valor-precio" for="precio-maximo"></output>
+                    </div>
+                    <input class="deslizador" type="range" id="precio-maximo" name="precio">
+                  </div>
+
+                  <div class="filtro">
+                    <div class="filtro__fila">
+                      <label class="filtro__titulo" for="potencia-minima">Potencia mínima</label>
+                      <output class="filtro__valor cifra" id="valor-potencia" for="potencia-minima"></output>
+                    </div>
+                    <input class="deslizador" type="range" id="potencia-minima" name="potencia">
+                  </div>
+
+                  <button class="boton boton--contorno w-100 js-borrar-filtros" type="button">Borrar filtros</button>
+                </form>
+              </div>
+
+              <!-- Solo en el panel del móvil: cierra el panel y enseña los resultados -->
+              <div class="filtros__pie d-lg-none">
+                <button class="boton boton--principal w-100" type="button" data-bs-dismiss="offcanvas" data-bs-target="#filtros" id="ver-resultados">Ver los coches</button>
+              </div>
+            </aside>
+          </div>
+
+          <!-- RESULTADOS -->
+          <div class="col-lg-8 col-xl-9">
+            <div class="catalogo__barra">
+              <!-- role="status": los lectores de pantalla anuncian el número de resultados al filtrar -->
+              <p class="catalogo__contador" id="contador" role="status">Cargando coches…</p>
+
+              <div class="catalogo__acciones">
+                <button class="boton boton--contorno d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filtros" aria-controls="filtros">
+                  Filtros <span class="insignia" id="filtros-activos" hidden></span>
+                </button>
+                <label class="visually-hidden" for="orden">Ordenar por</label>
+                <select class="form-select campo catalogo__orden" id="orden" name="orden">
+                  <option value="destacados">Destacados primero</option>
+                  <option value="precio-asc">Precio: de menor a mayor</option>
+                  <option value="precio-desc">Precio: de mayor a menor</option>
+                  <option value="potencia-desc">Más potentes primero</option>
+                  <option value="anio-desc">Más recientes primero</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Las tarjetas las crea js/catalogo.js con NoctuaDatos.crearTarjetaCoche -->
+            <div class="row g-4" id="resultados" aria-busy="true"></div>
+
+            <!-- Aviso cuando ningún coche cumple los filtros -->
+            <div class="catalogo__vacio" id="sin-resultados" hidden>
+              <p class="catalogo__vacio-titulo">Ningún coche cumple estos filtros.</p>
+              <p class="texto-secundario">Prueba a quitar alguno o a ampliar el precio. Si buscas un modelo concreto que no tenemos, también podemos encontrarlo para ti.</p>
+              <div class="d-flex flex-wrap justify-content-center gap-3">
+                <button class="boton boton--principal js-borrar-filtros" type="button">Borrar filtros</button>
+                <a class="boton boton--contorno" href="contacto.html">Pídenos un coche</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>¿Lo pruebas en persona?</h2>
+        <a class="boton boton--principal" href="contacto.html">Reservar una prueba</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Explora</h2>
+          <ul class="pie__lista">
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="comparador.html">Comparador</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Visítanos</h2>
+          <address class="pie__lista">
+            Calle de Jorge Juan,&nbsp;47<br>
+            28001 Madrid
+          </address>
+          <ul class="pie__lista mt-2">
+            <li><a href="contacto.html">Cómo llegar</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes<br>10:00 a 20:00</li>
+            <li>Sábados<br>10:00 a 14:00</li>
+            <li>Domingos, con cita previa</li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
+  <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/main.js"></script>
+  <!-- JavaScript propio del catálogo -->
+  <script src="js/catalogo.js"></script>
+</body>
+</html>
