@@ -81,7 +81,7 @@
       </div>
     </section>
 
-    <section class="seccion pt-0" aria-label="Noticias">
+    <section class="seccion pt-0" aria-labelledby="titulo-noticias">
       <div class="container-xxl">
 
         <!-- FILTRO POR CATEGORÍA. Las pastillas las crea js/novedades.js a partir de noticias.json -->
@@ -97,7 +97,9 @@
         <!-- Número de noticias. role="status": el lector de pantalla lo anuncia al filtrar -->
         <p class="novedades__contador" id="contador" role="status"></p>
 
-        <!-- NOTICIAS: la más reciente, grande; el resto, en rejilla. Las crea js/novedades.js -->
+        <!-- NOTICIAS: la más reciente, grande; el resto, en rejilla. Las crea js/novedades.js.
+             El h2 solo lo leen los lectores de pantalla: ordena los títulos (h1, h2 y el h3 de cada tarjeta) -->
+        <h2 class="visually-hidden" id="titulo-noticias">Noticias</h2>
         <div class="row g-4 g-lg-5" id="noticias" aria-busy="true"></div>
       </div>
     </section>

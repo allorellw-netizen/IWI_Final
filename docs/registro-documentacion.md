@@ -38,7 +38,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `data-animar` va en la columna de la rejilla, no en la tarjeta | La tarjeta ya tiene su propio `transform` al pasar el ratón; si la animación de entrada estuviera en el mismo elemento, las dos transiciones se pisarían. |
 | Retardo escalonado calculado en el momento (`--retardo`) | Los elementos que entran a la vez en la pantalla aparecen uno detrás de otro (90 ms entre cada uno, con un máximo). Sirve para cualquier rejilla, tenga las columnas que tenga. |
 | Coches destacados en rejilla de 2 × 2 (no 4 en fila) | Con 4 en fila, a 1440 px cada dato de la tarjeta medía 69 px y "0-100 km/h" se partía en dos líneas. Lo medimos en las pruebas: con 2 columnas cada dato tiene 179 px. |
-| `$.grep` para filtrar los destacados y `ordenarPorFecha` para las noticias | `$.grep` es el filtro de arrays de jQuery. `ordenarPorFecha` (en `js/datos.js`) devuelve una copia ordenada con `slice()` y `sort()`, sin modificar los datos originales; la reutilizará la página de Novedades. |
+| `$.grep` para filtrar los destacados y `ordenarPorFecha` para las noticias | `$.grep` es el filtro de arrays de jQuery. `ordenarPorFecha` (en `js/datos.js`) devuelve una copia ordenada con `slice()` y `sort()`, sin modificar los datos originales; también la usan Novedades y la página de cada noticia. |
 | `aria-busy` en los contenedores que se rellenan con datos | Indica a los lectores de pantalla que el contenido se está cargando. Mientras está vacío, el contenedor reserva 24rem de alto para que la página no dé un salto cuando llegan las tarjetas. |
 | El punto entre categoría y fecha de una noticia se pone con CSS (`::after`) | En las tarjetas compactas la categoría va en su propia línea y sin punto; así solo cambia el CSS. |
 | Catálogo: las tarjetas se crean una sola vez (fase 4) | Al filtrar no se crean ni se borran tarjetas: se ocultan con el atributo `hidden` y se reordenan con `appendTo` (que mueve el elemento). Así no se vuelven a descargar las fotos y no hay parpadeos. |
@@ -61,9 +61,9 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | La foto grande de la ficha no lleva carga diferida | Es lo primero que se ve, así que lleva `loading="eager"` y `fetchpriority="high"`; las miniaturas y las fotos de la historia sí llevan `loading="lazy"`. |
 | Contadores con `.animate()` de jQuery sobre un objeto normal | `.animate()` no solo anima estilos: anima la propiedad `valor` de `{ valor: 0 }` y, en cada paso (`step`), se escribe el número redondeado con el formato de la RAE. Empiezan cuando la sección entra en la pantalla (`IntersectionObserver`) y solo una vez. |
 | `$.fx.off = true` si el usuario pide menos movimiento | Las animaciones de jQuery no dependen del CSS, así que el media query no las frena. Con `$.fx.off`, jQuery pone directamente el estado final (los contadores muestran su valor y las fotos cambian sin fundido). Está en `js/main.js`, para toda la web. |
-| Validación propia en `js/formularios.js` (`NoctuaFormularios`), reutilizable | Las reglas salen de los atributos HTML (`required`, `type="email"`, `minlength`, `min`/`max` en fechas y `data-validar="telefono"`). El formulario lleva `novalidate`: los mensajes del navegador cambian de idioma y de aspecto en cada navegador, y así son nuestros e iguales en todos. La usará también el formulario de contacto (fase 8). |
+| Validación propia en `js/formularios.js` (`NoctuaFormularios`), reutilizable | Las reglas salen de los atributos HTML (`required`, `type="email"`, `minlength`, `min`/`max` en fechas y `data-validar="telefono"`). El formulario lleva `novalidate`: los mensajes del navegador cambian de idioma y de aspecto en cada navegador, y así son nuestros e iguales en todos. La usa también el formulario de contacto (fase 8). |
 | Cuándo se muestran los errores | Al salir de un campo, solo si ya tiene algo escrito o si ya se intentó enviar (no se llena de errores un formulario recién empezado). Mientras se corrige, el error desaparece en cuanto el dato es válido. Al enviar con errores, un resumen arriba ("Revisa los 6 campos marcados") y el foco va al primer campo mal. |
-| Errores accesibles | Cada campo con error lleva `aria-invalid="true"` y `aria-describedby` apuntando a su mensaje, así que el lector de pantalla lo lee al llegar. El resumen tiene `role="alert"`. El error va en naranja oscuro (4,9:1) y siempre con texto: no se usa `.is-invalid` de Bootstrap porque añade iconos rojos que no son de la paleta. |
+| Errores accesibles | Cada campo con error lleva `aria-invalid="true"` y `aria-describedby` apuntando a su mensaje, así que el lector de pantalla lo lee al llegar. El resumen tiene `role="alert"`. El error va en naranja oscuro (4,9:1 sobre la caja blanca del formulario) y siempre con texto: no se usa `.is-invalid` de Bootstrap porque añade iconos rojos que no son de la paleta. |
 | Reglas de la reserva | Fecha de mañana a 60 días vista (`min` y `max` calculados con la fecha local: `toISOString()` usa la hora UTC y cerca de medianoche daría otro día). Los sábados solo se puede elegir la mañana, porque es el horario del concesionario; si cambia la fecha, la franja se vuelve a comprobar. |
 | El formulario no se envía a ningún servidor | Es un proyecto académico sin servidor: al enviarlo, se sustituye por un resumen de la solicitud ("¡Gracias, Lucía! … el sábado 12 de diciembre de 2026, por la mañana") y se avisa de que los datos no se guardan. El foco va al mensaje para que el lector de pantalla lo lea. |
 | "Comparar con otro" enlaza a `comparador.html?coches=<id>` | Así el comparador (fase 6) abre con este coche ya elegido. |
@@ -96,6 +96,11 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Contacto con el coche y el motivo ya elegidos | `contacto.html?coche=ferrari-roma&motivo=prueba`. Todos los botones "Reservar prueba" de la web llevan `?motivo=prueba`. Los valores se comparan con `.filter()`: si no existen en el desplegable, se ignoran. |
 | Sin mapa incrustado | Un `<iframe>` de mapas carga cookies y peticiones a otro servidor, y la política de privacidad dice que la web no usa ninguna. En su lugar, "Cómo llegar" da el metro y el aparcamiento, y un botón abre la dirección en OpenStreetMap. El enlace "Cómo llegar" del pie lleva directamente a esa parte (`contacto.html#como-llegar`), sin que la cabecera fija la tape (`scroll-margin-top`). |
 | Aviso legal y privacidad | Textos propios y breves, con los apartados que pide la LSSI-CE (datos del titular) y el RGPD (responsable, finalidad, base legal, plazos, destinatarios y derechos). Un recuadro al principio deja claro que la empresa es ficticia y que los formularios no envían datos. Se enlazan entre sí y desde el pie y la casilla de privacidad. |
+| Revisión final con el validador del W3C (fase 9) | Las 11 páginas y las 2 internas pasan el validador de HTML sin errores ni avisos. Se validó también el HTML que crea jQuery (la página después de ejecutarse el JavaScript), no solo el archivo. Se corrigieron tres cosas: el `<source>` móvil de la portada necesitaba `sizes` y el ancho de la foto (`900w`); las cabeceras del comparador eran `<article>` vacíos hasta que llegan los datos (ahora `<div>`), y jQuery escribía `novalidate="true"` en los formularios, que no es válido (ahora `.prop('noValidate', true)`, que pone el atributo bien). |
+| `@container` se mantiene aunque el validador de CSS lo marque | El validador de CSS del W3C da 2 errores, los dos en la consulta de contenedor: todavía no reconoce `@container` ni la propiedad `container`. Es CSS válido (especificación CSS Containment Module Level 3 del propio W3C) y funciona en Chrome, Edge, Firefox y Safari desde 2023. Es la herramienta correcta para este caso (ver la decisión de la fase 4), así que se deja y se explica aquí. Los otros 19 mensajes son avisos: variables CSS que el validador no comprueba y prefijos de navegador. |
+| Un `h2` oculto antes de las rejillas de tarjetas | La auditoría de accesibilidad (axe-core) avisó de que en Novedades, y en el catálogo en móvil, se pasaba del `h1` al `h3` de las tarjetas. Ahora hay un `h2` con la clase `visually-hidden` ("Coches en venta" y "Noticias") que solo leen los lectores de pantalla, y cada sección se etiqueta con él (`aria-labelledby`). |
+| La fecha de la reserva se comprueba aunque el navegador no tenga calendario | Un navegador sin selector de fecha convierte `<input type="date">` en un campo de texto. `formularios.js` miraba el tipo que daba el navegador (`campo.type`), así que en ese caso no comprobaba la fecha y se podía pedir una prueba para un día pasado. Ahora mira el atributo del HTML (`$campo.attr('type')`) y, además, que la fecha tenga el formato año-mes-día ("Escribe la fecha como año-mes-día, por ejemplo 2026-12-12."). Lo detectó la prueba en WebKit (el motor de Safari) para Windows, que no tiene calendario; el Safari actual sí lo tiene. |
+| Más textos revisados | La descripción del catálogo para buscadores nombraba solo las 6 marcas del principio (ahora "Porsche, Ferrari, Lamborghini, McLaren, Aston Martin, Bentley y más"), y en Contacto dos datos empezaban en minúscula ("Con cita previa" y "Plazas para clientes…"). |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -191,7 +196,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 - **Nombre:** Noctua (del latín *noctua*, "lechuza"). La lechuza ve en la oscuridad: de ahí el lema "Vemos lo que otros no ven" (encontramos los coches que otros no encuentran).
 - **Emblema:** la cabeza de una lechuza dibujada con líneas. Los ojos son dos anillos concéntricos, como dos faros de proyector, y las cejas forman una sola línea que recuerda la arista de un capó. Hay dos versiones del logo: texto claro (para fondos oscuros y fotos) y texto oscuro (para fondos claros).
 - **Paleta (versión 2):** Papel `#F5F6F7` (fondo), Blanco `#FFFFFF` (tarjetas), Niebla `#E6E8EB` (bordes), Gris `#5E6470` (texto secundario), Tinta `#12141A` (texto y secciones oscuras) y un único acento, Naranja `#FF8A1F`, el de los ojos de la lechuza y el del Lamborghini de la portada. Para texto naranja sobre fondo claro se usa `#B85407`. Única excepción: un verde `#1E9E57` solo para el marco del coche ganador en el comparador (ver apartado 1).
-- **Contraste (WCAG AA ≥ 4,5:1):** Tinta sobre Papel 17:1; Gris sobre Blanco 5,9:1; Tinta sobre Naranja (botones) 7,8:1; Naranja oscuro sobre Papel 4,5:1.
+- **Contraste (WCAG AA ≥ 4,5:1):** Tinta sobre Papel 17:1; Gris sobre Blanco 5,9:1; Tinta sobre Naranja (botones) 7,8:1; Naranja oscuro sobre Papel 4,5:1 y sobre Blanco 4,9:1; Gris sobre Papel 5,5:1.
 - **Tipografía:** Plus Jakarta Sans para toda la web: en negrita (700 y 800) para los titulares y en grosor normal para el texto. Es moderna, redonda y muy legible.
 - **Historia del diseño:** la primera versión era oscura (fondo casi negro y acento ámbar). La cambiamos por esta, más luminosa y con foto a pantalla completa, porque transmitía más energía y se parecía menos a una plantilla.
 
@@ -381,6 +386,37 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
   cargan con su título y su recuadro. Ningún enlace interno de las 11 páginas está roto. La ficha de coche sigue
   contando bien tras mover los contadores a `main.js`. Sin errores en la consola y sin scroll horizontal.
 
+## 6 nonies. Revisión final (fase 9)
+
+- **Validación W3C:** las 13 páginas (11 de la web y 2 internas) pasan el validador de HTML
+  (https://validator.w3.org/nu/) sin errores ni avisos, tanto el archivo como el HTML que crea jQuery en
+  inicio, catálogo, ficha, comparador, Novedades, noticia, Nosotros y Contacto (con los errores del
+  formulario a la vista). El CSS (https://jigsaw.w3.org/css-validator/) solo da los 2 errores de `@container`
+  explicados en el apartado 1.
+- **Navegadores:** las 11 páginas en Chrome, Edge, Firefox y WebKit (el motor de Safari), con doble clic y con
+  servidor local, a 360, 768, 1024 y 1440 px: 88 combinaciones por navegador, todas sin errores en la consola,
+  sin peticiones fallidas, sin scroll horizontal, sin fotos rotas, con todos los elementos animados visibles y
+  con la tipografía cargada. Las pruebas automáticas de catálogo, ficha, comparador, Novedades y fase 8 pasan
+  en los cuatro. Firefox anota en la consola una descarga cancelada (`NS_BINDING_ABORTED`) cuando una ficha o
+  noticia inexistente salta a la 404 antes de terminar de cargar la tipografía: es lo esperado al salir de una
+  página, no un error de la web. En las capturas de página completa de Firefox y WebKit la cabecera fija salía
+  desplazada; con capturas normales se comprobó que está bien colocada (es un efecto de cómo esas
+  herramientas unen la captura).
+- **Accesibilidad:** auditoría con axe-core (el mismo motor que usa Lighthouse para su nota de accesibilidad),
+  reglas WCAG 2.1 y 2.2 A y AA y buenas prácticas, en las 11 páginas a 360 y 1440 px, con el menú móvil abierto
+  y con los formularios mostrando errores. Solo salió el orden de los títulos en Novedades y en el catálogo
+  (corregido, ver apartado 1); ahora, 0 problemas. Los contrastes de la paleta se calcularon con la fórmula
+  de las WCAG (apartado 5).
+- **Ortografía:** se revisaron uno a uno todos los textos: las 11 páginas, los textos alternativos y las
+  descripciones, los 20 coches, las 8 noticias, todos los mensajes del JavaScript, `README.md`, `LEEME.txt` y
+  este documento. Se comprobaron también los números con el formato de la RAE y que los días de la semana de
+  las noticias coinciden con su fecha (el domingo 15 de noviembre y el sábado 3 de octubre de 2026).
+- **Datos de los coches:** ver apartado 8.
+- **Repaso general:** sin restos de depuración (`console.log`, `TODO`); todas las fotos con `width` y
+  `height` y con `loading="lazy"` salvo las que se ven al abrir la página (logo, portada y foto principal de
+  la ficha y de la noticia); 11 páginas sin ningún enlace interno roto. La web ocupa 14 MB, la mayor parte
+  en fotos WebP.
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
@@ -395,7 +431,17 @@ fabricante para el modelo y año indicados, contrastados con prensa del motor:
 - Web oficial de Porsche España (porsche.com/spain) y fichas técnicas de km77.com y motor.es.
 - Los 10 coches de la ampliación usan las cifras que publicó cada fabricante al presentar el modelo (Aston
   Martin, Bentley, BMW, Porsche, Mercedes-AMG, Lamborghini, McLaren, Audi, Ferrari y Maserati).
-- Pendiente (fase 9): contrastar cada ficha con la web oficial de su marca y apuntar aquí el enlace exacto.
+- Revisión de la fase 9: se contrastaron la potencia, el par, el 0-100 km/h, la velocidad máxima y el peso de
+  los 10 coches nuevos con los datos de cada fabricante. Todos coinciden. El peso es el dato que cada marca
+  publica de forma distinta (en seco, DIN o UE), así que se comprobó aparte: Bentley Continental GT Speed
+  2273 kg (5011 lb en la ficha americana), McLaren Artura 1498 kg DIN (web de McLaren; los 680 CV son los de
+  2023, la versión de 2025 tiene 700), Ferrari Roma 1570 kg en orden de marcha (ficha técnica de Ferrari) y
+  Maserati MC20 menos de 1500 kg homologados (web de Maserati y nota de prensa de Stellantis).
+  Fuentes: https://cars.mclaren.com/gb-en/artura,
+  https://www.maserati.com/se/en/models/mc20,
+  https://www.media.stellantis.com/uk-en/maserati/press/maserati-mc20,
+  https://corporate.ferrari.com/en/ferrari-roma-la-nuova-dolce-vita-takes-shape y
+  https://www.edmunds.com/bentley/continental/2022/st-401929338/features-specs.
 
 Los precios son orientativos: los de los coches nuevos parten del precio de catálogo en España, y los de
 los seminuevos se han estimado según su año y kilometraje. El concesionario es ficticio.

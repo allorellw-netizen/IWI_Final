@@ -7,7 +7,7 @@
 
   <!-- SEO: título y descripción propios de cada página -->
   <title>Catálogo de coches | Noctua Automóviles</title>
-  <meta name="description" content="Deportivos y coches de lujo nuevos y seminuevos en Madrid: Porsche, Ferrari, Lamborghini, McLaren, Audi y Mercedes-AMG. Filtra por marca, tipo, precio y potencia.">
+  <meta name="description" content="Deportivos y coches de lujo nuevos y seminuevos en Madrid: Porsche, Ferrari, Lamborghini, McLaren, Aston Martin, Bentley y más. Filtra por marca, tipo, precio y potencia.">
 
   <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
   <meta name="color-scheme" content="only light">
@@ -81,7 +81,7 @@
       </div>
     </section>
 
-    <section class="seccion pt-0" aria-label="Coches en venta">
+    <section class="seccion pt-0" aria-labelledby="titulo-resultados">
       <div class="container-xxl">
         <div class="row gx-lg-5">
 
@@ -174,6 +174,8 @@
               </div>
             </div>
 
+            <!-- Título solo para lectores de pantalla: ordena los títulos (h1, h2 y el h3 de cada tarjeta) -->
+            <h2 class="visually-hidden" id="titulo-resultados">Coches en venta</h2>
             <!-- Las tarjetas las crea js/catalogo.js con NoctuaDatos.crearTarjetaCoche -->
             <div class="row g-4" id="resultados" aria-busy="true"></div>
 

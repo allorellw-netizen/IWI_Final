@@ -63,8 +63,14 @@ const NoctuaFormularios = (function () {
     if ($campo.data('validar') === 'telefono' && !PATRON_TELEFONO.test(valor.replace(/[\s.-]/g, ''))) {
       return 'Escribe un teléfono de 9 cifras, por ejemplo 612 345 678.';
     }
-    // Las fechas de un input date llegan como "2026-12-10": se comparan bien como texto
-    if (campo.type === 'date') {
+    /* Las fechas de un input date llegan como "2026-12-10": se comparan bien como texto.
+       Miramos el atributo del HTML y no campo.type: un navegador sin calendario
+       convierte el campo en uno de texto (type pasa a ser "text"), y entonces la
+       fecha se escribe a mano y hay que comprobar también su formato. */
+    if ($campo.attr('type') === 'date') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(valor) || isNaN(new Date(valor).getTime())) {
+        return 'Escribe la fecha como año-mes-día, por ejemplo 2026-12-12.';
+      }
       if ($campo.attr('min') && valor < $campo.attr('min')) {
         return 'Elige una fecha a partir del ' + NoctuaDatos.formatearFecha($campo.attr('min')) + '.';
       }
@@ -114,7 +120,8 @@ const NoctuaFormularios = (function () {
 
   function preparar($formulario, opciones) {
     opciones = opciones || {};
-    $formulario.attr('novalidate', true);
+    // .prop() y no .attr(): novalidate es un atributo booleano (attr pondría novalidate="true", que no es válido)
+    $formulario.prop('noValidate', true);
     const $campos = $formulario.find('input, select, textarea').not('[type="hidden"], [type="submit"], button');
     const $aviso = $formulario.find('.formulario__aviso');
 
