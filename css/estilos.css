@@ -21,8 +21,11 @@
    15. Novedades y página de noticia
    16. Nosotros, contacto y textos legales
    17. Pie de página
-   18. Animaciones al hacer scroll (data-animar)
-   19. Movimiento reducido (prefers-reduced-motion)
+   18. Carrusel deslizable (móvil y tablet)
+   19. Plegables (acordeones y "Ver más")
+   20. Botón "Volver arriba"
+   21. Animaciones al hacer scroll (data-animar)
+   22. Movimiento reducido (prefers-reduced-motion)
    ========================================================================== */
 
 
@@ -75,8 +78,13 @@
   --t-texto: 1.0625rem;   /* 17 px */
   --t-pequeno: 0.875rem;  /* 14 px */
 
-  /* Espaciado y forma */
-  --espacio-seccion: clamp(4.5rem, 2.5rem + 8vw, 10rem);
+  /* Espaciado y forma.
+     Mobile-first: en móvil y tablet, menos aire entre secciones (de 40 a 64 px),
+     para que la página no sea tan larga; desde 992 px, el de siempre (ver
+     el @media de debajo). clamp() hace que crezca poco a poco con la pantalla. */
+  --espacio-seccion: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  --aire-encabezado: clamp(1.5rem, 0.5rem + 3vw, 2.5rem);   /* sobre el título de las páginas interiores */
+  --aire-encabezado-abajo: clamp(1.75rem, 1rem + 2.5vw, 2.5rem);
   --margen-lateral: clamp(1.25rem, 0.5rem + 3vw, 3rem);
   --radio: 14px;            /* tarjetas e imágenes */
   --radio-pildora: 999px;   /* botones: redondos como los ojos del logo */
@@ -98,6 +106,15 @@
   --bs-link-hover-color-rgb: 184, 84, 7;
   --bs-emphasis-color: var(--tinta);
   --bs-secondary-color: var(--gris);
+}
+
+/* Escritorio (992 px o más): los espacios de siempre */
+@media (min-width: 992px) {
+  :root {
+    --espacio-seccion: clamp(4.5rem, 2.5rem + 8vw, 10rem);
+    --aire-encabezado: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+    --aire-encabezado-abajo: clamp(2.5rem, 1.75rem + 2.5vw, 4.5rem);
+  }
 }
 
 
@@ -244,8 +261,14 @@ code {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 1rem 2rem;
-  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.5rem; /* móvil y tablet; en escritorio, más aire (debajo) */
+}
+@media (min-width: 992px) {
+  .titular-seccion {
+    gap: 1rem 2rem;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
 }
 
 /* Aviso que se muestra si los datos JSON no han podido cargarse */
@@ -268,8 +291,8 @@ code {
 /* Encabezado de las páginas interiores (sin foto de portada): deja sitio
    a la cabecera fija y da aire antes del título */
 .encabezado-pagina {
-  padding-top: calc(var(--altura-cabecera) + clamp(2.5rem, 1.5rem + 4vw, 5.5rem));
-  padding-bottom: clamp(2.5rem, 1.75rem + 2.5vw, 4.5rem);
+  padding-top: calc(var(--altura-cabecera) + var(--aire-encabezado));
+  padding-bottom: var(--aire-encabezado-abajo);
 }
 .encabezado-pagina h1 {
   margin-bottom: 1.25rem;
@@ -661,12 +684,20 @@ code {
 .portada {
   position: relative;
   display: flex;          /* el contenido se estira a todo el alto (align-items: stretch) */
-  min-height: 100vh;      /* respaldo para navegadores antiguos */
-  min-height: 100svh;     /* alto real visible en móviles (sin la barra del navegador) */
+  /* En el móvil, 3rem menos que la pantalla: asoma el principio de la sección
+     siguiente, una pista de que la página sigue. Desde 768 px, la pantalla entera. */
+  min-height: calc(100vh - 3rem);   /* respaldo para navegadores antiguos */
+  min-height: calc(100svh - 3rem);  /* alto real visible en móviles (sin la barra del navegador) */
   padding-block: calc(var(--altura-cabecera) + clamp(1.5rem, 1rem + 2vw, 3rem)) clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
   overflow: hidden;
   background: var(--tinta);
   color: var(--blanco);
+}
+@media (min-width: 768px) {
+  .portada {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
 }
 
 /* La foto ocupa todo el fondo (object-fit: cover recorta sin deformar) */
@@ -839,6 +870,98 @@ code {
   color: var(--naranja-texto);
 }
 
+/* En móvil y tablet, las 10 marcas en una sola fila que se desliza, en vez
+   de 4 filas. Es una versión ligera del carrusel (apartado 18), solo con CSS:
+   sin botones ni imán, porque son palabras cortas y no tarjetas.
+   - La fila llega hasta el borde de la pantalla y la última marca visible se
+     corta: así se ve que la lista sigue.
+   - Un degradado (máscara) en el borde derecho refuerza la pista. El relleno
+     final es más ancho que el degradado, para que al llegar al final la
+     última marca se lea entera.
+   - No necesita tabindex: los enlaces ya reciben el foco con el tabulador y
+     el navegador desplaza la fila hasta el enlace que lo tiene. */
+@media (max-width: 991.98px) {
+  .marcas {
+    flex-wrap: nowrap;
+    gap: 2rem;
+    margin-inline: calc(-1 * var(--margen-lateral));
+    padding: 2rem calc(var(--margen-lateral) + 3rem) 0 var(--margen-lateral);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    /* La línea de arriba: como la fila llega al borde de la pantalla, el borde
+       también llegaría. La dibujamos con un fondo de 1 px de alto, alineado
+       con el texto de la página (el fondo no se mueve al deslizar). */
+    border-top: 0;
+    background: linear-gradient(var(--niebla), var(--niebla)) var(--margen-lateral) 0 / calc(100% - 2 * var(--margen-lateral)) 1px no-repeat;
+  }
+  .marcas::-webkit-scrollbar {
+    display: none;
+  }
+  .marcas li {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+/* En móvil y tablet, las noticias del inicio van en el carrusel (apartado 18).
+   La columna de la derecha (.novedades__lista) agrupa las dos noticias
+   pequeñas para el escritorio; con display: contents desaparece su caja y
+   sus dos tarjetas pasan a ser elementos de la fila, como la primera. */
+@media (max-width: 991.98px) {
+  .carrusel > .novedades__lista {
+    display: contents;
+  }
+  .carrusel > .novedades__lista > * {
+    flex: 0 0 82%;
+    width: 82%;
+    max-width: 22rem;
+    /* Las columnas de Bootstrap traen este relleno; estas tarjetas no son columnas */
+    padding-inline: calc(var(--bs-gutter-x) * 0.5);
+    scroll-snap-align: start;
+  }
+  /* Las tres con el mismo formato: foto arriba y texto debajo */
+  .carrusel .tarjeta-noticia--compacta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+  .carrusel .tarjeta-noticia--compacta .tarjeta-noticia__imagen {
+    flex: none;
+  }
+  .carrusel .tarjeta-noticia--compacta .tarjeta-noticia__categoria {
+    display: inline;
+  }
+  .carrusel .tarjeta-noticia--compacta .tarjeta-noticia__categoria::after {
+    content: " · ";
+  }
+  .carrusel .tarjeta-noticia--compacta .tarjeta-noticia__titulo,
+  .carrusel .tarjeta-noticia--destacada .tarjeta-noticia__titulo {
+    margin-bottom: 0.75rem;
+    font-size: var(--t-h3);
+    line-height: 1.12;
+  }
+  /* El resumen de la noticia grande, en 2 líneas como mucho (con "…"): la
+     fila mide lo que su tarjeta más alta, y las otras dos no tienen resumen.
+     El texto completo está en la propia noticia. */
+  .carrusel .tarjeta-noticia--destacada .tarjeta-noticia__resumen {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: inherit;
+  }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .carrusel > .novedades__lista > * {
+    flex-basis: 44%;
+    width: 44%;
+    max-width: none;
+  }
+}
+
 /* Cómo trabajamos: tres pasos numerados sobre fondo tinta */
 .metodo {
   margin: 0;
@@ -870,6 +993,23 @@ code {
 .metodo p {
   margin: 0;
   color: rgba(255, 255, 255, 0.72); /* 10:1 sobre tinta */
+}
+
+/* En móvil y tablet, los tres pasos van en el carrusel (apartado 18):
+   cada paso es una tarjeta en grafito, con el número encima del título
+   para dejar todo el ancho al texto. */
+@media (max-width: 991.98px) {
+  .carrusel .metodo__paso,
+  .carrusel .metodo__paso:first-child,
+  .carrusel .metodo__paso:last-child {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    align-content: start;
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radio);
+    background: var(--grafito);
+  }
 }
 
 /* Novedades en el inicio: las dos noticias compactas, una encima de otra.
@@ -1001,6 +1141,28 @@ code {
   }
   .tarjeta-coche__datos dt {
     font-size: 0.75rem;
+  }
+}
+/* Aún más estrecha (menos de 280 px: el carrusel del móvil a 360 px).
+   Medido: a 258 px de ancho, "0-100 km/h" se partía en dos líneas. */
+@container tarjeta (max-width: 280px) {
+  .tarjeta-coche__cuerpo {
+    padding: 1.1rem;
+  }
+  .tarjeta-coche__modelo {
+    margin-bottom: 0.75rem;
+  }
+  .tarjeta-coche__datos {
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+    padding-top: 0.75rem;
+  }
+  .tarjeta-coche__datos dt {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+  .tarjeta-coche__datos dd {
+    font-size: 0.9rem;
   }
 }
 
@@ -1140,6 +1302,39 @@ code {
   margin: 0;
   font-size: clamp(1.05rem, 1rem + 0.35vw, 1.3rem);
   line-height: 1.2;
+}
+
+/* Lista (Novedades): en el móvil, como la compacta (foto pequeña a la
+   izquierda; categoría, fecha y título a la derecha) y sin el resumen, que
+   se lee al abrir la noticia. Desde 768 px, la tarjeta normal de la rejilla.
+   Variante "solo móvil", como el carrusel: por eso usa max-width. */
+@media (max-width: 767.98px) {
+  .tarjeta-noticia--lista {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .tarjeta-noticia--lista .tarjeta-noticia__imagen {
+    flex: 0 0 38%;
+  }
+  .tarjeta-noticia--lista .tarjeta-noticia__meta {
+    margin-bottom: 0.35rem;
+    line-height: 1.45;
+  }
+  .tarjeta-noticia--lista .tarjeta-noticia__categoria {
+    display: block;
+  }
+  .tarjeta-noticia--lista .tarjeta-noticia__categoria::after {
+    content: none;
+  }
+  .tarjeta-noticia--lista .tarjeta-noticia__titulo {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+  .tarjeta-noticia--lista .tarjeta-noticia__resumen {
+    display: none;
+  }
 }
 
 /* En escritorio, la compacta vuelve a ser vertical y su foto se estira
@@ -1501,13 +1696,117 @@ textarea.campo {
   font-weight: 700;
 }
 
+/* --- Catálogo en móvil y tablet (los elementos llevan d-lg-none) --- */
+
+/* Buscador sobre los resultados */
+.catalogo__buscar {
+  margin-bottom: 1rem;
+}
+
+/* "Ver más": centrado bajo la rejilla */
+.catalogo__mas {
+  margin-top: 2rem;
+  text-align: center;
+}
+.catalogo__mas[hidden] {
+  display: none;
+}
+
+/* Botón "Filtros" pegado abajo (position: sticky + bottom).
+   Mientras su columna (los resultados) está en la pantalla, se queda a 1 rem
+   del borde de abajo (más la zona segura del iPhone); al terminar la columna,
+   se queda en su sitio y no tapa el pie. pointer-events: none en la franja y
+   auto en el botón: lo que hay a los lados del botón se puede seguir tocando. */
+.catalogo__flotante {
+  position: sticky;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 10;
+  margin-top: 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+.catalogo__flotante .boton {
+  pointer-events: auto;
+  background: var(--tinta);
+  color: var(--blanco);
+  box-shadow: 0 8px 24px rgba(18, 20, 26, 0.28);
+}
+.catalogo__flotante .boton:hover,
+.catalogo__flotante .boton:focus-visible {
+  background: var(--naranja);
+  color: var(--tinta);
+}
+
+/* Tarjeta compacta del catálogo en el móvil (menos de 768 px): foto a la
+   izquierda y datos a la derecha. Caben unas 4 tarjetas por pantalla en
+   lugar de 1. Es una variante "solo móvil" (como el carrusel): desde 768 px
+   no se aplica y la tarjeta es la de siempre. js/catalogo.js le pone la
+   clase .tarjeta-coche--fila. */
+@media (max-width: 767.98px) {
+  .tarjeta-coche--fila {
+    flex-direction: row;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__imagen {
+    position: relative;
+    flex: 0 0 38%;
+    aspect-ratio: auto;
+  }
+  /* La foto, colocada en absoluto, llena su hueco sin imponer su altura */
+  .tarjeta-coche--fila .tarjeta-coche__imagen img {
+    position: absolute;
+    inset: 0;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__cuerpo {
+    padding: 0.9rem 1rem;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__marca {
+    font-size: 0.8rem;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__modelo {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+  }
+  /* Solo los dos datos principales (potencia y 0-100): la velocidad punta y
+     el tipo siguen en la ficha del coche, a un toque */
+  .tarjeta-coche--fila .tarjeta-coche__datos {
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    gap: 0 1.25rem;
+    margin-bottom: 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__datos > :nth-child(3),
+  .tarjeta-coche--fila .tarjeta-coche__etiqueta {
+    display: none;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__datos dt {
+    font-size: 0.75rem;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__datos dd {
+    font-size: 0.95rem;
+  }
+  .tarjeta-coche--fila .tarjeta-coche__precio {
+    font-size: 1.05rem;
+  }
+  /* Menos hueco entre tarjetas: son más bajas */
+  #resultados {
+    --bs-gutter-y: 1rem;
+  }
+}
+
 
 /* 13. FICHA DE COCHE ======================================================= */
 
 /* Cabecera de la ficha: deja sitio a la cabecera fija */
 .ficha-cabecera {
   padding-top: calc(var(--altura-cabecera) + 1.5rem);
-  padding-bottom: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 3.5rem); /* móvil y tablet: más compacta */
+}
+@media (min-width: 992px) {
+  .ficha-cabecera {
+    padding-bottom: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  }
 }
 
 /* Migas de pan: Inicio / Catálogo / Porsche 911 GT3 */
@@ -1620,11 +1919,20 @@ textarea.campo {
   color: inherit;
 }
 
+/* Mobile-first: en el móvil las miniaturas no se muestran. La foto grande ya
+   tiene flechas y el contador ("1 / 4"), y el selector de color también
+   cambia la foto: las miniaturas solo repetían las mismas fotos en pequeño.
+   Desde 768 px (tablet y escritorio), sí. */
 .galeria__miniaturas {
-  display: grid;
+  display: none;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.75rem;
   margin-top: 0.75rem;
+}
+@media (min-width: 768px) {
+  .galeria__miniaturas {
+    display: grid;
+  }
 }
 .galeria__miniatura {
   aspect-ratio: 3 / 2;
@@ -1667,7 +1975,7 @@ textarea.campo {
 .ficha__precio {
   display: flex;
   flex-direction: column;
-  margin: 1.75rem 0;
+  margin: 1.25rem 0; /* 1.75rem desde 992 px (ver debajo) */
   font-size: clamp(1.9rem, 1.5rem + 1.5vw, 2.6rem);
   line-height: 1.1;
 }
@@ -1679,11 +1987,20 @@ textarea.campo {
 }
 /* Precio del alquiler, justo debajo del precio de venta */
 .ficha__alquiler {
-  margin: -1rem 0 1.75rem;
+  margin: -0.5rem 0 1.25rem;
   color: var(--gris);
 }
 .ficha__alquiler strong {
   color: var(--tinta);
+}
+/* Escritorio: los márgenes de siempre (en el móvil, algo más juntos) */
+@media (min-width: 992px) {
+  .ficha__precio {
+    margin: 1.75rem 0;
+  }
+  .ficha__alquiler {
+    margin: -1rem 0 1.75rem;
+  }
 }
 
 /* Selector de color: círculos con el color de cada foto */
@@ -1750,7 +2067,7 @@ textarea.campo {
 .ficha__resumen {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem 1.5rem;
+  gap: 1rem 1.5rem; /* 1.25rem entre filas desde 992 px */
   margin: 0;
   padding-top: 1.5rem;
   border-top: 1px solid var(--niebla);
@@ -1764,6 +2081,11 @@ textarea.campo {
   margin: 0;
   font-weight: 600;
 }
+@media (min-width: 992px) {
+  .ficha__resumen {
+    row-gap: 1.25rem;
+  }
+}
 
 /* En cifras: cuatro números grandes sobre tinta */
 .cifras__resumen {
@@ -1773,13 +2095,14 @@ textarea.campo {
 }
 .cifras {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2.5rem 1.5rem;
+  grid-template-columns: repeat(2, 1fr); /* 2 × 2 en móvil y tablet */
+  gap: 1.75rem 1.5rem;
   margin: 0;
 }
 @media (min-width: 992px) {
   .cifras {
     grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem 1.5rem;
   }
 }
 .cifras__dato {
@@ -1807,17 +2130,20 @@ textarea.campo {
   color: var(--naranja);
 }
 
-/* Historia: bloques de foto y texto que se alternan */
+/* Historia (scroll storytelling): bloques de foto y texto que se alternan.
+   Mobile-first: en móvil y tablet, más compacta (foto más apaisada, 2:1,
+   y menos espacio entre capítulos); desde 992 px, la de siempre. Los
+   bloques siguen apareciendo al hacer scroll (data-animar). */
 .relato__bloque {
   display: grid;
-  gap: 1.75rem;
+  gap: 1.25rem;
   align-items: center;
 }
 .relato__bloque + .relato__bloque {
-  margin-top: clamp(3.5rem, 2rem + 5vw, 7rem);
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 3.5rem);
 }
 .relato__foto {
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 1;
   overflow: hidden;
   border-radius: var(--radio);
   background: var(--niebla);
@@ -1829,22 +2155,38 @@ textarea.campo {
 }
 .relato__numero {
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   font-size: 1.1rem;
   color: var(--naranja-texto);
 }
 .relato__texto h3 {
-  margin-bottom: 1rem;
-  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.6rem);
   font-weight: 700;
 }
 .relato__texto p {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1rem;
   color: var(--gris);
 }
 /* En escritorio, foto ancha y texto al lado; en los bloques pares, al revés */
 @media (min-width: 992px) {
+  .relato__bloque + .relato__bloque {
+    margin-top: clamp(3.5rem, 2rem + 5vw, 7rem);
+  }
+  .relato__foto {
+    aspect-ratio: 3 / 2;
+  }
+  .relato__numero {
+    margin-bottom: 1rem;
+  }
+  .relato__texto h3 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  }
+  .relato__texto p {
+    font-size: 1.125rem;
+  }
   .relato__bloque {
     grid-template-columns: 7fr 5fr;
     gap: clamp(2.5rem, 1rem + 4vw, 5rem);
@@ -1903,6 +2245,95 @@ textarea.campo {
   content: "✓";
   font-weight: 700;
   color: var(--naranja-texto);
+}
+
+/* Móvil y tablet: botón "Ver la ficha técnica completa" bajo la lista */
+.ficha__ver-mas {
+  margin-top: 1.25rem;
+}
+/* La línea de arriba de la tabla va en la propia lista: la primera fila
+   (Marca) está plegada en el móvil y su borde no se vería */
+@media (max-width: 991.98px) {
+  .tabla-datos {
+    border-top: 1px solid var(--niebla);
+  }
+  .tabla-datos div:first-child {
+    border-top: 0;
+  }
+}
+/* Móvil: dos columnas iguales (así "Velocidad máxima" no se parte en dos
+   líneas) y filas algo más bajas */
+@media (max-width: 767.98px) {
+  .tabla-datos div {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 0.65rem;
+  }
+  .equipamiento li {
+    padding-block: 0.65rem;
+  }
+}
+/* Escritorio: todo desplegado siempre. !important vence al display: none
+   que jQuery escribe en el propio elemento al plegarlo en el móvil (por si
+   se agranda la ventana con la ficha plegada) */
+@media (min-width: 992px) {
+  .tabla-datos__extra {
+    display: grid !important;
+  }
+  .equipamiento__extra {
+    display: flex !important;
+  }
+}
+
+/* Barra fija de alquiler (móvil y tablet, ver js/coche.js).
+   Escondida, está debajo del borde de la pantalla (translateY) y con
+   visibility: hidden, para que el tabulador no llegue a su botón. Al
+   aparecer, sube; solo se anima transform. La visibilidad cambia al
+   final de la animación al esconderse (retardo de 0,35 s) y al principio
+   al aparecer. env(safe-area-inset-bottom): en el iPhone sin botón, el
+   contenido queda por encima de la barra de inicio del sistema. */
+.barra-reserva {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem var(--margen-lateral) calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--blanco);
+  box-shadow: 0 -6px 24px rgba(18, 20, 26, 0.12);
+  transform: translateY(110%);
+  visibility: hidden;
+  transition: transform 0.35s var(--curva), visibility 0s linear 0.35s;
+}
+.barra-reserva--visible {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.35s var(--curva), visibility 0s;
+}
+.barra-reserva__datos {
+  min-width: 0; /* deja que el nombre se corte con "…" si no cabe */
+}
+.barra-reserva__nombre {
+  margin: 0;
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.barra-reserva__precio {
+  margin: 0;
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.barra-reserva__precio strong {
+  color: var(--tinta);
+}
+.barra-reserva .boton {
+  flex: none;
 }
 
 /* Alquiler por días: condiciones y precio total */
@@ -2323,13 +2754,19 @@ textarea.campo {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 1; /* en móvil y tablet, más apaisada (más corta); 3:2 desde 992 px */
   object-fit: cover;
   border-radius: var(--radio);
   background: var(--niebla);
 }
+@media (min-width: 992px) {
+  .nosotros__foto img {
+    aspect-ratio: 3 / 2;
+  }
+}
 
-/* Nosotros: el equipo, en 1, 2 o 4 columnas */
+/* Nosotros: el equipo, en 1, 2 o 4 columnas (en móvil y tablet, en el
+   carrusel del apartado 18, que cambia la rejilla por una fila) */
 .equipo {
   display: grid;
   gap: 1.5rem;
@@ -2460,10 +2897,68 @@ textarea.campo {
   border-top: 1px solid var(--niebla);
 }
 
+/* Textos legales en el móvil: acordeón (lo monta js/main.js, apartado 9).
+   Cada título es un botón a todo el ancho, separado por una línea fina.
+   Como en el pie: los paneles solo empiezan cerrados si hay JavaScript. */
+@media (max-width: 767.98px) {
+  .legal__texto h2 {
+    margin: 0;
+    border-bottom: 1px solid var(--niebla);
+  }
+  .legal__texto .aviso-academico {
+    margin-bottom: 1.5rem;
+  }
+  .legal__desplegar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.75rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.25;
+    text-align: left;
+  }
+  .js .legal__panel {
+    display: none;
+  }
+  .legal__panel {
+    padding: 1rem 0 0.5rem;
+  }
+  .legal__relacionado {
+    margin-top: 2rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+@media (hover: hover) and (max-width: 767.98px) {
+  .legal__desplegar:hover {
+    color: var(--naranja-texto); /* el naranja legible sobre fondo claro */
+  }
+}
+/* Desde tablet, el texto se lee seguido. !important por la misma razón que
+   en el pie: slideUp deja display: none escrito en el propio elemento. */
+@media (min-width: 768px) {
+  .legal__panel {
+    display: block !important;
+  }
+}
 
-/* 17. PIE DE PÁGINA ======================================================== */
+
+/* 17. PIE DE PÁGINA ========================================================
+   Mobile-first: en el móvil, el pie ocupa como mucho una pantalla.
+   - Siempre a la vista: la llamada a alquilar, el logo, "Llamar" y "Cómo
+     llegar" (.pie__rapido), las redes, los enlaces legales y la línea
+     "Proyecto académico".
+   - Plegado: Explora, Visítanos, Horario y Contacto, en un acordeón.
+   Desde 768 px (tablet y escritorio) todo se ve abierto, como siempre. */
 .pie {
-  padding-block: 5rem 2rem;
+  /* env(safe-area-inset-bottom): en el iPhone sin botón, el final del pie no
+     queda bajo la barra de inicio del sistema (0 en el resto) */
+  padding-block: 2.5rem calc(1.5rem + env(safe-area-inset-bottom));
   background: var(--tinta);
   color: rgba(255, 255, 255, 0.72);
   font-size: 0.95rem;
@@ -2475,9 +2970,9 @@ textarea.campo {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 2rem;
-  margin-bottom: 4.5rem;
-  padding-bottom: 4rem;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--grafito);
 }
 .pie__llamada h2 {
@@ -2488,7 +2983,106 @@ textarea.campo {
 
 .pie__logo {
   display: inline-block;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .pie {
+    padding-block: 5rem 2rem;
+  }
+  .pie__llamada {
+    gap: 2rem;
+    margin-bottom: 4.5rem;
+    padding-bottom: 4rem;
+  }
+  .pie__logo {
+    margin-bottom: 1.25rem;
+  }
+}
+
+/* Solo en el móvil: "Llamar" y "Cómo llegar", dos botones de la misma anchura */
+.pie__rapido {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.pie__rapido .boton {
+  flex: 1;
+}
+
+/* Solo en el móvil: las redes en una fila */
+.pie__redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pie__redes a {
+  display: inline-block;
+  padding-block: 0.6rem; /* unos 44 px de alto: tamaño táctil */
+  color: rgba(255, 255, 255, 0.72);
+}
+.pie__redes a:hover,
+.pie__redes a:focus-visible {
+  color: var(--naranja);
+}
+
+/* ACORDEÓN DEL MÓVIL. Es un componente "solo móvil": por eso va en un
+   @media (max-width: 767.98px), como el carrusel (apartado 18). Desde
+   768 px no se aplica nada de esto y las columnas son las de siempre. */
+@media (max-width: 767.98px) {
+  /* Las columnas, una debajo de otra y separadas por una línea, sin el
+     hueco vertical de la rejilla (gy-5). La línea es un fondo de 1 px y no
+     un borde: así mide lo mismo que el texto y no el relleno de la columna. */
+  .pie__grupo {
+    margin-top: 0;
+    background: linear-gradient(var(--grafito), var(--grafito)) center bottom / calc(100% - var(--bs-gutter-x)) 1px no-repeat;
+  }
+  .pie__grupo:nth-child(2) {
+    margin-top: 1.25rem;
+    background:
+      linear-gradient(var(--grafito), var(--grafito)) center top / calc(100% - var(--bs-gutter-x)) 1px no-repeat,
+      linear-gradient(var(--grafito), var(--grafito)) center bottom / calc(100% - var(--bs-gutter-x)) 1px no-repeat;
+  }
+  .pie__grupo .pie__titulo {
+    margin: 0;
+  }
+  /* El título es un botón a todo el ancho, de 52 px de alto */
+  .pie__desplegar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .pie__desplegar:hover {
+    color: var(--naranja);
+  }
+  /* Cerrados al cargar. Solo si hay JavaScript (clase .js en <html>):
+     sin JavaScript no se podrían abrir, así que se ven abiertos */
+  .js .pie__panel {
+    display: none;
+  }
+  .pie__panel {
+    padding-bottom: 1rem;
+  }
+}
+/* Desde tablet, el panel se ve siempre. !important hace falta porque
+   slideUp de jQuery deja escrito display: none en el propio elemento
+   (estilo en línea) al cerrarlo; si se cierra en el móvil y luego se gira
+   la tableta o se agranda la ventana, la lista volvería a verse. */
+@media (min-width: 768px) {
+  .pie__panel {
+    display: block !important;
+  }
 }
 .pie__logo img {
   display: block;
@@ -2534,11 +3128,17 @@ address {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem 2rem;
-  margin-top: 3.5rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--grafito);
+  gap: 0.25rem 2rem;
+  margin-top: 1.5rem;
   font-size: var(--t-pequeno);
+}
+@media (min-width: 768px) {
+  .pie__legal {
+    gap: 1rem 2rem;
+    margin-top: 3.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--grafito);
+  }
 }
 .pie__legal ul {
   display: flex;
@@ -2564,7 +3164,251 @@ address {
 }
 
 
-/* 18. ANIMACIONES AL HACER SCROLL ==========================================
+/* 18. CARRUSEL DESLIZABLE (MÓVIL Y TABLET) =================================
+   En móvil y tablet, las listas de tarjetas parecidas (coches destacados,
+   novedades, equipo…) pasan a ser una fila que se desliza en horizontal:
+   la página se acorta y se ve asomar la siguiente tarjeta.
+
+   ¿Por qué un @media (max-width: 991.98px) y no mobile-first?
+   Las columnas de Bootstrap (.col-md-6, .col-lg-4…) ponen su ancho con
+   clases de la misma fuerza que las nuestras. Si el carrusel se escribiera
+   para todos los anchos, en escritorio habría que volver a poner a mano el
+   ancho de cada columna. Así, desde 992 px no se aplica ni una línea de este
+   apartado y manda la rejilla de siempre: el escritorio no cambia.
+   Es el mismo corte que usa Bootstrap en el panel de filtros (offcanvas-lg).
+   Dentro del bloque sí es mobile-first: primero el móvil y luego la tablet.
+
+   Cómo funciona:
+   - overflow-x: auto crea el desplazamiento horizontal solo en la fila,
+     nunca en la página.
+   - scroll-snap-type: x mandatory hace que, al soltar el dedo, la fila se
+     "imante" al principio de una tarjeta (scroll-snap-align: start).
+   - La fila llega hasta los bordes de la pantalla (margen negativo igual al
+     margen lateral) para que las tarjetas salgan por el borde y no se corten
+     a mitad del margen; el relleno coloca la primera alineada con el texto.
+   - Los botones, el indicador "2 / 4" y el teclado los añade js/main.js
+     (NoctuaCarrusel). Si todas las tarjetas caben, los oculta.        */
+
+@media (max-width: 991.98px) {
+  .carrusel {
+    /* Hueco entre el borde de la pantalla y la primera tarjeta */
+    --carrusel-relleno: var(--margen-lateral);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1rem;
+    margin: 0 calc(-1 * var(--margen-lateral));
+    padding: 0.5rem var(--carrusel-relleno) 1rem; /* arriba y abajo: sitio para la sombra y el foco */
+    scroll-padding-inline: var(--carrusel-relleno); /* el imán respeta ese hueco */
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain; /* al llegar al final no se arrastra la página */
+    scroll-snap-type: x mandatory;
+    list-style: none;
+    /* Barra de desplazamiento oculta: Firefox (scrollbar-width) y el resto (abajo) */
+    scrollbar-width: none;
+  }
+  .carrusel::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Rejillas de Bootstrap (.row): las columnas ya traen su propio relleno
+     (la mitad del gutter), así que el hueco y el relleno se ajustan a él */
+  .carrusel.row {
+    --carrusel-relleno: calc(var(--margen-lateral) - var(--bs-gutter-x) * 0.5);
+    gap: 0;
+  }
+
+  /* Cada tarjeta: un 82 % del ancho, para que asome la siguiente */
+  .carrusel > * {
+    flex: 0 0 82%;
+    width: 82%;
+    max-width: 22rem;
+    margin-top: 0; /* .row con g-4 añade un margen arriba a cada columna */
+    scroll-snap-align: start;
+  }
+
+  /* Pista de que sigue: las tarjetas se desvanecen en el borde derecho.
+     Es una máscara (mask-image), no un color encima: vale para cualquier
+     fondo (papel, blanco o tinta). El JS la quita al llegar al final. */
+  .carrusel--desplazable:not(.carrusel--final) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+
+  /* Dentro de la fila, la animación de entrada solo cambia la opacidad.
+     Subir la tarjeta (translateY) dentro de un contenedor con overflow
+     crearía un scroll vertical dentro del carrusel mientras se anima. */
+  .js .carrusel [data-animar] {
+    transform: none;
+  }
+}
+
+/* Tablet: unas 2,2 tarjetas a la vista */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .carrusel > * {
+    flex-basis: 44%;
+    width: 44%;
+    max-width: none;
+  }
+}
+
+/* Controles bajo la fila: indicador "2 / 4" a la izquierda y botones a la derecha */
+.carrusel__controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+.carrusel__controles[hidden] {
+  display: none; /* display: flex anularía el atributo hidden */
+}
+.carrusel__posicion {
+  margin: 0;
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.carrusel__botones {
+  display: flex;
+  gap: 0.75rem;
+}
+/* Botones redondos de 44 px (el mínimo táctil), con la misma flecha
+   dibujada con bordes que la galería de la ficha */
+.carrusel__boton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--tinta);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta);
+  transition: background-color 0.25s var(--curva), opacity 0.25s var(--curva), transform 0.2s var(--curva);
+}
+.carrusel__boton::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.carrusel__boton--anterior::before {
+  transform: translateX(2px) rotate(-135deg);
+}
+.carrusel__boton--siguiente::before {
+  transform: translateX(-2px) rotate(45deg);
+}
+.carrusel__boton:active:not([aria-disabled="true"]) {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  .carrusel__boton:hover:not([aria-disabled="true"]) {
+    border-color: var(--naranja);
+    background: var(--naranja);
+    color: var(--tinta);
+  }
+}
+/* Al principio no se puede ir atrás y al final no se puede avanzar.
+   Es aria-disabled (no disabled), para que el botón no pierda el foco */
+.carrusel__boton[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: default;
+}
+/* Sobre fondo tinta, en blanco */
+.seccion--tinta .carrusel__posicion {
+  color: rgba(255, 255, 255, 0.72);
+}
+.seccion--tinta .carrusel__boton {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--blanco);
+}
+
+
+/* 19. PLEGABLES (ACORDEONES Y "VER MÁS") ===================================
+   Botones que abren y cierran un panel deslizándolo, con slideDown y
+   slideUp de jQuery (NoctuaPlegable, en js/main.js). Se usan los dos por
+   separado, y no slideToggle, para que el estado lo decida aria-expanded
+   y nunca se desincronicen. Los usan el pie, la ficha técnica, el
+   equipamiento y las páginas legales.
+   .con-flecha dibuja una flecha con dos bordes que gira al abrir: el CSS
+   lee el atributo aria-expanded, así que la flecha y lo que anuncia el
+   lector de pantalla nunca se contradicen. Solo se anima transform. */
+.con-flecha::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-left: 0.75rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); /* flecha hacia abajo */
+  transition: transform 0.3s var(--curva);
+}
+.con-flecha[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(-135deg); /* hacia arriba */
+}
+
+
+/* 20. BOTÓN "VOLVER ARRIBA" ================================================
+   Lo crea js/main.js (apartado 10) y solo existe por debajo de 992 px
+   (d-lg-none). Aparece tras bajar dos pantallas: sube un poco y se hace
+   visible (transform y opacity). Mientras está oculto, visibility: hidden
+   lo saca también del orden del tabulador. 44 × 44 px: tamaño mínimo
+   cómodo para el dedo. En la ficha, cuando está la barra "Alquilar"
+   abajo, se coloca encima de ella para no taparla. */
+.volver-arriba {
+  position: fixed;
+  right: var(--margen-lateral);
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 1010; /* por debajo de la barra de la ficha (1020) y del menú */
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--blanco);
+  box-shadow: 0 6px 18px rgba(18, 20, 26, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1rem);
+  transition: opacity 0.3s var(--curva), transform 0.3s var(--curva), visibility 0s linear 0.3s;
+}
+/* La flecha hacia arriba, con dos bordes como la de los plegables */
+.volver-arriba::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  transform: translateY(2px) rotate(45deg);
+}
+.volver-arriba--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.3s var(--curva), transform 0.3s var(--curva), visibility 0s;
+}
+.volver-arriba:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .volver-arriba:hover {
+    background: var(--naranja);
+    color: var(--tinta);
+  }
+}
+/* Encima de la barra de la ficha (unos 4,5rem de alto) */
+.con-barra-reserva .volver-arriba {
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+
+/* 21. ANIMACIONES AL HACER SCROLL ==========================================
    Los elementos con data-animar empiezan invisibles y un poco más abajo.
    Cuando entran en la pantalla, js/main.js les añade la clase .visible y
    suben a su sitio. Solo se animan transform y opacity: el navegador
@@ -2588,7 +3432,7 @@ address {
 }
 
 
-/* 19. MOVIMIENTO REDUCIDO ==================================================
+/* 22. MOVIMIENTO REDUCIDO ==================================================
    Si el usuario ha pedido al sistema menos animaciones, las desactivamos. */
 @media (prefers-reduced-motion: reduce) {
   /* Los elementos que aparecen al hacer scroll se muestran desde el principio */

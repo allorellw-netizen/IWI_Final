@@ -5,6 +5,8 @@
    - Ordenación (destacados, precio, potencia, año)
    - Los filtros se guardan en la dirección (catalogo.html?marca=Porsche):
      se puede recargar o compartir el enlace y el catálogo sale igual filtrado
+   - En móvil y tablet: buscador fuera del panel, tarjeta compacta y
+     botón "Ver más" (los coches aparecen de 6 en 6)
    Los datos los carga NoctuaDatos (js/datos.js) y las animaciones al hacer
    scroll las gestiona NoctuaAnimaciones (js/main.js).
    ========================================================================== */
@@ -15,6 +17,8 @@ $(function () {
   // Elementos que usamos varias veces
   const $formulario = $('#formulario-filtros');
   const $buscar = $('#buscar');
+  // Los dos buscadores: el del panel (escritorio) y el de encima de los resultados (móvil y tablet)
+  const $buscadores = $('#buscar, #buscar-movil');
   const $precio = $('#precio-maximo');
   const $potencia = $('#potencia-minima');
   const $orden = $('#orden');
@@ -23,8 +27,16 @@ $(function () {
   const $sinResultados = $('#sin-resultados');
 
   let coches = [];          // los datos del JSON
+  let visibles = [];        // los coches que cumplen los filtros, ya ordenados
   const columnas = {};      // la columna de la rejilla de cada coche, por su id
   const limites = {};       // mínimos y máximos de los deslizadores
+
+  /* "Ver más" (móvil y tablet): se enseñan los coches de 6 en 6.
+     matchMedia pregunta al navegador si se cumple un media query, igual que
+     el CSS: así el corte (992 px) es el mismo en los dos sitios. */
+  const POR_TANDA = 6;
+  let limite = POR_TANDA;   // cuántos coches se enseñan ahora
+  const pantallaPequena = window.matchMedia('(max-width: 991.98px)');
 
 
   /* 1. UTILIDADES ----------------------------------------------------------- */
@@ -98,8 +110,9 @@ $(function () {
      y se cambian de orden. Así no se vuelven a descargar las fotos. */
   function crearTarjetas() {
     $.each(coches, function (i, coche) {
+      // tarjeta-coche--fila: en el móvil, la tarjeta compacta (foto a la izquierda, ver el CSS)
       columnas[coche.id] = $('<div>', { class: 'col-12 col-md-6 col-xxl-4', 'data-animar': '' })
-        .append(NoctuaDatos.crearTarjetaCoche(coche))
+        .append(NoctuaDatos.crearTarjetaCoche(coche).addClass('tarjeta-coche--fila'))
         .appendTo($resultados);
     });
     $resultados.attr('aria-busy', 'false');
@@ -190,25 +203,16 @@ $(function () {
      (al cambiar el orden); sin valor, ninguna (al cargar la página). */
   function filtrar(animar) {
     const filtros = leerFiltros();
-    const visibles = ordenar($.grep(coches, function (coche) {
+    visibles = ordenar($.grep(coches, function (coche) {
       return cumple(coche, filtros);
     }), filtros.orden);
 
-    // Primero ocultamos todas y después mostramos las que cumplen, en su orden.
-    // appendTo mueve la columna al final: así quedan ordenadas sin crear nada nuevo.
-    const estabanOcultas = {};
-    $.each(coches, function (i, coche) {
-      estabanOcultas[coche.id] = columnas[coche.id].prop('hidden');
-      columnas[coche.id].prop('hidden', true);
-    });
-    $.each(visibles, function (i, coche) {
-      const $columna = columnas[coche.id].prop('hidden', false).appendTo($resultados);
-      if (animar === 'todas' || (animar === 'nuevas' && estabanOcultas[coche.id])) {
-        animarEntrada($columna);
-      }
-    });
+    // Con otros filtros, la lista es otra: "Ver más" vuelve a empezar por los 6 primeros
+    limite = POR_TANDA;
+    pintar(animar);
 
-    // Contador, aviso de "ningún coche" y botón del panel del móvil
+    // Contador, aviso de "ningún coche" y botón del panel del móvil.
+    // El contador dice siempre el total, aunque con "Ver más" se enseñen menos.
     const total = visibles.length;
     $contador.text(total === coches.length ? textoCoches(total) : total + ' de ' + textoCoches(coches.length));
     $sinResultados.prop('hidden', total > 0);
@@ -218,6 +222,41 @@ $(function () {
     $('#filtros-activos').text(activos).prop('hidden', activos === 0);
 
     actualizarDireccion(filtros);
+  }
+
+  /* Enseña en la rejilla los coches de "visibles", en su orden.
+     En móvil y tablet, solo hasta el límite de "Ver más"; en escritorio, todos. */
+  function pintar(animar) {
+    const cuantos = pantallaPequena.matches ? Math.min(limite, visibles.length) : visibles.length;
+
+    // Primero ocultamos todas y después mostramos las que tocan, en su orden.
+    // appendTo mueve la columna al final: así quedan ordenadas sin crear nada nuevo.
+    const estabanOcultas = {};
+    $.each(coches, function (i, coche) {
+      estabanOcultas[coche.id] = columnas[coche.id].prop('hidden');
+      columnas[coche.id].prop('hidden', true);
+    });
+    $.each(visibles.slice(0, cuantos), function (i, coche) {
+      const $columna = columnas[coche.id].prop('hidden', false).appendTo($resultados);
+      if (animar === 'todas' || (animar === 'nuevas' && estabanOcultas[coche.id])) {
+        animarEntrada($columna);
+      }
+    });
+
+    // Botón "Ver más": cuántos coches enseñará y cuántos quedan por ver
+    const quedan = visibles.length - cuantos;
+    $('#caja-ver-mas').prop('hidden', quedan <= 0);
+    $('#ver-mas').text('Ver ' + Math.min(POR_TANDA, quedan) + ' más (' +
+      (quedan === 1 ? 'queda 1' : 'quedan ' + quedan) + ')');
+  }
+
+  /* "Ver más": seis coches más. El foco pasa al primero de los nuevos, para
+     que quien usa el teclado siga leyendo desde ahí y no vuelva a empezar. */
+  function verMas() {
+    const primeroNuevo = limite;
+    limite += POR_TANDA;
+    pintar('nuevas');
+    columnas[visibles[primeroNuevo].id].find('a').first().trigger('focus');
   }
 
 
@@ -247,7 +286,7 @@ $(function () {
   function leerDireccion() {
     const parametros = new URLSearchParams(window.location.search);
 
-    $buscar.val(parametros.get('q') || '');
+    $buscadores.val(parametros.get('q') || '');
 
     /* Para marcar las casillas comparamos con .filter() en vez de construir un
        selector con el valor de la URL: así ningún texto de la URL se interpreta
@@ -282,7 +321,7 @@ $(function () {
 
   // Deja todos los filtros como al principio
   function borrarFiltros() {
-    $buscar.val('');
+    $buscadores.val('');
     $formulario.find('[name="marca"], [name="tipo"]').prop('checked', false);
     $formulario.find('[name="estado"][value=""]').prop('checked', true);
     $precio.val(limites.precioMax);
@@ -294,9 +333,17 @@ $(function () {
 
   /* 6. EVENTOS --------------------------------------------------------------- */
   function escucharEventos() {
-    // 'input' salta con cada letra que se escribe: el filtro actúa mientras escribes
-    $buscar.on('input', function () {
+    // 'input' salta con cada letra que se escribe: el filtro actúa mientras escribes.
+    // Lo escrito en un buscador se copia al otro, para que los dos digan siempre lo mismo.
+    $buscadores.on('input', function () {
+      $buscadores.not(this).val(this.value);
       filtrar('nuevas');
+    });
+    // El buscador del móvil está fuera del formulario: Intro no hace nada, pero cierra el teclado
+    $('#buscar-movil').on('keydown', function (evento) {
+      if (evento.key === 'Enter') {
+        this.blur();
+      }
     });
 
     // Delegación de eventos: un solo manejador en el formulario para todas las casillas,
@@ -321,6 +368,13 @@ $(function () {
     });
 
     $('.js-borrar-filtros').on('click', borrarFiltros);
+
+    $('#ver-mas').on('click', verMas);
+
+    // Al pasar de móvil a escritorio (o al revés), se enseñan todos o solo los del límite
+    pantallaPequena.addEventListener('change', function () {
+      pintar();
+    });
   }
 
 

@@ -129,5 +129,7 @@ $(function () {
     });
     $otras.attr('aria-busy', 'false');
     NoctuaAnimaciones.observar($otras.find('[data-animar]'));
+    // En móvil y tablet, fila deslizable (las tarjetas ya existen: ya se pueden medir)
+    NoctuaCarrusel.preparar($otras);
   }
 });

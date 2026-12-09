@@ -137,7 +137,7 @@
     <!-- 2. EN CIFRAS: contadores que suben desde 0 al entrar en la pantalla -->
     <section class="seccion seccion--tinta" aria-labelledby="titulo-cifras">
       <div class="container-xxl">
-        <div class="row gy-4 mb-5">
+        <div class="row gy-4 mb-4 mb-lg-5">
           <div class="col-lg-5" data-animar>
             <p class="antetitulo">En cifras</p>
             <h2 class="mb-0" id="titulo-cifras">Prestaciones</h2>
@@ -183,14 +183,18 @@
     <!-- 4. FICHA TÉCNICA Y EQUIPAMIENTO -->
     <section class="seccion pt-0" aria-labelledby="titulo-tecnica">
       <div class="container-xxl">
-        <div class="row gy-5 gx-lg-5">
+        <div class="row gy-4 gy-lg-5 gx-lg-5">
           <div class="col-lg-7" data-animar>
             <h2 class="ficha__subtitulo" id="titulo-tecnica">Ficha técnica</h2>
             <dl class="tabla-datos" id="ficha-tecnica"></dl>
+            <!-- Solo en móvil y tablet (d-lg-none): se ven los 6 datos principales y este
+                 botón despliega el resto (NoctuaPlegable, en js/main.js; ver js/coche.js) -->
+            <button class="boton boton--contorno con-flecha ficha__ver-mas d-lg-none" type="button" id="ver-ficha-completa" aria-expanded="false" aria-controls="ficha-tecnica" data-texto-abierto="Ver menos datos">Ver la ficha técnica completa</button>
           </div>
           <div class="col-lg-5" data-animar>
             <h2 class="ficha__subtitulo">Equipamiento destacado</h2>
             <ul class="equipamiento" id="equipamiento"></ul>
+            <button class="boton boton--contorno con-flecha ficha__ver-mas d-lg-none" type="button" id="ver-equipamiento" aria-expanded="false" aria-controls="equipamiento" data-texto-abierto="Ver menos equipamiento">Ver todo el equipamiento</button>
           </div>
         </div>
       </div>
@@ -201,7 +205,8 @@
          No hay servidor: al enviarlo, se muestra la confirmación en la propia página. -->
     <section class="seccion seccion--blanca" id="reserva" aria-labelledby="titulo-reserva">
       <div class="container-xxl">
-        <div class="row gy-5 gx-lg-5">
+        <!-- gy-4 gy-lg-5: menos hueco entre las dos columnas apiladas en el móvil -->
+        <div class="row gy-4 gy-lg-5 gx-lg-5">
           <div class="col-lg-5" data-animar>
             <p class="antetitulo">Alquiler</p>
             <h2 id="titulo-reserva">Llévatelo unos días</h2>
@@ -294,10 +299,22 @@
           </div>
           <a class="enlace-linea" href="catalogo.html">Ver todo el catálogo</a>
         </div>
-        <div class="row g-4" id="relacionados" aria-busy="true"></div>
+        <!-- En móvil y tablet, carrusel deslizable (NoctuaCarrusel, en js/main.js) -->
+        <div class="row g-4 carrusel" id="relacionados" role="region" aria-label="Lista de coches parecidos" aria-busy="true"></div>
       </div>
     </section>
   </main>
+
+  <!-- BARRA DE ALQUILER (solo en móvil y tablet, d-lg-none): fija abajo con el nombre,
+       el precio por día y un botón que baja al formulario. js/coche.js la enseña al pasar
+       los botones de arriba y la esconde cuando se ven el formulario o el pie. -->
+  <div class="barra-reserva d-lg-none" id="barra-reserva">
+    <div class="barra-reserva__datos">
+      <p class="barra-reserva__nombre" id="barra-nombre"></p>
+      <p class="barra-reserva__precio"><strong class="cifra" id="barra-precio"></strong> al día</p>
+    </div>
+    <a class="boton boton--principal" href="#reserva">Alquilar</a>
+  </div>
 
   <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
   <footer class="pie">
@@ -312,48 +329,87 @@
           <a class="pie__logo" href="index.html">
             <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
           </a>
-          <p class="mb-0">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
-        </div>
+          <!-- En el móvil se oculta (d-none d-md-block): repite casi palabra por palabra el texto de la portada -->
+          <p class="mb-0 d-none d-md-block">Deportivos y coches de lujo, nuevos y seminuevos, seleccionados uno a uno en Madrid desde 2012.</p>
 
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Explora</h2>
-          <ul class="pie__lista">
-            <li><a href="catalogo.html">Catálogo</a></li>
-            <li><a href="comparador.html">Comparador</a></li>
-            <li><a href="novedades.html">Novedades</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-          </ul>
-        </div>
-
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Visítanos</h2>
-          <address class="pie__lista">
-            Calle de Jorge Juan,&nbsp;47<br>
-            28001 Madrid
-          </address>
-          <ul class="pie__lista mt-2">
-            <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
-          </ul>
-        </div>
-
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Horario</h2>
-          <ul class="pie__lista">
-            <li>Lunes a viernes<br>10:00 a 20:00</li>
-            <li>Sábados<br>10:00 a 14:00</li>
-            <li>Domingos, con cita previa</li>
-          </ul>
-        </div>
-
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Contacto</h2>
-          <ul class="pie__lista">
-            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
-            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+          <!-- Solo en el móvil (d-md-none): lo que más se busca en el pie, siempre a la
+               vista y a un toque. En tablet y escritorio está en Visítanos y Contacto. -->
+          <div class="pie__rapido d-md-none">
+            <a class="boton boton--claro" href="tel:+34915764320">Llamar</a>
+            <a class="boton boton--claro" href="contacto.html#como-llegar">Cómo llegar</a>
+          </div>
+          <ul class="pie__redes d-md-none" aria-label="Redes sociales">
             <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
             <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
             <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
           </ul>
+        </div>
+
+        <!-- Cada columna: en el móvil, un acordeón. El título es un botón que abre y
+             cierra su panel (NoctuaPlegable, en js/main.js); aria-expanded dice si está
+             abierto y aria-controls, qué panel abre. En tablet y escritorio el botón se
+             oculta, se ve el título como texto y el panel está siempre abierto. -->
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-explora" data-plegable>Explora</button>
+            <span class="d-none d-md-inline">Explora</span>
+          </h2>
+          <div class="pie__panel" id="pie-explora">
+            <ul class="pie__lista">
+              <li><a href="catalogo.html">Catálogo</a></li>
+              <li><a href="comparador.html">Comparador</a></li>
+              <li><a href="novedades.html">Novedades</a></li>
+              <li><a href="nosotros.html">Nosotros</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-visitanos" data-plegable>Visítanos</button>
+            <span class="d-none d-md-inline">Visítanos</span>
+          </h2>
+          <div class="pie__panel" id="pie-visitanos">
+            <address class="pie__lista">
+              Calle de Jorge Juan,&nbsp;47<br>
+              28001 Madrid
+            </address>
+            <ul class="pie__lista mt-2">
+              <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-horario" data-plegable>Horario</button>
+            <span class="d-none d-md-inline">Horario</span>
+          </h2>
+          <div class="pie__panel" id="pie-horario">
+            <ul class="pie__lista">
+              <li>Lunes a viernes<br>10:00 a 20:00</li>
+              <li>Sábados<br>10:00 a 14:00</li>
+              <li>Domingos, con cita previa</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-contacto" data-plegable>Contacto</button>
+            <span class="d-none d-md-inline">Contacto</span>
+          </h2>
+          <div class="pie__panel" id="pie-contacto">
+            <!-- El teléfono y las redes, en el móvil, ya están arriba (pie__rapido y pie__redes):
+                 aquí solo se muestran desde tablet (d-none d-md-block) para no repetirlos -->
+            <ul class="pie__lista">
+              <li class="d-none d-md-block"><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+              <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+              <li class="d-none d-md-block"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+              <li class="d-none d-md-block"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+              <li class="d-none d-md-block"><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+            </ul>
+          </div>
         </div>
       </div>
 

@@ -150,7 +150,8 @@ const NoctuaDatos = (function () {
 
     const $cuerpo = $('<div>', { class: 'tarjeta-coche__cuerpo' }).appendTo($tarjeta);
     $('<p>', { class: 'tarjeta-coche__marca' })
-      .text(coche.marca + ' · ' + coche.estado + (coche.kilometros ? ', ' + formatearNumero(coche.kilometros) + ' km' : ''))
+      //  : espacio que no se parte, para que "km" no se quede solo en la línea siguiente
+      .text(coche.marca + ' · ' + coche.estado + (coche.kilometros ? ', ' + formatearNumero(coche.kilometros) + ' km' : ''))
       .appendTo($cuerpo);
 
     $('<h3>', { class: 'tarjeta-coche__modelo' })

@@ -432,6 +432,80 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
   descripción de Marta Ortiz en Nosotros, la guía de estilo y este registro. Las pruebas de las fases
   anteriores (apartados 6 quater y 6 octies) describen la web tal como era entonces, con la prueba de conducción.
 
+## 6 undecies. Adaptación a móvil y tablet (páginas más cortas)
+
+**Problema:** en el móvil la web era demasiado larga (el catálogo medía 14 pantallas y el pie, 1,6). **Objetivo:**
+que en móvil (< 768 px) y tablet (768-991 px) se vea como la web de una marca profesional, sin perder ningún
+contenido, y que el escritorio (≥ 992 px) quede exactamente igual. Todo con HTML, CSS, jQuery y Bootstrap: sin
+bibliotecas nuevas.
+
+### Decisiones
+
+| Qué | Cómo | Por qué |
+|---|---|---|
+| **Carrusel reutilizable** (`.carrusel` en el CSS, apartado 18; `NoctuaCarrusel.preparar()` en `js/main.js`) | La fila de tarjetas pasa a deslizarse en horizontal con `overflow-x: auto` y `scroll-snap`. En móvil cada tarjeta ocupa el 82 % del ancho y en tablet el 44 % (se ven unas 2,2), para que asome la siguiente. El JS añade los botones "Anterior" y "Siguiente" (44 × 44 px, con `aria-label`), el indicador "2 / 4" y el manejo con las flechas del teclado. | Las listas de elementos parecidos (coches, noticias, pasos, personas) ocupaban varias pantallas en vertical. Deslizar en horizontal es el gesto natural en el móvil y no se pierde ninguna tarjeta. |
+| Dónde se usa | Inicio (coches destacados, novedades y "Cómo trabajamos"), ficha ("También te puede gustar"), noticia ("Otras noticias") y Nosotros (el equipo). | Son las listas de elementos iguales. Los que se rellenan desde el JSON se preparan en el `.done()`, cuando ya han llegado las tarjetas; los escritos en el HTML, en `main.js`. |
+| Sus estilos van dentro de `@media (max-width: 991.98px)` | Es la única excepción al enfoque mobile-first. | Las columnas de Bootstrap (`col-md-6`, `col-lg-4`) tienen la misma especificidad que nuestras reglas: si el carrusel se escribiera para todos los anchos, en escritorio habría que volver a poner cada columna a mano. Así, desde 992 px no se aplica ni una línea y el escritorio no cambia. Es el mismo corte que Bootstrap usa en el panel de filtros (`offcanvas-lg`). |
+| Botones con `aria-disabled` en vez de `disabled` | Al principio "Anterior" y al final "Siguiente" se ven atenuados y no hacen nada. | Un botón `disabled` pierde el foco: quien usa el teclado se quedaría sin saber dónde está. |
+| Pista de que la fila sigue | Las tarjetas se desvanecen en el borde derecho con `mask-image`; la barra de desplazamiento está oculta. Al llegar al final, el JS quita el desvanecido. | Una máscara vale para cualquier fondo (claro u oscuro), a diferencia de un degradado de color encima. |
+| `role="region"`, `aria-label` y `tabindex="0"` | Solo en los `<div>`; las listas (`<ol>` y `<ul>`) llevan solo `aria-label`, porque no admiten ese papel. El nombre ("Lista de coches destacados") es distinto del título de la sección. | El lector de pantalla anuncia la zona y se puede llegar a ella con el tabulador para moverla con las flechas. Con el mismo nombre que el título, el lector lo diría dos veces. |
+| Movimiento reducido | Con `prefers-reduced-motion`, los botones mueven la fila de golpe (`behavior: 'auto'`) en vez de con animación. | Igual que el resto de animaciones de la web. |
+| **Fila de marcas** | En móvil y tablet, una sola fila deslizable con el mismo desvanecido. Se mantienen la `<ul>` y su `aria-label`. | Las 10 marcas en varias filas ocupaban media pantalla. |
+| **Pie en acordeón** (las 11 páginas) | En el móvil se ven siempre la llamada a alquilar, el logo, los botones "Llamar" y "Cómo llegar", las redes en fila, los enlaces legales y la línea del proyecto académico. Explora, Visítanos, Horario y Contacto se pliegan: cada título lleva dentro un `<button>` con `aria-expanded` y `aria-controls`, y una flecha que gira. Desde tablet todo se ve abierto, como antes. | El pie medía 1,6 pantallas en el móvil y ahora cabe en una. La frase de presentación del pie se oculta en el móvil porque repite la de la portada. |
+| **Plegables** (`NoctuaPlegable` en `js/main.js`, CSS apartado 19) | Un solo módulo para el pie, la ficha técnica, el equipamiento y los textos legales. Abre con `slideDown` y cierra con `slideUp` de jQuery, según `aria-expanded`. | Usar los dos por separado, y no `slideToggle`, hace que el estado lo decida siempre `aria-expanded` y que la flecha, lo que anuncia el lector y lo que se ve no se contradigan nunca. |
+| Paneles cerrados solo con JavaScript | El CSS los oculta solo si existe la clase `.js` en `<html>`. | Sin JavaScript no se podrían abrir, así que se ven abiertos. |
+| `display: block !important` desde tablet | En los paneles del pie y de los textos legales (y `grid` o `flex` en la ficha, desde 992 px). | `slideUp` deja escrito `display: none` en el propio elemento: si se cierra en el móvil y luego se gira la tableta, el contenido seguiría oculto. |
+| **Catálogo** | El buscador se ve en el móvil encima de los resultados (es una copia del del panel; las dos cajas se mantienen sincronizadas). El botón "Filtros (n)" queda pegado abajo (`position: sticky`). Tarjeta compacta en horizontal (foto a la izquierda, dos datos) para ver unas 2,5 por pantalla. Paginación "Ver 6 más (quedan 14)", que vuelve a empezar al filtrar o buscar; el contador `role="status"` sigue diciendo el total. En tablet, 2 columnas. En escritorio se ven todos los coches, como antes. | Con 20 coches en una columna, el catálogo medía 14 pantallas. Buscar es lo más rápido en el móvil, así que no debía quedar escondido dentro del panel de filtros. |
+| **Ficha de coche** | "Por qué nos gusta" mantiene su relato, más compacto. La ficha técnica muestra 6 datos principales (motor, potencia, par, 0-100 km/h, velocidad máxima y cambio) y el botón "Ver la ficha técnica completa"; el equipamiento muestra 3 y "Ver todo el equipamiento". En el móvil, las miniaturas de la galería se ocultan (la foto principal sigue). | Los datos secundarios siguen ahí, a un toque. Desde 992 px se ve todo abierto, como antes. |
+| **Barra fija "Alquilar"** en la ficha (solo móvil y tablet) | Abajo, con el nombre corto, el precio por día y un botón que lleva a `#reserva`. Aparece cuando se pasan los botones de la cabecera de la ficha y se esconde cuando se ve el formulario o el pie. Un `IntersectionObserver` vigila el formulario y el pie; la posición de los botones se mira en cada scroll (una vez por fotograma), porque si la página salta de golpe por encima de ellos (al volver atrás o con un ancla) el observador no avisa: lo descubrieron las pruebas. Deja sitio a la barra de inicio del iPhone con `env(safe-area-inset-bottom)`. | El botón para alquilar queda siempre a mano sin tapar nunca los campos del formulario, su botón de envío ni el pie. |
+| **Novedades** | En el móvil, la primera noticia se ve grande y las demás como filas compactas (foto pequeña, categoría, fecha y título; sin el resumen). En escritorio, el reparto de columnas se calcula según el número de noticias para que la última fila nunca quede con una tarjeta sola (con 7: 2 + 2 + 3). | La página medía 7 pantallas en el móvil y ahora 3,5. |
+| **Nosotros** | El equipo en carrusel; las cifras siguen en rejilla de 2 × 2; la foto de la historia, más apaisada en el móvil (2:1). | Menos alto sin quitar nada. |
+| **Aviso legal y Privacidad** | En el móvil, cada apartado es un acordeón: se ven los títulos de un vistazo y se abre el que interesa. Lo monta `js/main.js`: envuelve los párrafos de cada apartado en un `<div>` y pone dentro del `<h2>` un botón con el mismo texto. Si la dirección apunta a un apartado (por ejemplo `privacidad.html#cookies`), se abre solo. | Se eligió el acordeón y no un índice porque reutiliza el mismo módulo que el pie (menos código que defender) y no hay que tocar los textos legales ya revisados. |
+| **Espacios** | Las variables `--espacio-seccion`, `--aire-encabezado` y `--aire-encabezado-abajo` son ahora mobile-first, con `clamp()`, y recuperan sus valores de siempre desde 992 px. La portada mide `100svh` menos 3rem en el móvil. | Menos aire vertical en pantallas pequeñas sin cambiar el escritorio. |
+| **Botón "Volver arriba"** (CSS apartado 20, `js/main.js` apartado 10) | Solo en móvil y tablet. Aparece tras bajar dos pantallas; 44 × 44 px con `aria-label`. Al pulsarlo, el foco pasa al logo. En la ficha se coloca encima de la barra "Alquilar". | Las páginas largas se recorren mejor. Oculto lleva `visibility: hidden`, así que tampoco se alcanza con el tabulador. |
+| Espacio que no se parte entre número y "km" (` `) | En `js/datos.js` y `js/coche.js`. | En las tarjetas estrechas, "km" se quedaba solo en otra línea. Es el único cambio que también se nota en escritorio (las tarjetas de 18 500 y 21 300 km). |
+| No se añadió `viewport-fit=cover` | | Haría que el contenido se metiera bajo la muesca del iPhone en horizontal. Sin él, `env(safe-area-inset-bottom)` vale 0 y el navegador ya deja el margen. |
+| Se descartó la cabecera que se esconde al bajar | | Era opcional. Con el botón "Volver arriba" y la barra de la ficha ya hay dos elementos que aparecen y desaparecen; un tercero distraería. |
+
+### Altura de las páginas a 360 px (en pantallas de 780 px)
+
+| Página | Antes | Después | Objetivo |
+|---|---|---|---|
+| Inicio | 8,9 | 5,0 | ≤ 5 |
+| Catálogo | 14,3 | 3,4 | ≤ 6 |
+| Ficha (Porsche 911 GT3) | 12,6 | 9,0 | ≤ 9 |
+| Novedades | 7,0 | 3,5 | ≤ 4 |
+| Noticia | 6,1 | 4,3 | |
+| Nosotros | 6,3 | 4,2 | |
+| Contacto | 4,5 | 3,8 | |
+| Comparador | 4,4 | 3,7 | |
+| Aviso legal | 5,5 | 2,4 | |
+| Privacidad | 5,6 | 2,5 | |
+| Pie (en todas) | 1,63 | 0,98 | ≤ 1 |
+
+En el escritorio (1440 y 1024 px) las páginas se compararon píxel a píxel con capturas de antes del cambio: son
+idénticas salvo Novedades (la última fila ya no queda con una tarjeta sola) y las dos tarjetas con kilómetros
+del catálogo y de una ficha ("km" ya no se parte).
+
+### Pruebas
+
+- **Matriz completa:** las 11 páginas (y una segunda ficha) en Chrome, Edge, Firefox y WebKit (el motor de
+  Safari), con doble clic (`file://`) y con servidor local, a 360, 390, 768, 820, 1024 y 1440 px: 722
+  comprobaciones por navegador y forma de abrir, todas correctas. En cada página se comprueba que no hay
+  errores en la consola, ni scroll horizontal, ni fotos rotas, ni `id` repetidos, ni `aria-controls` que apunte
+  a algo que no existe; que cada carrusel solo tiene botones cuando se puede deslizar (nunca en escritorio),
+  que "Anterior" empieza desactivado y que "Siguiente" lo mueve y cambia el indicador a "2 / n"; que el pie se
+  pliega solo por debajo de 768 px y se abre con su botón (`aria-expanded="true"`); lo mismo con los apartados
+  legales; y que "Volver arriba" aparece tras dos pantallas, sube al principio y deja el foco en el logo, y en
+  la ficha no tapa la barra "Alquilar".
+- **Catálogo y ficha:** sus pruebas propias (filtros con búsqueda y "Ver más", contador, barra fija, plegables,
+  formulario de alquiler con sus 8 campos obligatorios) pasan en Chrome, Firefox y WebKit, con los dos modos.
+- **HTML:** las 11 páginas y el HTML que crea jQuery (a 360 y 1440 px) se revisaron con un validador local
+  (html-validate): sin errores de estructura. **Pendiente antes de entregar:** pasar de nuevo el validador del
+  W3C (https://validator.w3.org/nu/), como en la fase 9, porque en este equipo no se pudo ejecutar sin conexión.
+- **Error encontrado y corregido:** si la página saltaba de golpe por encima de los botones de la ficha, la
+  barra "Alquilar" no aparecía (ver la tabla).
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
