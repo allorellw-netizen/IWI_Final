@@ -1,11 +1,11 @@
 /* ==========================================================================
    Noctua Automóviles · Contacto (jQuery)
-   - Formulario validado con js/formularios.js (el mismo de la reserva de prueba)
+   - Formulario validado con js/formularios.js (el mismo del alquiler en la ficha)
    - Desplegable de coches creado a partir de data/coches.json
-   - Regla propia: para pedir información o una prueba hay que elegir un coche
+   - Regla propia: para pedir información o un alquiler hay que elegir un coche
    - Contador de caracteres del mensaje
    - La dirección puede traer el coche y el motivo ya elegidos:
-     contacto.html?coche=ferrari-roma&motivo=prueba
+     contacto.html?coche=ferrari-roma&motivo=alquiler
    - Al enviarlo, un resumen sustituye al formulario (no hay servidor)
    ========================================================================== */
 
@@ -23,12 +23,12 @@ $(function () {
 
   /* 1. VALIDACIÓN ------------------------------------------------------------ */
 
-  /* Regla propia de este formulario: si el motivo es pedir información o una
-     prueba, hay que decir de qué coche. js/formularios.js la llama después de
+  /* Regla propia de este formulario: si el motivo es pedir información o un
+     alquiler, hay que decir de qué coche. js/formularios.js la llama después de
      sus comprobaciones generales (obligatorio, correo, teléfono…). */
   const MENSAJES_COCHE = {
     informacion: 'Elige el coche por el que quieres preguntar.',
-    prueba: 'Elige el coche que quieres probar.'
+    alquiler: 'Elige el coche que quieres alquilar.'
   };
   const opciones = {
     validarExtra: function ($campo) {
@@ -111,10 +111,10 @@ $(function () {
     const nombrePila = datos.nombre.split(' ')[0];
     const elCoche = datos.coche ? 'el ' + $coche.find('option:selected').text() : '';
 
-    // Una frase para cada motivo: "Hemos recibido tu solicitud para probar el Ferrari Roma."
+    // Una frase para cada motivo: "Hemos recibido tu solicitud para alquilar el Ferrari Roma."
     const recibido = {
       informacion: 'tu consulta sobre ' + elCoche,
-      prueba: 'tu solicitud para probar ' + elCoche,
+      alquiler: 'tu solicitud para alquilar ' + elCoche,
       tasacion: 'tu solicitud de tasación',
       venta: 'tu propuesta de venta',
       otro: elCoche ? 'tu mensaje sobre ' + elCoche : 'tu mensaje'

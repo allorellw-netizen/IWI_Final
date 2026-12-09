@@ -16,7 +16,7 @@
     "contenido": [
       "Esta semana ha llegado a nuestra exposición de la calle de Jorge Juan un Ferrari 296 GTB muy especial. Su cliente original lo configuró en un verde intenso con una franja blanca central, una combinación que recuerda a los Ferrari de competición de los años sesenta.",
       "El 296 GTB es el primer Ferrari de calle con motor V6 y tecnología híbrida enchufable. Suma 830 CV entre el motor de gasolina y el eléctrico, y puede recorrer hasta 25 km en modo totalmente eléctrico.",
-      "La unidad ya está disponible para verla en persona y para pruebas con cita previa. Si quieres conocerla, puedes reservar tu prueba desde nuestra web o llamarnos por teléfono."
+      "La unidad ya está disponible para verla en persona y también para alquilarla por días. Si quieres conducirla, puedes reservarla desde su ficha en nuestra web o llamarnos por teléfono."
     ]
   },
   {
@@ -60,11 +60,11 @@
     ]
   },
   {
-    "id": "lamborghini-urus-s-disponible-pruebas",
+    "id": "alquiler-por-dias-urus-s",
     "fecha": "2026-10-30",
-    "categoria": "Llegadas",
-    "titulo": "El Lamborghini Urus S ya está disponible para pruebas",
-    "resumen": "Tenemos una unidad de demostración del Urus S para que puedas probarlo en ciudad y en carretera.",
+    "categoria": "Servicios",
+    "titulo": "Ya puedes alquilar cualquiera de nuestros coches por días",
+    "resumen": "Desde hoy puedes llevarte cualquier coche de nuestra exposición de uno a treinta días. Lo estrenamos con un Lamborghini Urus S.",
     "autor": "Lucía Ferrer",
     "imagen": {
       "archivo": "img/coches/lamborghini-urus-s/2",
@@ -74,9 +74,9 @@
     },
     "cocheRelacionado": "lamborghini-urus-s",
     "contenido": [
-      "Nos lo pedíais a menudo y por fin lo tenemos: un Lamborghini Urus S de demostración, en negro, listo para que lo pruebes.",
-      "La prueba dura una hora y la hacemos por el recorrido que prefieras: por el centro de Madrid, para comprobar lo cómodo que es en ciudad, o por la carretera de la sierra, para sentir sus 666 CV.",
-      "Las pruebas se hacen con cita previa y con uno de nuestros asesores. Solo necesitas tu carné de conducir en vigor, con una antigüedad mínima de cinco años."
+      "Nos lo pedíais a menudo y por fin lo tenemos: desde hoy, todos los coches de nuestra exposición se pueden alquilar por días. Para estrenar el servicio, hemos preparado un Lamborghini Urus S en negro, listo para que lo disfrutes.",
+      "Puedes alquilarlo de uno a treinta días y recogerlo en nuestra sala de la calle de Jorge Juan o pedir que te lo llevemos a casa, sin coste, en cualquier punto de Madrid. Cada día incluye 200 km, el seguro a todo riesgo y la asistencia en carretera.",
+      "Solo necesitas tener al menos 25 años y el carné de conducir con una antigüedad mínima de cinco años. El precio por día aparece en la ficha de cada coche, junto al botón «Alquilar este coche»."
     ]
   },
   {

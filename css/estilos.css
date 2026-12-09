@@ -1677,6 +1677,14 @@ textarea.campo {
   font-weight: 600;
   color: var(--gris);
 }
+/* Precio del alquiler, justo debajo del precio de venta */
+.ficha__alquiler {
+  margin: -1rem 0 1.75rem;
+  color: var(--gris);
+}
+.ficha__alquiler strong {
+  color: var(--tinta);
+}
 
 /* Selector de color: círculos con el color de cada foto */
 .selector-color {
@@ -1897,17 +1905,30 @@ textarea.campo {
   color: var(--naranja-texto);
 }
 
-/* Reserva de prueba */
-.reserva__horario {
+/* Alquiler por días: condiciones y precio total */
+.reserva__condiciones {
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--gris);
 }
-.reserva__horario li + li {
+.reserva__condiciones li + li {
   margin-top: 0.4rem;
 }
-.reserva__horario strong {
+.reserva__condiciones strong {
+  color: var(--tinta);
+}
+/* Precio total que se recalcula al cambiar las fechas */
+.reserva__total {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--naranja);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--gris);
+}
+.reserva__total strong {
+  font-size: 1.25rem;
   color: var(--tinta);
 }
 

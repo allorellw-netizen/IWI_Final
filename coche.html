@@ -7,7 +7,7 @@
 
   <!-- SEO: título y descripción propios de cada página -->
   <title>Ficha del coche | Noctua Automóviles</title>
-  <meta name="description" content="Ficha completa del coche: historia, prestaciones, galería de fotos, colores, ficha técnica y reserva de una prueba en Noctua Automóviles, Madrid.">
+  <meta name="description" content="Ficha completa del coche: historia, prestaciones, galería de fotos, colores, ficha técnica y alquiler por días en Noctua Automóviles, Madrid.">
 
   <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
   <meta name="color-scheme" content="only light">
@@ -63,7 +63,7 @@
             <a href="tel:+34915764320">+34 915 76 43 20</a><br>
             Calle de Jorge Juan, 47, Madrid
           </p>
-          <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar prueba</a>
+          <a class="boton boton--principal" href="contacto.html?motivo=alquiler">Alquilar un coche</a>
         </div>
       </nav>
     </div>
@@ -113,6 +113,8 @@
               <span class="ficha__precio-etiqueta">Precio</span>
               <span class="cifra" id="coche-precio"></span>
             </p>
+            <!-- Precio del alquiler por día (campo "alquilerDia" de coches.json) -->
+            <p class="ficha__alquiler">Alquiler: <strong class="cifra" id="coche-alquiler"></strong> al día</p>
 
             <!-- Selector de color: un botón de opción por cada foto que tiene color en el JSON -->
             <fieldset class="selector-color" id="selector-color">
@@ -121,7 +123,7 @@
             </fieldset>
 
             <div class="ficha__acciones">
-              <a class="boton boton--principal" href="#reserva">Reservar una prueba</a>
+              <a class="boton boton--principal" href="#reserva">Alquilar este coche</a>
               <a class="boton boton--contorno" href="comparador.html" id="enlace-comparar">Comparar con otro</a>
             </div>
 
@@ -194,19 +196,21 @@
       </div>
     </section>
 
-    <!-- 5. RESERVA DE PRUEBA: formulario validado con jQuery (js/formularios.js).
+    <!-- 5. ALQUILER POR DÍAS: formulario validado con jQuery (js/formularios.js).
+         Las reglas de las fechas y el cálculo del precio están en js/coche.js.
          No hay servidor: al enviarlo, se muestra la confirmación en la propia página. -->
     <section class="seccion seccion--blanca" id="reserva" aria-labelledby="titulo-reserva">
       <div class="container-xxl">
         <div class="row gy-5 gx-lg-5">
           <div class="col-lg-5" data-animar>
-            <p class="antetitulo">Reserva</p>
-            <h2 id="titulo-reserva">Pruébalo en persona</h2>
-            <p class="entradilla">Elige el día y la franja que mejor te vengan. Te llamaremos para confirmar la cita y tendremos el coche preparado.</p>
-            <ul class="reserva__horario">
-              <li><strong>Lunes a viernes:</strong> 10:00 a 20:00</li>
-              <li><strong>Sábados:</strong> 10:00 a 14:00</li>
-              <li><strong>Domingos:</strong> con cita previa</li>
+            <p class="antetitulo">Alquiler</p>
+            <h2 id="titulo-reserva">Llévatelo unos días</h2>
+            <p class="entradilla">Elige las fechas y dónde quieres recibirlo. Te llamaremos para confirmar la reserva y tendremos el coche preparado.</p>
+            <ul class="reserva__condiciones">
+              <li><strong>Duración:</strong> de 1 a 30 días</li>
+              <li><strong>Incluido:</strong> 200 km al día, seguro a todo riesgo y asistencia en carretera</li>
+              <li><strong>Requisitos:</strong> 25 años o más y 5 años de carné</li>
+              <li><strong>Fianza:</strong> 3000 €, que se devuelve al entregar el coche</li>
             </ul>
           </div>
 
@@ -231,21 +235,37 @@
                     <input class="form-control campo" type="tel" id="reserva-telefono" name="telefono" autocomplete="tel" inputmode="tel" required data-validar="telefono">
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label" for="reserva-fecha">Día de la prueba</label>
-                    <!-- min y max los pone js/coche.js: de mañana a 60 días vista -->
-                    <input class="form-control campo" type="date" id="reserva-fecha" name="fecha" required>
+                    <label class="form-label" for="reserva-recogida">Fecha de recogida</label>
+                    <!-- min y max los pone js/coche.js: de mañana a 90 días vista -->
+                    <input class="form-control campo" type="date" id="reserva-recogida" name="recogida" required data-mensaje="Elige el día en que quieres recoger el coche.">
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label" for="reserva-franja">Franja horaria</label>
-                    <select class="form-select campo" id="reserva-franja" name="franja" required data-mensaje="Elige una franja horaria.">
-                      <option value="">Elige una franja</option>
-                      <option value="manana">Mañana (10:00 a 14:00)</option>
-                      <option value="tarde">Tarde (16:00 a 20:00)</option>
+                    <label class="form-label" for="reserva-devolucion">Fecha de devolución</label>
+                    <!-- Su mínimo cambia con la fecha de recogida (js/coche.js) -->
+                    <input class="form-control campo" type="date" id="reserva-devolucion" name="devolucion" required data-mensaje="Elige el día en que nos devolverás el coche.">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="reserva-entrega">¿Dónde quieres recibirlo?</label>
+                    <select class="form-select campo" id="reserva-entrega" name="entrega" required data-mensaje="Elige dónde quieres recibir el coche.">
+                      <option value="">Elige una opción</option>
+                      <option value="concesionario">En el concesionario (calle de Jorge Juan, 47)</option>
+                      <option value="domicilio">En mi casa, dentro de Madrid (sin coste)</option>
                     </select>
+                  </div>
+                  <div class="col-12">
+                    <!-- Precio total: lo calcula js/coche.js al cambiar las fechas.
+                         aria-live="polite" hace que el lector de pantalla lea el nuevo total. -->
+                    <p class="reserva__total" id="reserva-total" aria-live="polite">Elige las fechas para ver el precio total.</p>
                   </div>
                   <div class="col-12">
                     <label class="form-label" for="reserva-comentarios">Comentarios <span class="texto-secundario fw-normal">(opcional)</span></label>
                     <textarea class="form-control campo" id="reserva-comentarios" name="comentarios" rows="3" maxlength="500"></textarea>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="reserva-requisitos" name="requisitos" required data-mensaje="Para alquilar el coche tienes que cumplir los requisitos.">
+                      <label class="form-check-label" for="reserva-requisitos">Tengo 25 años o más y el carné de conducir desde hace al menos 5 años.</label>
+                    </div>
                   </div>
                   <div class="col-12">
                     <div class="form-check">
@@ -254,7 +274,7 @@
                     </div>
                   </div>
                   <div class="col-12">
-                    <button class="boton boton--principal" type="submit">Solicitar la prueba</button>
+                    <button class="boton boton--principal" type="submit">Solicitar el alquiler</button>
                   </div>
                 </div>
               </form>
@@ -283,8 +303,8 @@
   <footer class="pie">
     <div class="container-xxl">
       <div class="pie__llamada">
-        <h2>¿Lo pruebas en persona?</h2>
-        <a class="boton boton--principal" href="contacto.html?motivo=prueba">Reservar una prueba</a>
+        <h2>El coche de tus sueños, por días.</h2>
+        <a class="boton boton--principal" href="contacto.html?motivo=alquiler">Alquilar un coche</a>
       </div>
 
       <div class="row gx-4 gy-5">

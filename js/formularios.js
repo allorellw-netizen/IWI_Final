@@ -1,6 +1,6 @@
 /* ==========================================================================
    Noctua Automóviles · Validación de formularios (jQuery)
-   La usan la reserva de prueba (ficha de coche) y el formulario de contacto.
+   La usan el alquiler (ficha de coche) y el formulario de contacto.
 
    Cómo se usa:
      NoctuaFormularios.preparar($('#mi-formulario'), {
@@ -49,7 +49,7 @@ const NoctuaFormularios = (function () {
       }
       /* Un campo opcional vacío es correcto… salvo que la regla propia de la
          página diga otra cosa (p. ej. en Contacto, el coche pasa a ser
-         obligatorio si el motivo es pedir una prueba). */
+         obligatorio si el motivo es alquilar un coche). */
       return validarExtra ? validarExtra($campo) : '';
     }
 
@@ -75,7 +75,7 @@ const NoctuaFormularios = (function () {
         return 'Elige una fecha a partir del ' + NoctuaDatos.formatearFecha($campo.attr('min')) + '.';
       }
       if ($campo.attr('max') && valor > $campo.attr('max')) {
-        return 'Elige una fecha anterior al ' + NoctuaDatos.formatearFecha($campo.attr('max')) + '.';
+        return 'Elige una fecha hasta el ' + NoctuaDatos.formatearFecha($campo.attr('max')) + ' como máximo.';
       }
     }
     return validarExtra ? validarExtra($campo) : '';
@@ -175,7 +175,7 @@ const NoctuaFormularios = (function () {
 
   return {
     preparar: preparar,
-    // Para volver a comprobar un campo desde fuera (p. ej. la franja al cambiar la fecha)
+    // Para volver a comprobar un campo desde fuera (p. ej. la devolución al cambiar la recogida)
     validar: function ($campo, opciones) { return validar($campo, opciones || {}); }
   };
 })();

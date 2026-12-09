@@ -6,7 +6,7 @@
    3. Galería de fotos con miniaturas, flechas y teclado
    4. Selector de color, sincronizado con la galería
    5. Contadores que suben desde 0 al entrar en la pantalla
-   6. Formulario de reserva de prueba (validación en js/formularios.js)
+   6. Formulario de alquiler por días (validación en js/formularios.js)
    7. Otros coches parecidos
    ========================================================================== */
 
@@ -14,7 +14,11 @@ $(function () {
   'use strict';
 
   const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-  const FRANJAS = { manana: 'por la mañana', tarde: 'por la tarde' };
+  const ENTREGAS = {
+    concesionario: 'Lo tendremos preparado en nuestra sala de la calle de Jorge Juan, 47.',
+    domicilio: 'Te lo llevaremos a casa sin coste.'
+  };
+  const MAXIMO_DIAS = 30; // duración máxima de un alquiler
 
   // URLSearchParams lee la parte "?id=porsche-911-gt3" de la dirección
   const idCoche = new URLSearchParams(window.location.search).get('id');
@@ -73,6 +77,7 @@ $(function () {
       .append(document.createTextNode(coche.modelo));
     $('#coche-lema').text(coche.lema);
     $('#coche-precio').text(NoctuaDatos.formatearPrecio(coche.precio));
+    $('#coche-alquiler').text(NoctuaDatos.formatearPrecio(coche.alquilerDia));
     $('#coche-resumen').text(coche.resumen);
     $('#enlace-comparar').attr('href', 'comparador.html?coches=' + encodeURIComponent(coche.id));
 
@@ -273,7 +278,7 @@ $(function () {
   }
 
 
-  /* 6. RESERVA DE PRUEBA ------------------------------------------------------ */
+  /* 6. ALQUILER POR DÍAS ----------------------------------------------------- */
 
   // Fecha local en formato ISO ("2026-12-10"). toISOString() no sirve: usa la hora UTC
   // y, cerca de medianoche, daría el día anterior o el siguiente.
@@ -282,58 +287,105 @@ $(function () {
     return fecha.getFullYear() + '-' + dosCifras(fecha.getMonth() + 1) + '-' + dosCifras(fecha.getDate());
   }
 
-  function diaDeLaSemana(iso) {
+  // "2026-12-10" → objeto Date a las 00:00 de ese día (hora local)
+  function aFecha(iso) {
     const partes = iso.split('-').map(Number);
-    return new Date(partes[0], partes[1] - 1, partes[2]).getDay(); // 0 = domingo, 6 = sábado
+    return new Date(partes[0], partes[1] - 1, partes[2]);
+  }
+
+  // Suma días a una fecha ISO y devuelve otra fecha ISO ("2026-12-10" + 3 → "2026-12-13")
+  function sumarDias(iso, dias) {
+    const fecha = aFecha(iso);
+    fecha.setDate(fecha.getDate() + dias);
+    return fechaIso(fecha);
+  }
+
+  /* Días de alquiler entre la recogida y la devolución (del 10 al 13 = 3 días).
+     Se redondea porque, con el cambio de hora, un día puede durar 23 o 25 horas. */
+  function diasEntre(recogida, devolucion) {
+    return Math.round((aFecha(devolucion) - aFecha(recogida)) / 86400000);
+  }
+
+  // Comprueba que una fecha ISO está completa y es real (un navegador sin calendario deja escribirla a mano)
+  function esFechaValida(iso) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !isNaN(aFecha(iso).getTime());
   }
 
   function prepararReserva(coche) {
     const $formulario = $('#formulario-reserva');
-    const $fecha = $('#reserva-fecha');
-    const $franja = $('#reserva-franja');
+    const $recogida = $('#reserva-recogida');
+    const $devolucion = $('#reserva-devolucion');
+    const $total = $('#reserva-total');
     $('#reserva-coche').val(coche.marca + ' ' + coche.modelo);
 
-    // Se puede reservar desde mañana hasta dentro de 60 días
-    const manana = new Date();
-    manana.setDate(manana.getDate() + 1);
-    const limite = new Date();
-    limite.setDate(limite.getDate() + 60);
-    $fecha.attr({ min: fechaIso(manana), max: fechaIso(limite) });
+    // Se puede recoger desde mañana hasta dentro de 90 días
+    const manana = sumarDias(fechaIso(new Date()), 1);
+    $recogida.attr({ min: manana, max: sumarDias(manana, 89) });
+    // Hasta que se elija la recogida, la devolución va de pasado mañana en adelante
+    $devolucion.attr({ min: sumarDias(manana, 1), max: sumarDias(manana, 89 + MAXIMO_DIAS) });
 
-    /* Regla propia de este formulario: los sábados solo abrimos por la mañana.
-       js/formularios.js la llama después de sus comprobaciones generales. */
+    /* Al cambiar la recogida, el calendario de la devolución se ajusta:
+       como pronto, el día siguiente y, como tarde, 30 días después.
+       Así js/formularios.js, que comprueba los atributos min y max de las
+       fechas, ya sabe qué devoluciones son válidas: no hace falta otra regla. */
+    function ajustarDevolucion() {
+      const recogida = $recogida.val();
+      if (esFechaValida(recogida)) {
+        $devolucion.attr({ min: sumarDias(recogida, 1), max: sumarDias(recogida, MAXIMO_DIAS) });
+      }
+    }
+
+    /* Precio total en vivo: días × precio por día. Solo se muestra cuando las
+       dos fechas son válidas y la devolución es posterior a la recogida. */
+    function actualizarTotal() {
+      const recogida = $recogida.val();
+      const devolucion = $devolucion.val();
+      const dias = esFechaValida(recogida) && esFechaValida(devolucion) ? diasEntre(recogida, devolucion) : 0;
+
+      if (dias >= 1 && dias <= MAXIMO_DIAS) {
+        $total.empty()
+          .append('Total: ')
+          .append($('<strong>', { class: 'cifra' }).text(NoctuaDatos.formatearPrecio(dias * coche.alquilerDia)))
+          .append(' (' + (dias === 1 ? '1 día' : dias + ' días') + ' a ' + NoctuaDatos.formatearPrecio(coche.alquilerDia) + ' al día)');
+      } else {
+        $total.text('Elige las fechas para ver el precio total.');
+      }
+    }
+
     const opciones = {
-      validarExtra: function ($campo) {
-        if ($campo.is($franja) && $franja.val() === 'tarde' && $fecha.val() && diaDeLaSemana($fecha.val()) === 6) {
-          return 'Los sábados solo abrimos por la mañana (10:00 a 14:00).';
-        }
-        return '';
-      },
       alEnviar: function (datos) {
-        mostrarConfirmacion(datos);
+        mostrarConfirmacion(datos, coche);
       }
     };
     NoctuaFormularios.preparar($formulario, opciones);
 
-    // Si cambia la fecha y la franja ya se había comprobado, se vuelve a comprobar
-    $fecha.on('change', function () {
-      if ($franja.val() && $formulario.data('intentado')) {
-        NoctuaFormularios.validar($franja, opciones);
+    // 'input change': 'input' para los navegadores que actualizan mientras se escribe la fecha
+    $recogida.on('input change', function () {
+      ajustarDevolucion();
+      // Si la devolución ya tenía fecha y se había comprobado, se vuelve a comprobar con los nuevos límites
+      if ($devolucion.val() && ($formulario.data('intentado') || $devolucion.hasClass('campo--error'))) {
+        NoctuaFormularios.validar($devolucion, opciones);
       }
+      actualizarTotal();
     });
+    $devolucion.on('input change', actualizarTotal);
   }
 
   /* El formulario no se envía a ningún servidor (es un proyecto académico):
      mostramos en su lugar un resumen de la solicitud. */
-  function mostrarConfirmacion(datos) {
+  function mostrarConfirmacion(datos, coche) {
     const nombrePila = datos.nombre.split(' ')[0];
-    const dia = DIAS[diaDeLaSemana(datos.fecha)] + ' ' + NoctuaDatos.formatearFecha(datos.fecha);
+    const dias = diasEntre(datos.recogida, datos.devolucion);
+    // "jueves 10 de diciembre de 2026"
+    const dia = function (iso) { return DIAS[aFecha(iso).getDay()] + ' ' + NoctuaDatos.formatearFecha(iso); };
 
     const $confirmacion = $('<div>', { class: 'reserva__confirmacion', tabindex: '-1', role: 'status' })
       .append($('<span>', { class: 'reserva__icono', 'aria-hidden': 'true' }).text('✓'))
       .append($('<h3>').text('¡Gracias, ' + nombrePila + '!'))
-      .append($('<p>').text('Hemos recibido tu solicitud para probar el ' + datos.coche + ' el ' + dia + ', ' +
-        FRANJAS[datos.franja] + '. Te llamaremos al ' + datos.telefono + ' para confirmar la cita.'))
+      .append($('<p>').text('Hemos recibido tu solicitud para alquilar el ' + datos.coche + ' del ' + dia(datos.recogida) +
+        ' al ' + dia(datos.devolucion) + ' (' + (dias === 1 ? '1 día' : dias + ' días') + ', ' +
+        NoctuaDatos.formatearPrecio(dias * coche.alquilerDia) + ' en total). ' + ENTREGAS[datos.entrega] +
+        ' Te llamaremos al ' + datos.telefono + ' para confirmar la reserva.'))
       .append($('<p>', { class: 'texto-secundario' }).text('Proyecto académico: estos datos no se envían ni se guardan en ningún sitio.'));
 
     $('#caja-reserva').empty().append($confirmacion);
