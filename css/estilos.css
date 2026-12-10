@@ -133,6 +133,10 @@ h1 { font-size: var(--t-h1); font-weight: 800; }
 h2 { font-size: var(--t-h2); }
 h3 { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.01em; }
 
+/* Palabras con guion que no deben partirse al final de la línea ("GT-R", "RX-7").
+   Las pone js/datos.js (escribirSinCortes) en los nombres de los coches. */
+.sin-corte { white-space: nowrap; }
+
 p {
   max-width: 68ch; /* líneas de menos de 80 caracteres: más legibles */
 }

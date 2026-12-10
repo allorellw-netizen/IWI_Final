@@ -101,6 +101,11 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Un `h2` oculto antes de las rejillas de tarjetas | La auditoría de accesibilidad (axe-core) avisó de que en Novedades, y en el catálogo en móvil, se pasaba del `h1` al `h3` de las tarjetas. Ahora hay un `h2` con la clase `visually-hidden` ("Coches en venta" y "Noticias") que solo leen los lectores de pantalla, y cada sección se etiqueta con él (`aria-labelledby`). |
 | La fecha de la reserva se comprueba aunque el navegador no tenga calendario | Un navegador sin selector de fecha convierte `<input type="date">` en un campo de texto. `formularios.js` miraba el tipo que daba el navegador (`campo.type`), así que en ese caso no comprobaba la fecha y se podía pedir una cita para un día pasado. Ahora mira el atributo del HTML (`$campo.attr('type')`) y, además, que la fecha tenga el formato año-mes-día ("Escribe la fecha como año-mes-día, por ejemplo 2026-12-12."). Lo detectó la prueba en WebKit (el motor de Safari) para Windows, que no tiene calendario; el Safari actual sí lo tiene. |
 | Más textos revisados | La descripción del catálogo para buscadores nombraba solo las 6 marcas del principio (ahora "Porsche, Ferrari, Lamborghini, McLaren, Aston Martin, Bentley y más"), y en Contacto dos datos empezaban en minúscula ("Con cita previa" y "Plazas para clientes…"). |
+| Seis clásicos japoneses y el estado «Clásico» | Se añadieron seis deportivos japoneses de los noventa importados de Japón: Nissan Skyline GT-R (R34), Toyota Supra RZ (A80), Mazda RX-7 Type RS (FD), Honda NSX (NA1), Mitsubishi Lancer Evolution VI GSR y Nissan 300ZX Twin Turbo (Z32). Cambian el carácter del catálogo (más asequible y con historia) sin salir del estilo de la casa. Llevan un valor nuevo en `estado`, "Clásico". Como en la ampliación a 20 coches, el catálogo, los filtros de marca y tipo, las fichas, el comparador y el formulario de contacto se adaptaron solos. A mano solo se añadieron la pastilla "Clásico" en el filtro de estado (las pastillas de estado están escritas en el HTML), las cinco marcas nuevas en la fila de marcas del inicio y "clásicos" en los textos que describen la oferta (entradilla y descripción del catálogo, y el pie de todas las páginas). `catalogo.html?estado=Clásico` abre el catálogo ya filtrado. |
+| Cifras de la versión japonesa | Son unidades del mercado japonés, así que la ficha da sus cifras: todas anuncian 280 CV por el acuerdo entre fabricantes japoneses de la época, y la velocidad máxima es 180 km/h, la del limitador que llevaban de fábrica (las versiones europeas tenían más potencia o velocidad en algunos casos). Por eso los seis tienen la misma potencia y la misma velocidad punta; las historias lo explican. |
+| Dos versiones distintas de las previstas | El Lancer Evolution previsto era el VI Tommi Mäkinen Edition, pero no había fotos libres que se pudieran confirmar como TME; se puso el Evo VI GSR, con fotos que sí se corresponden. El RX-7 previsto era un Type R de 1996, pero las fuentes no coincidían en su peso; se puso el Type RS de 1999, con todos los datos confirmados en catálogos japoneses. |
+| Los coches parecidos, de la misma época | Con los clásicos, el rival propuesto para el 911 GT3 en el comparador pasó a ser el Skyline R34, porque cuestan casi lo mismo, y la ficha del 911 lo recomendaba. `cochesParecidos` (en `js/datos.js`) mira ahora primero la época: un clásico se compara antes con otros clásicos, y un coche actual con otros actuales; después, como antes, el tipo y el precio. El 911 vuelve a tener al R8 como rival, y el R34 recomienda el Supra, el RX-7 y el 300ZX. Lo detectó la prueba automática del comparador. |
+| Los nombres con guion no se parten (`escribirSinCortes`) | El navegador puede cortar una línea justo después de un guion, y en el título de la ficha y en la tarjeta salía "Skyline GT-" en una línea y "R (R34)" en la siguiente. `NoctuaDatos.escribirSinCortes` (en `js/datos.js`) escribe el modelo palabra a palabra y mete cada palabra con guion en un `<span class="sin-corte">` con `white-space: nowrap`: "GT-R", "RX-7" o "Mercedes-AMG" bajan enteras a la línea siguiente. La usan la tarjeta, el título de la ficha y las cabeceras del comparador. Todo se escribe como texto con `.text()`. Además, el modelo del R34 se acortó a "Skyline GT-R (R34)"; la versión, V-Spec II, se cita en el resumen. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -116,7 +121,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 - **Cómo se generan las copias:** `node tools/generar-copias-js.js`. El script lee cada JSON, comprueba que
   es válido (`JSON.parse`) y escribe su copia `.js`. Así el JSON es la única fuente de los datos: si se
   edita un coche, se vuelve a ejecutar el script y no hay que tocar las copias a mano.
-- **Prueba:** `docs/prueba-datos.html` muestra todos los coches y las 8 noticias e indica de dónde se han
+- **Prueba:** `docs/prueba-datos.html` muestra todos los coches y todas las noticias e indica de dónde se han
   leído. Comprobado en Chrome con doble clic (copia `.js`) y con un servidor local (`python -m http.server`,
   JSON), a 360 y 1440 px, sin errores en la consola.
 - **Fuente:** MDN, "Reason: CORS request not HTTP":
@@ -135,8 +140,8 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Pie de página | Todas | Propio, con la rejilla de Bootstrap. | Llamada a alquilar un coche, dirección, horario, contacto, redes, enlaces legales y la línea "Proyecto académico". El año se escribe con jQuery. |
 | Botones | Todas | Propios. | Forma de píldora, mínimo 52 px de alto (táctil). Tres variantes: naranja, contorno oscuro y contorno blanco (sobre fotos). Se reducen un poco al pulsar. |
 | Guía de estilo (`docs/guia-estilo.html`) | Interna | Propia. | Muestra colores, tipografías y componentes. No forma parte de la navegación. |
-| Datos de los coches (`data/coches.json`) | Catálogo, ficha, comparador, inicio | Propios. Veinte modelos reales con datos técnicos aproximados de las webs oficiales de las marcas y de prensa del motor (ver apartado 8). Precios de venta, precios de alquiler y kilómetros orientativos. | Cada coche tiene identificador (para la URL `coche.html?id=…`), marca, modelo, tipo, estado, año, kilómetros, precio, precio del alquiler por día (`alquilerDia`), datos técnicos, textos, equipamiento y fotos. Las fotos con `color` alimentan el selector de color de la ficha. |
-| Noticias (`data/noticias.json`) | Inicio, novedades, noticia | Propias (concesionario ficticio). | Ocho noticias con fecha, categoría (Llegadas, Eventos, Entregas, Servicios), autor del equipo, foto, coche relacionado y tres párrafos. Cada una se abrirá en `noticia.html?id=…`. |
+| Datos de los coches (`data/coches.json`) | Catálogo, ficha, comparador, inicio | Propios. Veintiséis modelos reales (seis de ellos, clásicos japoneses) con datos técnicos aproximados de las webs oficiales de las marcas y de prensa del motor (ver apartado 8). Precios de venta, precios de alquiler y kilómetros orientativos. | Cada coche tiene identificador (para la URL `coche.html?id=…`), marca, modelo, tipo, estado, año, kilómetros, precio, precio del alquiler por día (`alquilerDia`), datos técnicos, textos, equipamiento y fotos. Las fotos con `color` alimentan el selector de color de la ficha. |
+| Noticias (`data/noticias.json`) | Inicio, novedades, noticia | Propias (concesionario ficticio). | Nueve noticias con fecha, categoría (Llegadas, Eventos, Entregas, Servicios), autor del equipo, foto, coche relacionado y tres párrafos. Cada una se abrirá en `noticia.html?id=…`. |
 | Cargador de datos (`js/datos.js`) | Todas las que usan datos | Propio (jQuery). | Ver apartado 2. También da formato a números, precios y fechas, y crea las fotos y las tarjetas de coche. |
 | Tarjeta de coche | Inicio, catálogo | Propia, generada con jQuery desde el JSON. | Foto, marca y estado, modelo, potencia, 0-100 km/h, velocidad punta, precio y tipo. Toda la tarjeta es un enlace a la ficha. Con ratón, se eleva y la foto se acerca; con teclado, se marca con un borde naranja. |
 | Página de prueba de datos (`docs/prueba-datos.html`) | Interna | Propia. | Comprueba la carga de datos; no forma parte de la navegación. |
@@ -150,10 +155,10 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Fila de marcas con enlaces | Inicio | Propia. | Cada marca abre el catálogo ya filtrado por ella (por ejemplo, `catalogo.html?marca=Porsche`). |
 | Página del catálogo (`catalogo.html`) | Catálogo | Propia; datos de `coches.json`; JS en `js/catalogo.js`. | Encabezado, columna de filtros y rejilla con todos los coches (1 columna en móvil, 2 en tablet y portátil, 3 en pantallas grandes). Cada tarjeta abre `coche.html?id=…`. |
 | Buscador | Catálogo | Propio (jQuery). | Filtra mientras se escribe por marca, modelo o tipo, sin tener en cuenta tildes, mayúsculas ni espacios. |
-| Filtros de marca, tipo y estado | Catálogo | Propios; las opciones de marca y tipo se crean desde el JSON. | Pastillas que se pueden marcar varias a la vez (marca y tipo) o una sola (estado). Sin ninguna marcada, no filtran. |
+| Filtros de marca, tipo y estado | Catálogo | Propios; las opciones de marca y tipo se crean desde el JSON. | Pastillas que se pueden marcar varias a la vez (marca y tipo) o una sola (estado: Todos, Nuevo, Seminuevo o Clásico). Sin ninguna marcada, no filtran. |
 | Deslizadores de precio y potencia | Catálogo | Propios (`input type="range"`). | "Precio máximo" y "Potencia mínima", con el valor escrito al lado según la RAE ("Hasta 200 000 €", "Desde 700 CV"). Filtran mientras se arrastran. |
 | Ordenación | Catálogo | Propia. | Destacados primero (por defecto), precio de menor a mayor o de mayor a menor, más potentes o más recientes. Al cambiar el orden, las tarjetas entran de nuevo con una animación corta. |
-| Contador de resultados | Catálogo | Propio. | "20 coches" o "7 de 20 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
+| Contador de resultados | Catálogo | Propio. | "26 coches" o "7 de 26 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
 | Aviso de "ningún coche" | Catálogo | Propio. | Aparece si ningún coche cumple los filtros, con un botón para borrarlos y otro para pedirnos un coche (contacto). |
 | Panel de filtros en móvil y tablet | Catálogo | Offcanvas de Bootstrap 5.3 con estilos propios. | El botón "Filtros" (con el número de filtros activos) abre el panel desde la derecha. Abajo, "Ver 7 coches" lo cierra y muestra los resultados. También se cierra con la X, con Escape o tocando fuera. |
 | Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo y Contacto | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
@@ -167,10 +172,10 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Historia (storytelling) | Ficha | Textos propios de `coches.json` (`historia`); fotos de Unsplash. | Tres capítulos numerados con título, texto y foto, que se alternan a izquierda y derecha en escritorio y aparecen al hacer scroll. |
 | Ficha técnica y equipamiento | Ficha | Propios; datos de `coches.json`. | Tabla de 15 datos (motor, potencia, par, cambio, peso…) con el formato de la RAE y lista del equipamiento destacado. |
 | Alquiler por días | Ficha | Propio; validación en `js/formularios.js` y cálculos en `js/coche.js`. | Condiciones del alquiler (de 1 a 30 días, kilómetros y seguro incluidos, requisitos y fianza). Formulario con nombre, correo, teléfono, fecha de recogida (de mañana a 90 días), fecha de devolución (de 1 a 30 días después), lugar de entrega (concesionario o domicilio), comentarios, casilla de requisitos y aceptación de la privacidad. El precio total (días × precio por día) se recalcula con jQuery al cambiar las fechas y se anuncia a los lectores de pantalla (`aria-live`). Al enviarlo, se muestra la confirmación con las fechas, los días y el total. |
-| También te puede gustar | Ficha | Propia; datos de `coches.json`. | Tres coches: primero los del mismo tipo y después los de precio más parecido. |
+| También te puede gustar | Ficha | Propia; datos de `coches.json`. | Tres coches: primero los de la misma época (clásicos o actuales), después los del mismo tipo y, por último, los de precio más parecido. |
 | Comparador (`comparador.html`) | Comparador | Propio; datos de `coches.json`; JS en `js/comparador.js`. | Dos desplegables (agrupados por marca) para elegir los coches y un botón ⇄ para intercambiarlos. Debajo, la foto, el nombre con enlace a la ficha y el precio de cada coche. La foto del que gana en más datos lleva un marco verde. |
 | Datos cara a cara con barras | Comparador | Propios (jQuery y CSS). | Potencia, par, 0-100 km/h, velocidad máxima, peso, kilos por CV y precio. Cada fila muestra los dos valores, dos barras que crecen desde el centro y la diferencia ("Diferencia: 110 CV" o "Empate"). El mejor, en naranja con ✓. En móvil, el botón ⇄ gira y los desplegables van uno encima del otro. |
-| Novedades (`novedades.html`) | Novedades | Propia; datos de `noticias.json`; JS en `js/novedades.js`. | Las 8 noticias de la más reciente a la más antigua: la primera, grande (en horizontal en escritorio), y el resto en rejilla de 1, 2 o 3 columnas. Encima, pastillas para filtrar por categoría (Todas, Entregas, Eventos, Llegadas y Servicios) y el contador ("8 noticias" o "2 de 8 noticias"), que el lector de pantalla anuncia. |
+| Novedades (`novedades.html`) | Novedades | Propia; datos de `noticias.json`; JS en `js/novedades.js`. | Las 9 noticias de la más reciente a la más antigua: la primera, grande (en horizontal en escritorio), y el resto en rejilla de 1, 2 o 3 columnas. Encima, pastillas para filtrar por categoría (Todas, Entregas, Eventos, Llegadas y Servicios) y el contador ("9 noticias" o "2 de 9 noticias"), que el lector de pantalla anuncia. |
 | Página de una noticia (`noticia.html?id=…`) | Noticia | Propia; datos de `noticias.json` y `coches.json`; JS en `js/noticia.js`. | Migas de pan, categoría, título, entradilla, autor y fecha; foto a todo el ancho con su autor; texto en una columna estrecha; tarjeta del coche del que habla (si lo hay); enlaces a la noticia anterior y a la siguiente; y "Otras noticias" con las tres más recientes. En el menú se marca "Novedades". |
 | Nosotros (`nosotros.html`) | Nosotros | Propia; foto de Unsplash (la misma de la noticia de la concentración, ver apartado 6). | Historia del concesionario con foto, cifras en tinta y el equipo. Sin JavaScript propio: las animaciones y los contadores salen de `js/main.js`. |
 | Cifras de Nosotros | Nosotros | Propias (`NoctuaAnimaciones.contar` en `js/main.js`). | 14 años, 1350 coches, 150 puntos y 62 %, que suben desde 0 al entrar en la pantalla (en 2 columnas en móvil y 4 en escritorio). |
@@ -268,6 +273,25 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `img/coches/maserati-mc20/1-*.webp` | @venajeborec | Unsplash | https://unsplash.com/photos/GVEnl2XIO-I |
 | `img/coches/maserati-mc20/2-*.webp` | @jeanlucbe | Unsplash | https://unsplash.com/photos/6xedNefW_ro |
 | `img/coches/maserati-mc20/3-*.webp` | @kevinmsegal | Unsplash | https://unsplash.com/photos/lFMJyfelFyw |
+| `img/coches/nissan-skyline-gt-r-r34/1-*.webp` | @madeditz1980 | Unsplash | https://unsplash.com/photos/OBYQ-8AnqDI |
+| `img/coches/nissan-skyline-gt-r-r34/2-*.webp` | @wndrlst_pctrs | Unsplash | https://unsplash.com/photos/GY9lBgvTnw4 |
+| `img/coches/nissan-skyline-gt-r-r34/3-*.webp` | @jaspergarrattphotography | Unsplash | https://unsplash.com/photos/OJyJWcFJVcA |
+| `img/coches/toyota-supra-a80/1-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/HyaieqrCyQ4 |
+| `img/coches/toyota-supra-a80/2-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/CXtL7FmCGqs |
+| `img/coches/toyota-supra-a80/3-*.webp` | @shotbynate | Unsplash | https://unsplash.com/photos/dbltuPsfd_A |
+| `img/coches/toyota-supra-a80/4-*.webp` | @felgenfront | Unsplash | https://unsplash.com/photos/e8o1EP1GeZY |
+| `img/coches/mazda-rx-7-fd/1-*.webp` | @olezhanjudi | Unsplash | https://unsplash.com/photos/PCC7Qjo1bug |
+| `img/coches/mazda-rx-7-fd/2-*.webp` | @kubs | Unsplash | https://unsplash.com/photos/XEwLSMsoeAQ |
+| `img/coches/mazda-rx-7-fd/3-*.webp` | @andru_ak | Unsplash | https://unsplash.com/photos/MecOVOWcM54 |
+| `img/coches/honda-nsx-na1/1-*.webp` | @tristansosteric | Unsplash | https://unsplash.com/photos/rHPxvVdaE-g |
+| `img/coches/honda-nsx-na1/2-*.webp` | @jonathanrds | Unsplash | https://unsplash.com/photos/nr47u1jmPPE |
+| `img/coches/honda-nsx-na1/3-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/uk2XCmleXzM |
+| `img/coches/mitsubishi-lancer-evolution-vi/1-*.webp` | @faliven | Unsplash | https://unsplash.com/photos/Cgyg-0wXUmA |
+| `img/coches/mitsubishi-lancer-evolution-vi/2-*.webp` | @_c13 | Unsplash | https://unsplash.com/photos/31rINPM6eWg |
+| `img/coches/mitsubishi-lancer-evolution-vi/3-*.webp` | @luxunderscore | Unsplash | https://unsplash.com/photos/lCtpTPnwn54 |
+| `img/coches/nissan-300zx-twin-turbo/1-*.webp` | @dgrclens | Unsplash | https://unsplash.com/photos/6fvwoFVpKpQ |
+| `img/coches/nissan-300zx-twin-turbo/2-*.webp` | @neptune279 | Unsplash | https://unsplash.com/photos/I_nniWLyNDU |
+| `img/coches/nissan-300zx-twin-turbo/3-*.webp` | @tomasmantegazza_ | Unsplash | https://unsplash.com/photos/1Uo3a_VYMsY |
 | `img/noticias/concentracion-*.webp` | @anewevisual | Unsplash | https://unsplash.com/photos/xuyESt8KM8g |
 
 Todas las fotos tienen la licencia de Unsplash (https://unsplash.com/license): uso gratuito, también comercial,
@@ -275,7 +299,9 @@ sin necesidad de pedir permiso; se agradece citar al autor, y lo hacemos aquí y
 Las fotos se descargaron, se recortaron a 3:2 y se convirtieron a WebP en dos tamaños (800 y 1600 px).
 Algunas noticias reutilizan la foto de su coche. La primera foto del Aventador es la misma que la de la portada.
 Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Unsplash eran incorrectas
-(por ejemplo, McLaren descritos como Lamborghini).
+(por ejemplo, McLaren descritos como Lamborghini). En los clásicos japoneses se descartaron, además, las fotos
+que no permitían distinguir la generación (un piloto trasero que podía ser de R32, R33 o R34) y las de coches
+con carrocería modificada (un 300ZX con kit aerodinámico). La noticia de su llegada usa la primera foto del R34.
 
 ## 6 bis. Pruebas de la fase 3 (página de inicio)
 
@@ -432,6 +458,24 @@ Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Uns
   descripción de Marta Ortiz en Nosotros, la guía de estilo y este registro. Las pruebas de las fases
   anteriores (apartados 6 quater y 6 octies) describen la web tal como era entonces, con la prueba de conducción.
 
+## 6 undecies. Pruebas de los clásicos japoneses
+
+- **Cómo:** se repitieron todas las pruebas automáticas (catálogo, ficha, comparador, Novedades y noticia, y
+  Contacto) en Chrome, Edge, Firefox y WebKit, con doble clic (`file://`) y con servidor local, adaptadas a 26
+  coches y 9 noticias y al alquiler por días; la carga de las 11 páginas a 360, 768, 1024 y 1440 px en los
+  cuatro navegadores; el validador del W3C (los archivos y el HTML después del JavaScript), la auditoría de
+  accesibilidad con axe-core y una revisión a ojo del inicio, el catálogo, la ficha del R34 y la noticia.
+- **Qué se comprobó (todo correcto):** el catálogo muestra 26 coches; la pastilla "Clásico" deja los 6 japoneses
+  ("6 de 26 coches"), la dirección lo guarda (`?estado=Cl%C3%A1sico`) y, al revés, esa dirección marca la
+  pastilla; las tarjetas dicen "Clásico, 38 400 km". Hasta 200 000 € salen 13 coches y el más barato es ahora el
+  300ZX. Las cinco marcas nuevas del inicio abren el catálogo filtrado (Nissan da el R34 y el 300ZX). Las 26
+  fichas cargan; la del R34 muestra "Nissan · Clásico · Deportivo", tres colores y, como coches parecidos, otros
+  tres clásicos. El comparador tiene 26 coches en 15 grupos y el rival propuesto para el 911 GT3 sigue siendo el
+  R8. Novedades tiene 9 noticias y la nueva es la primera. El formulario de alquiler pide 8 campos, rechaza una
+  recogida pasada y una devolución a más de 30 días, y calcula el total en vivo (3 días × precio por día). En
+  Contacto, el motivo "Alquilar un coche" sin coche da "Elige el coche que quieres alquilar.". Validador del
+  W3C: 0 errores. axe-core: 0 problemas. Sin errores en la consola.
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
@@ -457,6 +501,34 @@ fabricante para el modelo y año indicados, contrastados con prensa del motor:
   https://www.media.stellantis.com/uk-en/maserati/press/maserati-mc20,
   https://corporate.ferrari.com/en/ferrari-roma-la-nuova-dolce-vita-takes-shape y
   https://www.edmunds.com/bentley/continental/2022/st-401929338/features-specs.
+
+Clásicos japoneses: cifras de la versión japonesa (280 CV y limitador de 180 km/h), confirmadas en las fichas y
+catálogos de cada fabricante o, si no los hay, en catálogos japoneses de coches de ocasión. El 0-100 km/h no
+aparece en las fichas japonesas: es el que dan las bases de datos técnicas y la prensa de la época, y es
+aproximado.
+
+- Nissan Skyline GT-R V-Spec II (R34): 280 CV, 392 Nm y 1560 kg, web de patrimonio de Nissan
+  (https://www.nissan-global.com/EN/HERITAGE/280_skyline_gt-r_v-spec_ii.html); 0-100 km/h en 4,9 s
+  (https://www.autoevolution.com/engine/nissan-skyline-gt-r-r34-1999-26-tt-280-hp.html).
+- Toyota Supra RZ (A80), desde agosto de 1997: 280 CV, 451 Nm y 1510 kg, catálogo de Toyota Japón
+  (https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SUPRA/199708/1000971/); 0-100 km/h en 5,1 s
+  (https://www.auto-data.net/en/toyota-supra-iv-a80-3.0i-24v-turbo-280hp-3455).
+- Mazda RX-7 Type RS (FD), de enero de 1999 a octubre de 2000: 280 CV, 314 Nm (32,0 kgm), 1280 kg, 4 plazas y
+  cambio manual de 5 velocidades (https://221616.com/catalog/mazda/rx7/199710_200304/2500970/ y
+  https://gazoo.com/catalog/maker/MAZDA/RX7/199710/2500970/); 0-100 km/h en unos 5,3 s según la prensa.
+- Honda NSX (NA1) manual: 280 CV, 294 Nm y 1350 kg, Honda Factbook
+  (https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-036.html); 0-100 km/h en 5,9 s
+  (https://www.auto-data.net/en/acura-nsx-i-coupe-3.0-i-v6-24v-274hp-1096).
+- Mitsubishi Lancer Evolution VI GSR: 280 CV, 373 Nm, 1360 kg y 0-100 km/h en 4,9 s
+  (https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-280hp-4wd-15658).
+- Nissan 300ZX Twin Turbo (Z32), 2 + 2 con techo en T y cambio manual (1992-1993): 280 CV, 388 Nm (39,6 kgm) y
+  1580 kg (https://carfromjapan.com/specifications/nissan/fairlady-z/581689fc2afaa2c4b286f306 y
+  https://221616.com/catalog/nissan/fairladyz/198907_200007/1501112/); 0-100 km/h en 5,9 s
+  (https://auto-data.net/en/nissan-300-zx-z32-3.0-twin-turbo-283hp-534).
+
+Los precios de los clásicos se estimaron según lo que se pide por unidades parecidas importadas de Japón, y el
+alquiler por día sigue la misma regla que en el resto del catálogo (alrededor del 4 al 7 por mil del precio,
+redondeado a 50 €).
 
 Los precios son orientativos: los de los coches nuevos parten del precio de catálogo en España, y los de
 los seminuevos se han estimado según su año y kilometraje. El concesionario es ficticio.

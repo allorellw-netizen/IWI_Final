@@ -1411,5 +1411,431 @@ window.NOCTUA_DATOS.coches = [
         "hex": "#E8E9EA"
       }
     ]
+  },
+  {
+    "id": "nissan-skyline-gt-r-r34",
+    "marca": "Nissan",
+    "modelo": "Skyline GT-R (R34)",
+    "tipo": "Deportivo",
+    "estado": "Clásico",
+    "anio": 2001,
+    "kilometros": 38400,
+    "precio": 245000,
+    "alquilerDia": 1500,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "Seis cilindros en línea de 2,6 litros, biturbo",
+    "potencia": 280,
+    "par": 392,
+    "aceleracion": 4.9,
+    "velocidadMaxima": 180,
+    "cambio": "Manual de 6 velocidades",
+    "traccion": "Total",
+    "peso": 1560,
+    "plazas": 4,
+    "lema": "La leyenda de Godzilla, con el volante a la derecha.",
+    "resumen": "Un GT-R V-Spec II traído de Japón: seis cilindros biturbo, tracción total y una de las siluetas más buscadas de los noventa.",
+    "historia": [
+      {
+        "titulo": "El pacto de los 280 CV",
+        "texto": "En los años noventa, los fabricantes japoneses acordaron no anunciar más de 280 CV ni pasar de 180 km/h. En la ficha, el R34 cumplía; en la realidad, su motor RB26DETT rendía bastante más."
+      },
+      {
+        "titulo": "Tracción total inteligente",
+        "texto": "El sistema ATTESA E-TS reparte la fuerza entre los dos ejes según el agarre de cada rueda. Esa tracción hizo casi invencible al GT-R en los circuitos, y la prensa australiana lo apodó Godzilla."
+      },
+      {
+        "titulo": "De Japón a Madrid",
+        "texto": "Esta unidad conserva el volante a la derecha y el limitador original de 180 km/h. Está homologada y matriculada en España, y nuestro taller la ha revisado de arriba abajo."
+      }
+    ],
+    "equipamiento": [
+      "Tracción total ATTESA E-TS",
+      "Dirección a las cuatro ruedas Super HICAS",
+      "Capó de fibra de carbono",
+      "Pantalla multifunción con datos del motor",
+      "Volante a la derecha (unidad japonesa)"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/nissan-skyline-gt-r-r34/1",
+        "alt": "Nissan Skyline GT-R R34 gris oscuro aparcado bajo un cielo azul",
+        "autor": "@madeditz1980",
+        "enlace": "https://unsplash.com/photos/OBYQ-8AnqDI",
+        "color": "Gris",
+        "hex": "#5A5D60"
+      },
+      {
+        "archivo": "img/coches/nissan-skyline-gt-r-r34/2",
+        "alt": "Nissan Skyline GT-R R34 plateado junto a un muro gris",
+        "autor": "@wndrlst_pctrs",
+        "enlace": "https://unsplash.com/photos/GY9lBgvTnw4",
+        "color": "Plata",
+        "hex": "#B9BDC2"
+      },
+      {
+        "archivo": "img/coches/nissan-skyline-gt-r-r34/3",
+        "alt": "Nissan Skyline GT-R R34 azul en una feria de coches",
+        "autor": "@jaspergarrattphotography",
+        "enlace": "https://unsplash.com/photos/OJyJWcFJVcA",
+        "color": "Azul",
+        "hex": "#1E6FD9"
+      }
+    ]
+  },
+  {
+    "id": "toyota-supra-a80",
+    "marca": "Toyota",
+    "modelo": "Supra RZ (A80)",
+    "tipo": "Deportivo",
+    "estado": "Clásico",
+    "anio": 1998,
+    "kilometros": 61200,
+    "precio": 109900,
+    "alquilerDia": 700,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "Seis cilindros en línea de 3,0 litros, biturbo",
+    "potencia": 280,
+    "par": 451,
+    "aceleracion": 5.1,
+    "velocidadMaxima": 180,
+    "cambio": "Manual de 6 velocidades",
+    "traccion": "Trasera",
+    "peso": 1510,
+    "plazas": 4,
+    "lema": "Seis cilindros que ya son historia del cine.",
+    "resumen": "El Supra RZ de cuarta generación: motor 2JZ biturbo, cambio manual de seis velocidades y una fama que llegó hasta Hollywood.",
+    "historia": [
+      {
+        "titulo": "Un motor casi indestructible",
+        "texto": "El 2JZ-GTE es un seis cilindros en línea con bloque de hierro, tan robusto que muchos preparadores le sacan el doble de potencia. Toyota lo anunció con 280 CV para respetar el pacto entre fabricantes japoneses."
+      },
+      {
+        "titulo": "Estrella de cine",
+        "texto": "En 2001, un Supra naranja fue uno de los protagonistas de la primera película de la saga «A todo gas». Desde entonces es uno de los deportivos japoneses más buscados del mundo."
+      },
+      {
+        "titulo": "Una unidad original",
+        "texto": "Llega desde Japón sin modificaciones en el motor y con el historial de revisiones completo. Está matriculada en España y lista para entregar."
+      }
+    ],
+    "equipamiento": [
+      "Turbos secuenciales",
+      "Diferencial trasero autoblocante",
+      "Alerón trasero de serie",
+      "Climatizador automático",
+      "Volante a la derecha (unidad japonesa)"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/toyota-supra-a80/1",
+        "alt": "Toyota Supra A80 blanco en un aparcamiento bajo una autopista elevada",
+        "autor": "@shoham_avisrur",
+        "enlace": "https://unsplash.com/photos/HyaieqrCyQ4",
+        "color": "Blanco",
+        "hex": "#EDEDEA"
+      },
+      {
+        "archivo": "img/coches/toyota-supra-a80/2",
+        "alt": "Parte trasera de un Toyota Supra A80 blanco con su gran alerón",
+        "autor": "@shoham_avisrur",
+        "enlace": "https://unsplash.com/photos/CXtL7FmCGqs"
+      },
+      {
+        "archivo": "img/coches/toyota-supra-a80/3",
+        "alt": "Toyota Supra A80 negro circulando por una carretera",
+        "autor": "@shotbynate",
+        "enlace": "https://unsplash.com/photos/dbltuPsfd_A",
+        "color": "Negro",
+        "hex": "#141414"
+      },
+      {
+        "archivo": "img/coches/toyota-supra-a80/4",
+        "alt": "Toyota Supra A80 negro visto desde atrás con las luces encendidas",
+        "autor": "@felgenfront",
+        "enlace": "https://unsplash.com/photos/e8o1EP1GeZY"
+      }
+    ]
+  },
+  {
+    "id": "mazda-rx-7-fd",
+    "marca": "Mazda",
+    "modelo": "RX-7 Type RS (FD)",
+    "tipo": "Deportivo",
+    "estado": "Clásico",
+    "anio": 1999,
+    "kilometros": 54800,
+    "precio": 74900,
+    "alquilerDia": 500,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "Rotativo de dos rotores y 1,3 litros, biturbo",
+    "potencia": 280,
+    "par": 314,
+    "aceleracion": 5.3,
+    "velocidadMaxima": 180,
+    "cambio": "Manual de 5 velocidades",
+    "traccion": "Trasera",
+    "peso": 1280,
+    "plazas": 4,
+    "lema": "El deportivo del motor rotativo.",
+    "resumen": "La gran apuesta de Mazda por el motor rotativo: dos rotores, dos turbos, solo 1280 kg y un reparto de pesos casi perfecto.",
+    "historia": [
+      {
+        "titulo": "Un motor sin pistones",
+        "texto": "En lugar de pistones, el 13B-REW tiene dos rotores triangulares que giran dentro de una carcasa. Es pequeño, ligero y sube de vueltas con una suavidad que pocos motores igualan."
+      },
+      {
+        "titulo": "Dos turbos en secuencia",
+        "texto": "A bajas vueltas trabaja un solo turbo; hacia las 4500 rpm entra el segundo. Así, el RX-7 llega a los 280 CV sin perder respuesta al pisar el acelerador."
+      },
+      {
+        "titulo": "Ligero y equilibrado",
+        "texto": "Con el motor detrás del eje delantero, el peso se reparte casi a partes iguales entre los dos ejes. Por eso está considerado uno de los deportivos más ágiles de su época."
+      }
+    ],
+    "equipamiento": [
+      "Turbos secuenciales",
+      "Diferencial trasero Torsen",
+      "Suspensión de doble triángulo en las cuatro ruedas",
+      "Llantas de 17 pulgadas",
+      "Volante a la derecha (unidad japonesa)"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/mazda-rx-7-fd/1",
+        "alt": "Mazda RX-7 FD rojo aparcado frente a un edificio",
+        "autor": "@olezhanjudi",
+        "enlace": "https://unsplash.com/photos/PCC7Qjo1bug",
+        "color": "Rojo",
+        "hex": "#A3161C"
+      },
+      {
+        "archivo": "img/coches/mazda-rx-7-fd/2",
+        "alt": "Mazda RX-7 FD naranja expuesto en un museo",
+        "autor": "@kubs",
+        "enlace": "https://unsplash.com/photos/XEwLSMsoeAQ",
+        "color": "Naranja",
+        "hex": "#F26B1D"
+      },
+      {
+        "archivo": "img/coches/mazda-rx-7-fd/3",
+        "alt": "Mazda RX-7 FD blanco con el capó de fibra de carbono",
+        "autor": "@andru_ak",
+        "enlace": "https://unsplash.com/photos/MecOVOWcM54",
+        "color": "Blanco",
+        "hex": "#E9ECEE"
+      }
+    ]
+  },
+  {
+    "id": "honda-nsx-na1",
+    "marca": "Honda",
+    "modelo": "NSX (NA1)",
+    "tipo": "Superdeportivo",
+    "estado": "Clásico",
+    "anio": 1991,
+    "kilometros": 72300,
+    "precio": 119900,
+    "alquilerDia": 800,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V6 de 3,0 litros, atmosférico",
+    "potencia": 280,
+    "par": 294,
+    "aceleracion": 5.9,
+    "velocidadMaxima": 180,
+    "cambio": "Manual de 5 velocidades",
+    "traccion": "Trasera",
+    "peso": 1350,
+    "plazas": 2,
+    "lema": "El superdeportivo que se puede usar a diario.",
+    "resumen": "El primer coche de serie con carrocería de aluminio, afinado con la ayuda de Ayrton Senna y tan cómodo como un turismo.",
+    "historia": [
+      {
+        "titulo": "Todo de aluminio",
+        "texto": "El NSX fue el primer coche de serie con chasis y carrocería de aluminio. Pesa unos 1350 kg, mucho menos que sus rivales italianos de la época."
+      },
+      {
+        "titulo": "Los consejos de Senna",
+        "texto": "Ayrton Senna, entonces piloto de McLaren-Honda, probó los prototipos en el circuito de Suzuka y pidió un chasis más rígido. Honda le hizo caso antes de empezar a fabricarlo."
+      },
+      {
+        "titulo": "Un V6 con VTEC",
+        "texto": "Su motor de 3,0 litros sin turbo gira hasta las 8000 rpm gracias al sistema VTEC, que cambia el funcionamiento de las válvulas a altas vueltas."
+      }
+    ],
+    "equipamiento": [
+      "Chasis y carrocería de aluminio",
+      "Motor central",
+      "Control de tracción",
+      "Frenos con ABS",
+      "Volante a la derecha (unidad japonesa)"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/honda-nsx-na1/1",
+        "alt": "Honda NSX rojo aparcado sobre el césped",
+        "autor": "@tristansosteric",
+        "enlace": "https://unsplash.com/photos/rHPxvVdaE-g",
+        "color": "Rojo",
+        "hex": "#C62A1E"
+      },
+      {
+        "archivo": "img/coches/honda-nsx-na1/2",
+        "alt": "Honda NSX granate circulando por una pista",
+        "autor": "@jonathanrds",
+        "enlace": "https://unsplash.com/photos/nr47u1jmPPE",
+        "color": "Granate",
+        "hex": "#7A1F22"
+      },
+      {
+        "archivo": "img/coches/honda-nsx-na1/3",
+        "alt": "Honda NSX plateado en un aparcamiento",
+        "autor": "@shoham_avisrur",
+        "enlace": "https://unsplash.com/photos/uk2XCmleXzM",
+        "color": "Plata",
+        "hex": "#B5B8BA"
+      }
+    ]
+  },
+  {
+    "id": "mitsubishi-lancer-evolution-vi",
+    "marca": "Mitsubishi",
+    "modelo": "Lancer Evolution VI GSR",
+    "tipo": "Berlina",
+    "estado": "Clásico",
+    "anio": 1999,
+    "kilometros": 66500,
+    "precio": 69900,
+    "alquilerDia": 450,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "Cuatro cilindros de 2,0 litros, turbo",
+    "potencia": 280,
+    "par": 373,
+    "aceleracion": 4.9,
+    "velocidadMaxima": 180,
+    "cambio": "Manual de 5 velocidades",
+    "traccion": "Total",
+    "peso": 1360,
+    "plazas": 5,
+    "lema": "Un coche de rally con matrícula.",
+    "resumen": "La berlina con la que Tommi Mäkinen dominó el Mundial de Rally: tracción total, control activo de guiñada y 280 CV.",
+    "historia": [
+      {
+        "titulo": "Cuatro títulos seguidos",
+        "texto": "Tommi Mäkinen ganó con Mitsubishi el Campeonato del Mundo de Rally cuatro años seguidos, de 1996 a 1999. El Evo VI es la versión de calle del coche que corría en aquellas pruebas."
+      },
+      {
+        "titulo": "Control activo de guiñada",
+        "texto": "El sistema AYC reparte la fuerza entre las dos ruedas traseras para ayudar al coche a girar. Con él, el Evo entra en las curvas con una agilidad impropia de una berlina de cinco plazas."
+      },
+      {
+        "titulo": "Turbo y tracción total",
+        "texto": "Su cuatro cilindros de 2,0 litros con turbo y su tracción total lo llevan de 0 a 100 km/h en 4,9 s, tanto sobre asfalto como sobre tierra."
+      }
+    ],
+    "equipamiento": [
+      "Control activo de guiñada AYC",
+      "Frenos Brembo",
+      "Asientos deportivos Recaro",
+      "Volante Momo",
+      "Volante a la derecha (unidad japonesa)"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/mitsubishi-lancer-evolution-vi/1",
+        "alt": "Frontal de un Mitsubishi Lancer Evolution VI blanco con matrícula japonesa",
+        "autor": "@faliven",
+        "enlace": "https://unsplash.com/photos/Cgyg-0wXUmA",
+        "color": "Blanco",
+        "hex": "#ECECEC"
+      },
+      {
+        "archivo": "img/coches/mitsubishi-lancer-evolution-vi/2",
+        "alt": "Mitsubishi Lancer Evolution VI blanco aparcado junto a unos árboles",
+        "autor": "@_c13",
+        "enlace": "https://unsplash.com/photos/31rINPM6eWg"
+      },
+      {
+        "archivo": "img/coches/mitsubishi-lancer-evolution-vi/3",
+        "alt": "Mitsubishi Lancer Evolution VI azul en una concentración de coches",
+        "autor": "@luxunderscore",
+        "enlace": "https://unsplash.com/photos/lCtpTPnwn54",
+        "color": "Azul",
+        "hex": "#24317A"
+      }
+    ]
+  },
+  {
+    "id": "nissan-300zx-twin-turbo",
+    "marca": "Nissan",
+    "modelo": "300ZX Twin Turbo (Z32)",
+    "tipo": "Deportivo",
+    "estado": "Clásico",
+    "anio": 1993,
+    "kilometros": 88600,
+    "precio": 44900,
+    "alquilerDia": 350,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V6 de 3,0 litros, biturbo",
+    "potencia": 280,
+    "par": 388,
+    "aceleracion": 5.9,
+    "velocidadMaxima": 180,
+    "cambio": "Manual de 5 velocidades",
+    "traccion": "Trasera",
+    "peso": 1580,
+    "plazas": 4,
+    "lema": "Diseñado con ayuda de un superordenador.",
+    "resumen": "El Z más ambicioso de Nissan: V6 biturbo, dirección a las cuatro ruedas y un diseño que todavía parece moderno.",
+    "historia": [
+      {
+        "titulo": "Diseñado con un superordenador",
+        "texto": "Fue uno de los primeros coches diseñados con ayuda de un superordenador Cray. Nissan lo usó para calcular la rigidez del chasis y la aerodinámica de esta carrocería tan baja y ancha."
+      },
+      {
+        "titulo": "Las ruedas traseras también giran",
+        "texto": "El sistema Super HICAS gira ligeramente las ruedas traseras para dar más estabilidad en las curvas rápidas, una tecnología muy avanzada para un coche de 1989."
+      },
+      {
+        "titulo": "Techo en T",
+        "texto": "Esta unidad es la versión de cuatro plazas con techo en T: los dos paneles de cristal se quitan en un momento y se guardan en el maletero."
+      }
+    ],
+    "equipamiento": [
+      "Dirección a las cuatro ruedas Super HICAS",
+      "Techo en T con paneles de cristal desmontables",
+      "Climatizador automático",
+      "Faros de proyector",
+      "Volante a la derecha (unidad japonesa)"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/nissan-300zx-twin-turbo/1",
+        "alt": "Nissan 300ZX blanco en una concentración de coches clásicos",
+        "autor": "@dgrclens",
+        "enlace": "https://unsplash.com/photos/6fvwoFVpKpQ",
+        "color": "Blanco",
+        "hex": "#E3E6E6"
+      },
+      {
+        "archivo": "img/coches/nissan-300zx-twin-turbo/2",
+        "alt": "Nissan 300ZX gris visto desde arriba en una calle",
+        "autor": "@neptune279",
+        "enlace": "https://unsplash.com/photos/I_nniWLyNDU",
+        "color": "Gris",
+        "hex": "#7A766E"
+      },
+      {
+        "archivo": "img/coches/nissan-300zx-twin-turbo/3",
+        "alt": "Detalle del piloto trasero de un Nissan 300ZX con el rótulo Twin Turbo",
+        "autor": "@tomasmantegazza_",
+        "enlace": "https://unsplash.com/photos/1Uo3a_VYMsY"
+      }
+    ]
   }
 ];

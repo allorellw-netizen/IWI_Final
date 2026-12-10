@@ -154,7 +154,7 @@ const NoctuaDatos = (function () {
       .appendTo($cuerpo);
 
     $('<h3>', { class: 'tarjeta-coche__modelo' })
-      .append($('<a>', { class: 'tarjeta-coche__enlace', href: BASE + 'coche.html?id=' + coche.id }).text(coche.modelo))
+      .append(escribirSinCortes($('<a>', { class: 'tarjeta-coche__enlace', href: BASE + 'coche.html?id=' + coche.id }), coche.modelo))
       .appendTo($cuerpo);
 
     const $datos = $('<dl>', { class: 'tarjeta-coche__datos' }).appendTo($cuerpo);
@@ -178,16 +178,38 @@ const NoctuaDatos = (function () {
     return $tarjeta;
   }
 
+  /* Escribe un nombre en un elemento sin que las palabras con guion se partan
+     al final de la línea. El navegador puede cortar justo después de un guion,
+     y "GT-R" o "RX-7" quedarían repartidos en dos líneas ("GT-" / "R"). Cada
+     palabra con guion va en un <span class="sin-corte"> (white-space: nowrap
+     en el CSS). Todo se escribe como texto, nunca como HTML. */
+  function escribirSinCortes($elemento, texto) {
+    // split con paréntesis conserva los espacios entre las palabras
+    $.each(texto.split(/(\s+)/), function (i, trozo) {
+      if (trozo.indexOf('-') !== -1) {
+        $('<span>', { class: 'sin-corte' }).text(trozo).appendTo($elemento);
+      } else {
+        $elemento.append(document.createTextNode(trozo));
+      }
+    });
+    return $elemento;
+  }
+
   /* Los demás coches, del más parecido al menos parecido a uno dado:
-     primero los del mismo tipo y, dentro de cada grupo, los de precio más
-     cercano. La usan la ficha ("También te puede gustar") y el comparador
+     primero los de la misma época (clásicos o actuales), después los del
+     mismo tipo y, dentro de cada grupo, los de precio más cercano. La usan la ficha ("También te puede gustar") y el comparador
      (para proponer un rival). */
   function cochesParecidos(coche, coches) {
     return $.grep(coches, function (otro) { return otro.id !== coche.id; })
       .sort(function (a, b) {
-        // true - false = 1: el del mismo tipo va antes
+        /* Un clásico se parece antes a otro clásico, y un coche actual a otro
+           actual: un R34 y un 911 GT3 cuestan lo mismo, pero no son rivales.
+           true - false = 1: el de la misma época va antes */
+        const esClasico = coche.estado === 'Clásico';
+        const mismaEpoca = ((b.estado === 'Clásico') === esClasico) - ((a.estado === 'Clásico') === esClasico);
+        // Después, el del mismo tipo y, por último, el de precio más cercano
         const mismoTipo = (b.tipo === coche.tipo) - (a.tipo === coche.tipo);
-        return mismoTipo || Math.abs(a.precio - coche.precio) - Math.abs(b.precio - coche.precio);
+        return mismaEpoca || mismoTipo || Math.abs(a.precio - coche.precio) - Math.abs(b.precio - coche.precio);
       });
   }
 
@@ -247,6 +269,7 @@ const NoctuaDatos = (function () {
     formatearFecha: formatearFecha,
     crearImagen: crearImagen,
     crearTarjetaCoche: crearTarjetaCoche,
+    escribirSinCortes: escribirSinCortes,
     cochesParecidos: cochesParecidos,
     ordenarPorFecha: ordenarPorFecha,
     crearTarjetaNoticia: crearTarjetaNoticia

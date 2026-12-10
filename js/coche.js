@@ -71,10 +71,10 @@ $(function () {
     $('#miga-coche').text(nombre);
     $('#coche-antetitulo').text(coche.marca + ' · ' + coche.estado + ' · ' + coche.tipo);
     // La marca en un span aparte, más pequeña; el lector de pantalla lee "Porsche 911 GT3"
-    $('#titulo-coche').empty()
+    const $titulo = $('#titulo-coche').empty()
       .append($('<span>', { class: 'ficha__marca' }).text(coche.marca))
-      .append(' ')
-      .append(document.createTextNode(coche.modelo));
+      .append(' ');
+    NoctuaDatos.escribirSinCortes($titulo, coche.modelo); // "GT-R" no se parte en dos líneas
     $('#coche-lema').text(coche.lema);
     $('#coche-precio').text(NoctuaDatos.formatearPrecio(coche.precio));
     $('#coche-alquiler').text(NoctuaDatos.formatearPrecio(coche.alquilerDia));

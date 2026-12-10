@@ -3,6 +3,26 @@
 window.NOCTUA_DATOS = window.NOCTUA_DATOS || {};
 window.NOCTUA_DATOS.noticias = [
   {
+    "id": "llegan-clasicos-japoneses",
+    "fecha": "2026-12-05",
+    "categoria": "Llegadas",
+    "titulo": "Llegan a Noctua seis clásicos japoneses de los años noventa",
+    "resumen": "Skyline GT-R, Supra, RX-7, NSX, Lancer Evolution y 300ZX: seis deportivos traídos de Japón que ya puedes ver, comprar o alquilar.",
+    "autor": "Diego Sanz",
+    "imagen": {
+      "archivo": "img/coches/nissan-skyline-gt-r-r34/1",
+      "alt": "Nissan Skyline GT-R R34 gris oscuro aparcado bajo un cielo azul",
+      "autor": "@madeditz1980",
+      "enlace": "https://unsplash.com/photos/OBYQ-8AnqDI"
+    },
+    "cocheRelacionado": "nissan-skyline-gt-r-r34",
+    "contenido": [
+      "Nuestra exposición de la calle de Jorge Juan estrena una sección nueva: los clásicos japoneses. Hemos traído de Japón seis deportivos de los años noventa, la época en la que Nissan, Toyota, Mazda, Honda y Mitsubishi construyeron algunos de los coches más queridos por los aficionados.",
+      "Todos comparten una curiosidad: en su ficha anuncian 280 CV. Los fabricantes japoneses tenían entonces un pacto para no declarar más potencia, aunque muchos de estos motores rendían bastante más. Cada unidad conserva su volante a la derecha, está matriculada en España y ha pasado una revisión completa en nuestro taller.",
+      "Los encontrarás en el catálogo con el nuevo filtro «Clásico». Y si quieres saber qué se siente al volante de un Skyline GT-R antes de decidirte, también puedes alquilarlo por días."
+    ]
+  },
+  {
     "id": "llega-ferrari-296-gtb-verde",
     "fecha": "2026-11-28",
     "categoria": "Llegadas",

@@ -120,7 +120,7 @@ $(function () {
         .append(NoctuaDatos.crearImagen(coche.fotos[0], '(min-width: 992px) 40vw, 50vw')))
       .append($('<p>', { class: 'duelo__marca' }).text(coche.marca + ' · ' + coche.estado))
       .append($('<h2>', { class: 'duelo__modelo' })
-        .append($('<a>', { href: 'coche.html?id=' + encodeURIComponent(coche.id) }).text(coche.modelo)))
+        .append(NoctuaDatos.escribirSinCortes($('<a>', { href: 'coche.html?id=' + encodeURIComponent(coche.id) }), coche.modelo)))
       .append($('<p>', { class: 'duelo__precio cifra' }).text(NoctuaDatos.formatearPrecio(coche.precio)));
 
     // Animación corta de entrada (la misma que las tarjetas del catálogo)
