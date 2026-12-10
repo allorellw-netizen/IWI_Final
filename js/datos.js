@@ -150,7 +150,8 @@ const NoctuaDatos = (function () {
 
     const $cuerpo = $('<div>', { class: 'tarjeta-coche__cuerpo' }).appendTo($tarjeta);
     $('<p>', { class: 'tarjeta-coche__marca' })
-      .text(coche.marca + ' · ' + coche.estado + (coche.kilometros ? ', ' + formatearNumero(coche.kilometros) + ' km' : ''))
+      //  : espacio que no se parte, para que "km" no se quede solo en la línea siguiente
+      .text(coche.marca + ' · ' + coche.estado + (coche.kilometros ? ', ' + formatearNumero(coche.kilometros) + ' km' : ''))
       .appendTo($cuerpo);
 
     $('<h3>', { class: 'tarjeta-coche__modelo' })
@@ -197,7 +198,8 @@ const NoctuaDatos = (function () {
 
   /* Los demás coches, del más parecido al menos parecido a uno dado:
      primero los de la misma época (clásicos o actuales), después los del
-     mismo tipo y, dentro de cada grupo, los de precio más cercano. La usan la ficha ("También te puede gustar") y el comparador
+     mismo tipo y, dentro de cada grupo, los de precio más cercano. La usan
+     la ficha ("También te puede gustar") y el comparador
      (para proponer un rival). */
   function cochesParecidos(coche, coches) {
     return $.grep(coches, function (otro) { return otro.id !== coche.id; })

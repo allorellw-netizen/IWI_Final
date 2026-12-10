@@ -12,6 +12,8 @@ $(function () {
   /* Mensaje para cuando los datos no llegan. role="status" hace que los
      lectores de pantalla lo lean en voz alta. */
   function mostrarError($contenedor, texto) {
+    // Sin tarjetas no hay carrusel: el aviso ocupa todo el ancho
+    $contenedor.removeClass('carrusel');
     $('<div>', { class: 'col-12' })
       .append($('<p>', { class: 'aviso-carga', role: 'status' }).text(texto))
       .appendTo($contenedor);
@@ -29,9 +31,10 @@ $(function () {
         return coche.destacado;
       });
 
-      /* Una columna de la rejilla por coche: 1 en móvil y 2 desde tablet (rejilla de 2 × 2).
+      /* Una columna de la rejilla por coche: en escritorio, rejilla de 2 × 2.
          Con 4 en fila, a 1440 px cada dato de la tarjeta tendría solo 69 px y
-         "0-100 km/h" se partiría en dos líneas. */
+         "0-100 km/h" se partiría en dos líneas. En móvil y tablet, el CSS
+         convierte la fila en un carrusel. */
       $.each(destacados, function (i, coche) {
         $('<div>', { class: 'col-12 col-md-6', 'data-animar': '' })
           .append(NoctuaDatos.crearTarjetaCoche(coche))
@@ -43,6 +46,8 @@ $(function () {
       $('#enlace-catalogo').text('Ver los ' + coches.length + ' coches del catálogo');
 
       NoctuaAnimaciones.observar($destacados.children());
+      // En móvil y tablet, fila deslizable (las tarjetas ya existen: ya se pueden medir)
+      NoctuaCarrusel.preparar($destacados);
     })
     .fail(function () {
       mostrarError($destacados, 'No hemos podido cargar los coches destacados. Puedes verlos todos en el catálogo.');
@@ -72,6 +77,10 @@ $(function () {
       $novedades.attr('aria-busy', 'false');
 
       NoctuaAnimaciones.observar($novedades.find('[data-animar]'));
+      /* En móvil y tablet, las tres noticias en una fila deslizable. La columna
+         de las dos pequeñas usa display: contents (ver el CSS), así que sus
+         dos tarjetas entran en la fila como si fueran columnas. */
+      NoctuaCarrusel.preparar($novedades);
     })
     .fail(function () {
       mostrarError($novedades, 'No hemos podido cargar las novedades. Inténtalo de nuevo en unos minutos.');

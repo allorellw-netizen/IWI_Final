@@ -1,7 +1,8 @@
 /* ==========================================================================
    Noctua Automóviles · Novedades (jQuery)
    - Todas las noticias de data/noticias.json, de la más reciente a la más antigua
-   - La más reciente, grande y en horizontal; el resto, en rejilla
+   - La más reciente, grande y en horizontal; el resto, en rejilla (y en el
+     móvil, en una lista compacta)
    - Filtro por categoría con pastillas (creadas a partir de los datos)
    - La categoría elegida se guarda en la dirección: novedades.html?categoria=Eventos
    ========================================================================== */
@@ -51,17 +52,34 @@ $(function () {
       return !categoria || noticia.categoria === categoria;
     });
 
+    /* Desde 992 px, el resto de noticias va en filas de 3. Si no son múltiplo
+       de 3, la última fila quedaría coja (con 7: 3 + 3 + 1, una tarjeta sola).
+       Por eso las primeras van de 2 en 2 (col-lg-6): con 7 quedan filas de
+       2, 2 y 3; con 5, de 2 y 3. El operador % da el resto de la división. */
+    const resto = elegidas.length - 1;
+    let anchas = 0;
+    if (resto % 3 === 1) {
+      anchas = 4;
+    } else if (resto % 3 === 2) {
+      anchas = 2;
+    }
+
     $noticias.empty();
     $.each(elegidas, function (i, noticia) {
       let $columna;
-      if (i === 0) {
-        // La primera, a todo el ancho y en horizontal desde 992 px
+      if (i === 0 || resto === 1) {
+        // La primera, a todo el ancho y en horizontal desde 992 px.
+        // Si solo queda otra, también: una sola tarjeta en una fila de 3 quedaría coja.
         $columna = $('<div>', { class: 'col-12' })
           .append(NoctuaDatos.crearTarjetaNoticia(noticia, 'destacada', '(min-width: 992px) 60vw, 100vw')
             .addClass('tarjeta-noticia--horizontal'));
       } else {
-        $columna = $('<div>', { class: 'col-12 col-md-6 col-lg-4' })
-          .append(NoctuaDatos.crearTarjetaNoticia(noticia));
+        // tarjeta-noticia--lista: en el móvil, foto pequeña a la izquierda y sin resumen (ver el CSS)
+        const ancha = i <= anchas;
+        // sizes: lo que mide la foto en cada pantalla (en el móvil, unos 40vw, a la izquierda)
+        const tamanos = (ancha ? '' : '(min-width: 992px) 33vw, ') + '(min-width: 768px) 50vw, 40vw';
+        $columna = $('<div>', { class: 'col-12 col-md-6 ' + (ancha ? 'col-lg-6' : 'col-lg-4') })
+          .append(NoctuaDatos.crearTarjetaNoticia(noticia, null, tamanos).addClass('tarjeta-noticia--lista'));
       }
       // Al cargar, aparecen al hacer scroll; al filtrar, con una animación corta
       if (animar) {

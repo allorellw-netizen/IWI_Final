@@ -7,7 +7,9 @@
    4. Selector de color, sincronizado con la galería
    5. Contadores que suben desde 0 al entrar en la pantalla
    6. Formulario de alquiler por días (validación en js/formularios.js)
-   7. Otros coches parecidos
+   7. Otros coches parecidos (carrusel en móvil y tablet)
+   8. Solo en móvil y tablet: ficha técnica y equipamiento plegados, y la
+      barra fija de abajo con el botón "Alquilar"
    ========================================================================== */
 
 $(function () {
@@ -19,6 +21,13 @@ $(function () {
     domicilio: 'Te lo llevaremos a casa sin coste.'
   };
   const MAXIMO_DIAS = 30; // duración máxima de un alquiler
+
+  // Los 6 datos de la ficha técnica que se ven en el móvil sin desplegarla
+  const DATOS_PRINCIPALES = ['Motor', 'Potencia', 'Par máximo', 'De 0 a 100 km/h', 'Velocidad máxima', 'Cambio'];
+  const EQUIPAMIENTO_VISIBLE = 3; // elementos del equipamiento que se ven sin desplegar
+
+  // El mismo corte que el CSS: por debajo de 992 px, móvil y tablet
+  const pantallaPequena = window.matchMedia('(max-width: 991.98px)');
 
   // URLSearchParams lee la parte "?id=porsche-911-gt3" de la dirección
   const idCoche = new URLSearchParams(window.location.search).get('id');
@@ -50,6 +59,8 @@ $(function () {
       prepararContadores(coche);
       prepararReserva(coche);
       mostrarRelacionados(coche, coches);
+      prepararPlegados();
+      prepararBarra(coche);
       // Los bloques creados con los datos también aparecen al hacer scroll
       NoctuaAnimaciones.observar($('#relato, #relacionados').find('[data-animar]'));
     })
@@ -84,7 +95,8 @@ $(function () {
     // Datos rápidos bajo los botones
     rellenarLista($('#datos-rapidos'), [
       ['Año', coche.anio],
-      ['Kilómetros', formatear(coche.kilometros) + ' km'],
+      //  : espacio que no se parte entre la cifra y la unidad
+      ['Kilómetros', formatear(coche.kilometros) + ' km'],
       ['Combustible', coche.combustible],
       ['Tracción', coche.traccion]
     ]);
@@ -94,7 +106,7 @@ $(function () {
       ['Marca', coche.marca],
       ['Modelo', coche.modelo],
       ['Tipo', coche.tipo],
-      ['Estado', coche.estado + (coche.kilometros ? ', ' + formatear(coche.kilometros) + ' km' : '')],
+      ['Estado', coche.estado + (coche.kilometros ? ', ' + formatear(coche.kilometros) + ' km' : '')],
       ['Año', coche.anio],
       ['Motor', coche.motor],
       ['Combustible', coche.combustible],
@@ -108,8 +120,19 @@ $(function () {
       ['Plazas', coche.plazas]
     ]);
 
+    /* En el móvil solo se ven los datos principales: el resto lleva la clase
+       tabla-datos__extra y se despliega con el botón (ver prepararPlegados) */
+    $('#ficha-tecnica > div').each(function () {
+      if ($.inArray($(this).children('dt').text(), DATOS_PRINCIPALES) === -1) {
+        $(this).addClass('tabla-datos__extra');
+      }
+    });
+
     $.each(coche.equipamiento, function (i, elemento) {
-      $('<li>').text(elemento).appendTo('#equipamiento');
+      const $elemento = $('<li>').text(elemento).appendTo('#equipamiento');
+      if (i >= EQUIPAMIENTO_VISIBLE) {
+        $elemento.addClass('equipamiento__extra');
+      }
     });
 
     /* Historia: un bloque por capítulo, con una foto del coche. Si hay más
@@ -404,5 +427,106 @@ $(function () {
         .appendTo('#relacionados');
     });
     $('#relacionados').attr('aria-busy', 'false');
+    // En móvil y tablet, fila deslizable (las tarjetas ya existen: ya se pueden medir)
+    NoctuaCarrusel.preparar('#relacionados');
+  }
+
+
+  /* 8a. FICHA TÉCNICA Y EQUIPAMIENTO PLEGADOS (móvil y tablet) ------------------
+     Los datos que no son principales se ocultan con .hide() de jQuery, y no
+     con el CSS, por un motivo: al desplegarlos, slideDown les devuelve su
+     display de antes (grid en la ficha técnica, flex en el equipamiento). Si
+     estuvieran ocultos por el CSS, jQuery los mostraría como display: block
+     y el dato y su valor ya no irían en la misma fila.
+     En escritorio, el CSS los muestra siempre (display ... !important). */
+  function prepararPlegados() {
+    const plegables = [
+      ['#ver-ficha-completa', $('#ficha-tecnica .tabla-datos__extra')],
+      ['#ver-equipamiento', $('#equipamiento .equipamiento__extra')]
+    ];
+    $.each(plegables, function (i, par) {
+      if (par[1].length) {
+        NoctuaPlegable.preparar(par[0], par[1]);
+      } else {
+        $(par[0]).remove(); // no hay nada más que enseñar
+      }
+    });
+
+    // En móvil y tablet, empiezan cerrados; también si se gira la tableta y vuelve a ser estrecha
+    function cerrarEnPantallaPequena() {
+      if (pantallaPequena.matches) {
+        $.each(plegables, function (i, par) {
+          NoctuaPlegable.cerrar(par[0]);
+        });
+      }
+    }
+    cerrarEnPantallaPequena();
+    pantallaPequena.addEventListener('change', cerrarEnPantallaPequena);
+  }
+
+
+  /* 8b. BARRA FIJA DE ALQUILER (móvil y tablet) ----------------------------------
+     Aparece cuando el usuario ya ha pasado los botones de arriba ("Alquilar
+     este coche"), para que siempre tenga a mano el precio y el botón. Se
+     esconde mientras se ven el formulario (ya no hace falta y no debe tapar
+     ningún campo ni el botón de enviar) o el pie (para no taparlo).
+     - Formulario y pie: IntersectionObserver avisa cuando entran o salen de
+       la pantalla, que es lo único que importa de ellos.
+     - Botones de arriba: aquí importa además el sentido (si han quedado por
+       ARRIBA o siguen por debajo). Si la página salta de golpe por encima de
+       ellos (al volver atrás, el navegador recupera la posición; o un enlace
+       a un ancla), nunca llegan a "entrar" en la pantalla y el observador no
+       avisaría. Por eso su posición se mira en cada scroll, como mucho una
+       vez por fotograma (requestAnimationFrame). */
+  function prepararBarra(coche) {
+    const $barra = $('#barra-reserva');
+    $('#barra-nombre').text(coche.modelo);
+    $('#barra-precio').text(NoctuaDatos.formatearPrecio(coche.alquilerDia));
+
+    if (!('IntersectionObserver' in window)) {
+      return; // navegador muy antiguo: sin barra, la página funciona igual
+    }
+
+    const estado = { formulario: false, pie: false };
+    const acciones = $('.ficha__acciones')[0];
+    const zonas = {
+      formulario: $('#reserva')[0],
+      pie: $('footer.pie')[0]
+    };
+
+    function actualizar() {
+      // Los botones de arriba han quedado por encima del borde superior
+      const pasados = acciones.getBoundingClientRect().bottom < 0;
+      const visible = pasados && !estado.formulario && !estado.pie;
+      $barra.toggleClass('barra-reserva--visible', visible);
+      // El botón "Volver arriba" (js/main.js) sube para no quedar encima de la barra
+      $('body').toggleClass('con-barra-reserva', visible);
+    }
+
+    const observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (entrada) {
+        if (entrada.target === zonas.formulario) {
+          estado.formulario = entrada.isIntersecting;
+        } else {
+          estado.pie = entrada.isIntersecting;
+        }
+      });
+      actualizar();
+    });
+    $.each(zonas, function (nombre, zona) {
+      observador.observe(zona);
+    });
+
+    let pendiente = false;
+    $(window).on('scroll resize', function () {
+      if (!pendiente) {
+        pendiente = true;
+        window.requestAnimationFrame(function () {
+          pendiente = false;
+          actualizar();
+        });
+      }
+    });
+    actualizar();
   }
 });

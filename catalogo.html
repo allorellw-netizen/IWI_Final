@@ -100,7 +100,9 @@
                 <!-- Los filtros actúan al momento (sin botón de enviar): js/catalogo.js
                      escucha los cambios de cada campo y vuelve a filtrar las tarjetas -->
                 <form id="formulario-filtros" novalidate>
-                  <div class="filtro">
+                  <!-- En móvil y tablet este buscador se oculta (d-none d-lg-block): allí
+                       se usa el de encima de los resultados (#buscar-movil), siempre a la vista -->
+                  <div class="filtro d-none d-lg-block">
                     <label class="filtro__titulo" for="buscar">Buscar</label>
                     <input class="form-control campo" type="search" id="buscar" name="q" placeholder="Marca o modelo, p. ej. 911" autocomplete="off">
                   </div>
@@ -156,14 +158,18 @@
 
           <!-- RESULTADOS -->
           <div class="col-lg-8 col-xl-9">
+            <!-- Solo en móvil y tablet: el buscador, fuera del panel de filtros.
+                 js/catalogo.js lo mantiene igual que el del panel (escribir en uno copia el texto al otro) -->
+            <div class="catalogo__buscar d-lg-none">
+              <label class="visually-hidden" for="buscar-movil">Buscar por marca o modelo</label>
+              <input class="form-control campo" type="search" id="buscar-movil" placeholder="Marca o modelo, p. ej. 911" autocomplete="off">
+            </div>
+
             <div class="catalogo__barra">
               <!-- role="status": los lectores de pantalla anuncian el número de resultados al filtrar -->
               <p class="catalogo__contador" id="contador" role="status">Cargando coches…</p>
 
               <div class="catalogo__acciones">
-                <button class="boton boton--contorno d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filtros" aria-controls="filtros">
-                  Filtros <span class="insignia" id="filtros-activos" hidden></span>
-                </button>
                 <label class="visually-hidden" for="orden">Ordenar por</label>
                 <select class="form-select campo catalogo__orden" id="orden" name="orden">
                   <option value="destacados">Destacados primero</option>
@@ -180,6 +186,12 @@
             <!-- Las tarjetas las crea js/catalogo.js con NoctuaDatos.crearTarjetaCoche -->
             <div class="row g-4" id="resultados" aria-busy="true"></div>
 
+            <!-- "Ver más" (solo en móvil y tablet): js/catalogo.js enseña los coches de 6 en 6
+                 y escribe aquí cuántos quedan. En escritorio se ven todos, como siempre. -->
+            <div class="catalogo__mas" id="caja-ver-mas" hidden>
+              <button class="boton boton--contorno" type="button" id="ver-mas">Ver más coches</button>
+            </div>
+
             <!-- Aviso cuando ningún coche cumple los filtros -->
             <div class="catalogo__vacio" id="sin-resultados" hidden>
               <p class="catalogo__vacio-titulo">Ningún coche cumple estos filtros.</p>
@@ -188,6 +200,16 @@
                 <button class="boton boton--principal js-borrar-filtros" type="button">Borrar filtros</button>
                 <a class="boton boton--contorno" href="contacto.html">Pídenos un coche</a>
               </div>
+            </div>
+
+            <!-- Botón "Filtros" de móvil y tablet (d-lg-none). Va al final de la columna con
+                 position: sticky y bottom: se queda pegado abajo de la pantalla mientras se
+                 recorren los resultados y, al llegar al final de la columna, se queda en su
+                 sitio sin tapar el pie. Abre el panel de filtros (offcanvas de Bootstrap). -->
+            <div class="catalogo__flotante d-lg-none">
+              <button class="boton" type="button" data-bs-toggle="offcanvas" data-bs-target="#filtros" aria-controls="filtros">
+                Filtros <span class="insignia" id="filtros-activos" hidden></span>
+              </button>
             </div>
           </div>
 
@@ -209,48 +231,87 @@
           <a class="pie__logo" href="index.html">
             <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
           </a>
-          <p class="mb-0">Deportivos y coches de lujo, nuevos, seminuevos y clásicos, seleccionados uno a uno en Madrid desde 2012.</p>
-        </div>
+          <!-- En el móvil se oculta (d-none d-md-block): repite casi palabra por palabra el texto de la portada -->
+          <p class="mb-0 d-none d-md-block">Deportivos y coches de lujo, nuevos, seminuevos y clásicos, seleccionados uno a uno en Madrid desde 2012.</p>
 
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Explora</h2>
-          <ul class="pie__lista">
-            <li><a href="catalogo.html">Catálogo</a></li>
-            <li><a href="comparador.html">Comparador</a></li>
-            <li><a href="novedades.html">Novedades</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-          </ul>
-        </div>
-
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Visítanos</h2>
-          <address class="pie__lista">
-            Calle de Jorge Juan,&nbsp;47<br>
-            28001 Madrid
-          </address>
-          <ul class="pie__lista mt-2">
-            <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
-          </ul>
-        </div>
-
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Horario</h2>
-          <ul class="pie__lista">
-            <li>Lunes a viernes<br>10:00 a 20:00</li>
-            <li>Sábados<br>10:00 a 14:00</li>
-            <li>Domingos, con cita previa</li>
-          </ul>
-        </div>
-
-        <div class="col-6 col-md-3 col-lg-2">
-          <h2 class="pie__titulo">Contacto</h2>
-          <ul class="pie__lista">
-            <li><a href="tel:+34915764320">+34 915 76 43 20</a></li>
-            <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+          <!-- Solo en el móvil (d-md-none): lo que más se busca en el pie, siempre a la
+               vista y a un toque. En tablet y escritorio está en Visítanos y Contacto. -->
+          <div class="pie__rapido d-md-none">
+            <a class="boton boton--claro" href="tel:+34915764320">Llamar</a>
+            <a class="boton boton--claro" href="contacto.html#como-llegar">Cómo llegar</a>
+          </div>
+          <ul class="pie__redes d-md-none" aria-label="Redes sociales">
             <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
             <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
             <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
           </ul>
+        </div>
+
+        <!-- Cada columna: en el móvil, un acordeón. El título es un botón que abre y
+             cierra su panel (NoctuaPlegable, en js/main.js); aria-expanded dice si está
+             abierto y aria-controls, qué panel abre. En tablet y escritorio el botón se
+             oculta, se ve el título como texto y el panel está siempre abierto. -->
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-explora" data-plegable>Explora</button>
+            <span class="d-none d-md-inline">Explora</span>
+          </h2>
+          <div class="pie__panel" id="pie-explora">
+            <ul class="pie__lista">
+              <li><a href="catalogo.html">Catálogo</a></li>
+              <li><a href="comparador.html">Comparador</a></li>
+              <li><a href="novedades.html">Novedades</a></li>
+              <li><a href="nosotros.html">Nosotros</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-visitanos" data-plegable>Visítanos</button>
+            <span class="d-none d-md-inline">Visítanos</span>
+          </h2>
+          <div class="pie__panel" id="pie-visitanos">
+            <address class="pie__lista">
+              Calle de Jorge Juan,&nbsp;47<br>
+              28001 Madrid
+            </address>
+            <ul class="pie__lista mt-2">
+              <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-horario" data-plegable>Horario</button>
+            <span class="d-none d-md-inline">Horario</span>
+          </h2>
+          <div class="pie__panel" id="pie-horario">
+            <ul class="pie__lista">
+              <li>Lunes a viernes<br>10:00 a 20:00</li>
+              <li>Sábados<br>10:00 a 14:00</li>
+              <li>Domingos, con cita previa</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-contacto" data-plegable>Contacto</button>
+            <span class="d-none d-md-inline">Contacto</span>
+          </h2>
+          <div class="pie__panel" id="pie-contacto">
+            <!-- El teléfono y las redes, en el móvil, ya están arriba (pie__rapido y pie__redes):
+                 aquí solo se muestran desde tablet (d-none d-md-block) para no repetirlos -->
+            <ul class="pie__lista">
+              <li class="d-none d-md-block"><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+              <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+              <li class="d-none d-md-block"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+              <li class="d-none d-md-block"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+              <li class="d-none d-md-block"><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+            </ul>
+          </div>
         </div>
       </div>
 
