@@ -20,7 +20,8 @@
    14. Comparador (cara a cara con barras)
    15. Novedades y página de noticia
    16. Nosotros, contacto y textos legales
-   16 bis. Opiniones de clientes (estrellas, resumen y tarjetas)
+   16 bis. Línea temporal de Nosotros
+   16 ter. Opiniones de clientes (estrellas, resumen y tarjetas)
    17. Pie de página
    18. Carrusel deslizable (móvil y tablet)
    19. Plegables (acordeones y "Ver más")
@@ -2953,7 +2954,162 @@ textarea.campo {
 }
 
 
-/* 16 bis. OPINIONES DE CLIENTES ============================================
+/* 16 bis. LÍNEA TEMPORAL DE NOSOTROS =======================================
+   Una <ol> de hitos y, detrás, un carril gris con la línea naranja que crece
+   al hacer scroll (transform: scaleY, calculado en js/nosotros.js).
+   Mobile-first: en móvil y tablet, una sola columna con la línea a la
+   izquierda; desde 992 px, la línea en el centro y los hitos alternos a
+   izquierda y derecha.
+   Los estados "apagados" solo existen si el JS añade .linea-tiempo--animada:
+   sin JavaScript o con "reducir movimiento", la línea se ve entera y todos
+   los hitos encendidos. Solo se animan transform y opacity. */
+.linea-tiempo {
+  --eje: 0.6875rem;        /* dónde está la línea, desde el borde izquierdo */
+  --punto: 1.375rem;       /* diámetro del punto de cada hito */
+  --sangria: 2.75rem;      /* hueco entre la línea y el texto */
+  position: relative;
+}
+/* El carril: su posición y su alto los mide el JS (del primer punto al último) */
+.linea-tiempo__carril {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: calc(var(--eje) - 1.5px);
+  width: 3px;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--niebla);
+}
+.linea-tiempo__progreso {
+  display: block;
+  height: 100%;
+  background: var(--naranja);
+  transform-origin: center top; /* crece de arriba abajo */
+}
+.linea-tiempo--animada .linea-tiempo__progreso {
+  transform: scaleY(0); /* hasta que el JS calcula el progreso */
+}
+
+.linea-tiempo__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hito {
+  position: relative;
+  padding-left: var(--sangria);
+}
+.hito + .hito {
+  margin-top: 1.5rem;
+}
+
+/* El punto: un aro naranja con fondo blanco y, dentro (::after), un círculo
+   naranja que se "rellena" creciendo con scale (en vez de cambiar el color
+   de fondo, que no es transform ni opacity) */
+.hito__punto {
+  position: absolute;
+  top: 0.15rem;
+  left: calc(var(--eje) - var(--punto) / 2);
+  width: var(--punto);
+  height: var(--punto);
+  border: 3px solid var(--naranja);
+  border-radius: 50%;
+  background: var(--blanco);
+}
+.hito__punto::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--naranja);
+  transition: transform 0.4s var(--curva);
+}
+.linea-tiempo--animada .hito:not(.hito--activo) .hito__punto::after {
+  transform: scale(0);
+}
+
+/* El texto aparece subiendo un poco cuando su hito se enciende */
+.hito__contenido {
+  transition: opacity 0.6s var(--curva), transform 0.6s var(--curva);
+}
+.linea-tiempo--animada .hito:not(.hito--activo) .hito__contenido {
+  opacity: 0;
+  transform: translateY(1rem);
+}
+.hito__fecha {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--naranja-texto);
+  font-size: var(--t-pequeno);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* En móvil y tablet, título y texto algo más pequeños: la línea ocupaba
+   casi dos pantallas y media a 360 px. Desde 992 px, el tamaño normal. */
+.hito__titulo {
+  margin-bottom: 0.4rem;
+  font-size: 1.125rem;
+}
+.hito__texto {
+  margin: 0;
+  color: var(--gris);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+@media (min-width: 992px) {
+  .hito__titulo {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+  }
+  .hito__texto {
+    font-size: var(--t-texto);
+    line-height: inherit;
+  }
+}
+
+/* Escritorio: la línea en el centro y los hitos alternos. Cada hito ocupa
+   media columna; los pares se desplazan a la derecha. El margen negativo
+   hace que un hito empiece antes de que acabe el anterior (están en lados
+   distintos, así que no se tocan) y la línea no queda con huecos largos. */
+@media (min-width: 992px) {
+  .linea-tiempo {
+    --eje: 50%;
+    --sangria: 3.5rem;
+  }
+  .hito {
+    width: 50%;
+    padding-left: 0;
+    padding-right: var(--sangria);
+    text-align: right;
+  }
+  .hito:nth-child(even) {
+    margin-left: 50%;
+    padding-left: var(--sangria);
+    padding-right: 0;
+    text-align: left;
+  }
+  .hito + .hito {
+    margin-top: -2.5rem;
+  }
+  .hito__punto {
+    left: auto;
+    right: calc(var(--punto) / -2);
+  }
+  .hito:nth-child(even) .hito__punto {
+    left: calc(var(--punto) / -2);
+    right: auto;
+  }
+  .hito__texto {
+    max-width: 30rem;
+  }
+  /* En los de la izquierda, el párrafo se pega a la línea */
+  .hito:nth-child(odd) .hito__texto {
+    margin-left: auto;
+  }
+}
+
+
+/* 16 ter. OPINIONES DE CLIENTES ============================================
    Estrellas, resumen con la media y las barras, y tarjeta de reseña.
    Las crea js/datos.js (crearEstrellas, crearTarjetaResena) con los datos
    de data/resenas.json; las usan el inicio y Nosotros.
@@ -3739,6 +3895,15 @@ address {
   .js .estrellas .estrella--llena .estrella__luz {
     opacity: 1 !important;
     animation: none !important;
+  }
+
+  /* La línea temporal, entera y con todos los hitos encendidos (el JS ya no
+     la anima, pero por si acaso la ventana cambia de preferencia con la página abierta) */
+  .linea-tiempo__progreso,
+  .linea-tiempo .hito__punto::after,
+  .linea-tiempo .hito__contenido {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   *,

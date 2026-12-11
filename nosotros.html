@@ -105,7 +105,85 @@
       </div>
     </section>
 
-    <!-- 2. EN CIFRAS: contadores que suben desde 0 al entrar en la pantalla (NoctuaAnimaciones.contar, en js/main.js) -->
+    <!-- 2. LÍNEA TEMPORAL: una lista ordenada (<ol>) de hitos, cada uno con su <time>.
+         La línea naranja se dibuja al hacer scroll y cada hito se enciende cuando la
+         línea llega a su punto (js/nosotros.js). Sin JavaScript, o con "reducir
+         movimiento", se ve todo desde el principio. -->
+    <section class="seccion seccion--blanca" aria-labelledby="titulo-trayectoria">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">Desde 2012</p>
+            <h2 class="mb-0" id="titulo-trayectoria">Nuestra historia, año a año</h2>
+          </div>
+        </div>
+
+        <div class="linea-tiempo" id="linea-tiempo">
+          <!-- El carril gris y, dentro, la línea naranja que crece (solo decoración) -->
+          <div class="linea-tiempo__carril" aria-hidden="true"><span class="linea-tiempo__progreso"></span></div>
+          <ol class="linea-tiempo__lista">
+            <li class="hito">
+              <span class="hito__punto" aria-hidden="true"></span>
+              <div class="hito__contenido">
+                <time class="hito__fecha cifra" datetime="2012">2012</time>
+                <h3 class="hito__titulo">Tres amigos y un antiguo taller</h3>
+                <p class="hito__texto">Lucía Ferrer, Diego Sanz y Álvaro Méndez abren Noctua en un antiguo taller de la calle de Jorge Juan. Los primeros coches son los deportivos de clientes a los que conocen.</p>
+              </div>
+            </li>
+            <li class="hito">
+              <span class="hito__punto" aria-hidden="true"></span>
+              <div class="hito__contenido">
+                <time class="hito__fecha cifra" datetime="2016">2016</time>
+                <h3 class="hito__titulo">Taller propio y revisión de 150 puntos</h3>
+                <p class="hito__texto">Diego monta nuestro taller. Desde entonces, cada coche pasa una revisión de 150 puntos antes de salir a la venta, y su nuevo dueño se lleva el informe.</p>
+              </div>
+            </li>
+            <li class="hito">
+              <span class="hito__punto" aria-hidden="true"></span>
+              <div class="hito__contenido">
+                <time class="hito__fecha cifra" datetime="2017">2017</time>
+                <h3 class="hito__titulo">El primer Cars &amp; Coffee</h3>
+                <p class="hito__texto">Álvaro organiza nuestra primera quedada en la calle de Jorge Juan: café, deportivos y charlas con el equipo del taller. Desde entonces se celebra cada temporada.</p>
+              </div>
+            </li>
+            <li class="hito">
+              <span class="hito__punto" aria-hidden="true"></span>
+              <div class="hito__contenido">
+                <time class="hito__fecha cifra" datetime="2019">2019</time>
+                <h3 class="hito__titulo">Rutas por la sierra</h3>
+                <p class="hito__texto">Salimos con nuestros clientes hacia la sierra de Madrid, a ritmo tranquilo y respetando los límites. Es el plan que más se repite en nuestra agenda.</p>
+              </div>
+            </li>
+            <li class="hito">
+              <span class="hito__punto" aria-hidden="true"></span>
+              <div class="hito__contenido">
+                <time class="hito__fecha cifra" datetime="2021">2021</time>
+                <h3 class="hito__titulo">Una exposición para veinte coches</h3>
+                <p class="hito__texto">Crecemos sin cambiar de calle: la exposición tiene ya sitio para veinte coches, y Marta Ortiz se une al equipo para atender a los clientes.</p>
+              </div>
+            </li>
+            <li class="hito">
+              <span class="hito__punto" aria-hidden="true"></span>
+              <div class="hito__contenido">
+                <time class="hito__fecha cifra" datetime="2026-10">Octubre de 2026</time>
+                <h3 class="hito__titulo">Entrega a domicilio y alquiler por días</h3>
+                <p class="hito__texto">Llevamos los coches en camión cerrado a toda la península, gratis en la Comunidad de Madrid. Y cualquier coche de la exposición se puede alquilar de uno a treinta días.</p>
+              </div>
+            </li>
+            <li class="hito">
+              <span class="hito__punto" aria-hidden="true"></span>
+              <div class="hito__contenido">
+                <time class="hito__fecha cifra" datetime="2026-12">Diciembre de 2026</time>
+                <h3 class="hito__titulo">Llegan los clásicos japoneses</h3>
+                <p class="hito__texto">Seis deportivos de los años noventa, traídos de Japón, estrenan una sección nueva en la exposición. Y ya son más de 1350 coches entregados.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EN CIFRAS: contadores que suben desde 0 al entrar en la pantalla (NoctuaAnimaciones.contar, en js/main.js) -->
     <section class="seccion seccion--tinta" aria-labelledby="titulo-cifras">
       <div class="container-xxl">
         <div class="row gy-4 mb-4 mb-lg-5">
@@ -138,7 +216,7 @@
       </div>
     </section>
 
-    <!-- 3. EL EQUIPO: las personas que firman las noticias -->
+    <!-- 4. EL EQUIPO: las personas que firman las noticias -->
     <section class="seccion seccion--blanca" aria-labelledby="titulo-equipo">
       <div class="container-xxl">
         <div class="titular-seccion" data-animar>
@@ -178,7 +256,7 @@
       </div>
     </section>
 
-    <!-- 4. OPINIONES DE CLIENTES: las reseñas de data/resenas.json.
+    <!-- 5. OPINIONES DE CLIENTES: las reseñas de data/resenas.json.
          El resumen (media, número de opiniones y barras), los filtros y las
          tarjetas los crea js/nosotros.js. id="opiniones": el inicio enlaza aquí. -->
     <section class="seccion" id="opiniones" aria-labelledby="titulo-opiniones">

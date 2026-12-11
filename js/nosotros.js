@@ -1,5 +1,6 @@
 /* ==========================================================================
    Noctua Automóviles · Nosotros (jQuery)
+   - Línea temporal que se dibuja al hacer scroll ("Nuestra historia, año a año")
    - Opiniones de clientes (data/resenas.json): resumen con la media y las
      barras de 5 a 1 estrellas, filtro por servicio y tarjetas
    Las animaciones al hacer scroll, los contadores y el carrusel del equipo
@@ -9,7 +10,82 @@
 $(function () {
   'use strict';
 
-  /* 1. OPINIONES DE CLIENTES ---------------------------------------------------- */
+  /* 1. LÍNEA TEMPORAL ----------------------------------------------------------
+     La línea naranja crece al bajar por la página y cada hito se enciende
+     cuando la línea llega a su punto.
+     - El "lápiz" que dibuja la línea es una altura fija de la ventana: el 70 %
+       desde arriba. Todo lo que queda por encima de esa altura está dibujado.
+     - progreso = (altura del lápiz − principio del carril) ÷ alto del carril,
+       limitado entre 0 y 1. Se aplica con transform: scaleY(progreso), que
+       solo anima transform (sin recalcular la página).
+     - El evento scroll salta muchas veces por segundo: como en la cabecera,
+       se atiende como mucho una vez por fotograma con requestAnimationFrame.
+     - Con "reducir movimiento" no se escucha el scroll: la línea se ve entera
+       y todos los hitos encendidos (lo asegura también el CSS). */
+  const $linea = $('#linea-tiempo');
+  const $carril = $linea.find('.linea-tiempo__carril');
+  const $progreso = $linea.find('.linea-tiempo__progreso');
+  const $hitos = $linea.find('.hito');
+  const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* El carril va del punto del primer hito al punto del último (no hasta el
+     final del texto del último). Se mide al cargar y al cambiar el tamaño de
+     la ventana, porque al girar el móvil los textos ocupan otras líneas. */
+  function medirCarril() {
+    const $puntos = $hitos.find('.hito__punto');
+    const arriba = $puntos.first().offset().top - $linea.offset().top;
+    const abajo = $puntos.last().offset().top - $linea.offset().top;
+    const radio = $puntos.first().outerHeight() / 2;
+    $carril.css({ top: arriba + radio, height: abajo - arriba });
+  }
+
+  let esperando = false;
+  function dibujar() {
+    esperando = false;
+    const lapiz = $(window).scrollTop() + $(window).height() * 0.7;
+    const inicio = $carril.offset().top;
+    const alto = $carril.outerHeight();
+    const progreso = Math.min(Math.max((lapiz - inicio) / alto, 0), 1);
+    $progreso.css('transform', 'scaleY(' + progreso + ')');
+
+    // Un hito se enciende si su punto ya está por encima del lápiz (y se apaga al volver a subir)
+    $hitos.each(function () {
+      const $punto = $(this).find('.hito__punto');
+      const centro = $punto.offset().top + $punto.outerHeight() / 2;
+      $(this).toggleClass('hito--activo', centro <= lapiz);
+    });
+  }
+
+  function programar() {
+    // Con "reducir movimiento" no se dibuja nada: la línea se queda entera
+    if (!esperando && !menosMovimiento) {
+      esperando = true;
+      window.requestAnimationFrame(dibujar);
+    }
+  }
+
+  // Al cambiar el tamaño, o al terminar de cargar la tipografía (cambia el alto
+  // de los textos), se vuelve a medir el carril y a dibujar la línea
+  function remedir() {
+    medirCarril();
+    programar();
+  }
+
+  if ($linea.length) {
+    medirCarril();
+    if (menosMovimiento) {
+      $hitos.addClass('hito--activo');
+    } else {
+      // La clase activa los estados "apagados" del CSS solo cuando el JS va a encenderlos
+      $linea.addClass('linea-tiempo--animada');
+      dibujar();
+      $(window).on('scroll', programar);
+    }
+    $(window).on('resize load', remedir);
+  }
+
+
+  /* 2. OPINIONES DE CLIENTES ---------------------------------------------------- */
   const $resumen = $('#resumen-resenas');
   const $lista = $('#resenas');
   const $filtro = $('#filtro-resenas');
