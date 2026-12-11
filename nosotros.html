@@ -177,6 +177,49 @@
         </ul>
       </div>
     </section>
+
+    <!-- 4. OPINIONES DE CLIENTES: las reseñas de data/resenas.json.
+         El resumen (media, número de opiniones y barras), los filtros y las
+         tarjetas los crea js/nosotros.js. id="opiniones": el inicio enlaza aquí. -->
+    <section class="seccion" id="opiniones" aria-labelledby="titulo-opiniones">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">Opiniones de clientes</p>
+            <h2 class="mb-0" id="titulo-opiniones">Lo que cuentan quienes ya conducen un Noctua</h2>
+          </div>
+        </div>
+
+        <!-- RESUMEN: la media, las estrellas y una barra por cada número de estrellas
+             (los crea js/nosotros.js delante de la invitación, que ya está aquí).
+             Mientras llegan los datos, aria-busy avisa a los lectores de pantalla. -->
+        <div class="resumen-resenas" id="resumen-resenas" aria-busy="true" data-animar>
+          <div class="resumen-resenas__cuenta">
+            <p>¿Has comprado, alquilado o revisado un coche con nosotros? Cuéntanos qué tal te fue: leemos todas las opiniones.</p>
+            <a class="enlace-linea" href="contacto.html?motivo=otro">Escribir mi opinión</a>
+          </div>
+        </div>
+
+        <!-- FILTRO POR SERVICIO: botones de opción con forma de pastilla, como en Novedades -->
+        <form class="novedades__filtro" id="filtro-resenas" novalidate>
+          <fieldset>
+            <legend class="visually-hidden">Ver opiniones sobre</legend>
+            <div class="pastillas">
+              <label class="pastilla"><input type="radio" name="servicio" value="" checked><span>Todas</span></label>
+              <label class="pastilla"><input type="radio" name="servicio" value="Compra"><span>Compra</span></label>
+              <label class="pastilla"><input type="radio" name="servicio" value="Alquiler"><span>Alquiler</span></label>
+              <label class="pastilla"><input type="radio" name="servicio" value="Taller"><span>Taller</span></label>
+            </div>
+          </fieldset>
+        </form>
+
+        <!-- Número de opiniones. role="status": el lector de pantalla lo anuncia al filtrar -->
+        <p class="novedades__contador" id="contador-resenas" role="status"></p>
+
+        <!-- Las tarjetas: 1 columna en móvil y tablet (en carrusel), 3 en escritorio -->
+        <ul class="resenas carrusel" id="resenas" aria-label="Lista de opiniones" aria-busy="true"></ul>
+      </div>
+    </section>
   </main>
 
   <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
@@ -292,5 +335,6 @@
   <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
   <script src="js/datos.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/nosotros.js"></script>
 </body>
 </html>

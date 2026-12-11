@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Noctua Automóviles · Carga de datos (coches y noticias) con jQuery
+   Noctua Automóviles · Carga de datos (coches, noticias y reseñas) con jQuery
    --------------------------------------------------------------------------
-   Los datos están en data/coches.json y data/noticias.json.
+   Los datos están en data/coches.json, data/noticias.json y data/resenas.json.
 
    ¿Por qué hay también data/coches.js y data/noticias.js?
    - En GitHub Pages la web se sirve por https:// y $.getJSON funciona.
@@ -259,6 +259,91 @@ const NoctuaDatos = (function () {
     return $tarjeta;
   }
 
+
+  /* ---------- Reseñas de clientes (data/resenas.json) ---------- */
+
+  /* Estrella de 5 puntas propia (no es de ningún juego ni banco de iconos).
+     Cada estrella lleva dos trazados iguales: el de abajo es el hueco gris y
+     el de encima, la "luz" blanca con contorno negro. El CSS enciende la luz
+     cambiando solo su opacidad, así que el hueco gris nunca desaparece. */
+  const TRAZADO_ESTRELLA = 'M12 2.6l2.85 6.05 6.65.8-4.9 4.6 1.25 6.6L12 17.4l-5.85 3.25 1.25-6.6-4.9-4.6 6.65-.8z';
+  const SVG_ESTRELLA =
+    '<svg class="estrella" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' +
+      '<path class="estrella__hueco" d="' + TRAZADO_ESTRELLA + '"/>' +
+      '<path class="estrella__luz" d="' + TRAZADO_ESTRELLA + '"/>' +
+    '</svg>';
+
+  /* Crea las 5 estrellas de una valoración.
+     - role="img" y aria-label: el lector de pantalla lee una sola frase
+       ("Valoración: 4 de 5 estrellas") y no cinco dibujos sueltos.
+     - Cada estrella lleva aria-hidden="true" (ya está en SVG_ESTRELLA).
+     - Las encendidas llevan la clase estrella--llena: Math.round(4,6) = 5.
+     etiqueta (opcional) sustituye a la frase, p. ej. en la media.
+     El SVG se escribe como texto fijo (no lleva ningún dato del JSON). */
+  function crearEstrellas(valor, etiqueta) {
+    const llenas = Math.round(valor);
+    const $estrellas = $('<span>', {
+      class: 'estrellas',
+      role: 'img',
+      'aria-label': etiqueta || 'Valoración: ' + formatearNumero(valor) + ' de 5 estrellas'
+    });
+    for (let i = 1; i <= 5; i++) {
+      $(SVG_ESTRELLA).toggleClass('estrella--llena', i <= llenas).appendTo($estrellas);
+    }
+    return $estrellas;
+  }
+
+  /* Resumen de todas las reseñas: media, total y cuántas hay de cada número
+     de estrellas (para las barras). La media es la suma de las estrellas
+     dividida entre el número de reseñas, redondeada a un decimal. */
+  function resumirResenas(resenas) {
+    const porEstrellas = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    let suma = 0;
+    $.each(resenas, function (i, resena) {
+      suma += resena.estrellas;
+      porEstrellas[resena.estrellas]++;
+    });
+    const media = resenas.length ? Math.round(suma / resenas.length * 10) / 10 : 0;
+    return {
+      media: media,
+      // toFixed(1): siempre con un decimal ("5,0" y no "5"); formatearNumero cambia el punto por la coma
+      mediaTexto: formatearNumero(media.toFixed(1)),
+      total: resenas.length,
+      porEstrellas: porEstrellas
+    };
+  }
+
+  /* Crea la tarjeta de una reseña (la usan el inicio y Nosotros).
+     Es un <figure>: la cita (<blockquote>) y quién la dice (<figcaption>).
+     coches: los coches del JSON, para escribir el nombre del coche en el
+     enlace. Si el coche de la reseña ya no está en el catálogo, no hay enlace. */
+  function crearTarjetaResena(resena, coches) {
+    const $tarjeta = $('<figure>', { class: 'tarjeta-resena' });
+
+    $('<div>', { class: 'tarjeta-resena__cabecera' })
+      .append(crearEstrellas(resena.estrellas))
+      .append($('<span>', { class: 'tarjeta-resena__servicio' }).text(resena.servicio))
+      .appendTo($tarjeta);
+
+    $('<blockquote>', { class: 'tarjeta-resena__texto' })
+      .append($('<p>').text(resena.texto))
+      .appendTo($tarjeta);
+
+    $('<figcaption>', { class: 'tarjeta-resena__autor' })
+      .append($('<strong>').text(resena.nombre))
+      .append($('<span>').text(resena.ciudad + ' · ')
+        .append($('<time>', { datetime: resena.fecha }).text(formatearFecha(resena.fecha))))
+      .appendTo($tarjeta);
+
+    const coche = $.grep(coches || [], function (otro) { return otro.id === resena.coche; })[0];
+    if (coche) {
+      $('<a>', { class: 'enlace-linea tarjeta-resena__coche', href: BASE + 'coche.html?id=' + coche.id })
+        .text('Ver el ' + coche.marca + ' ' + coche.modelo)
+        .appendTo($tarjeta);
+    }
+    return $tarjeta;
+  }
+
   // Lo que el resto de archivos pueden usar
   return {
     base: BASE,
@@ -266,6 +351,7 @@ const NoctuaDatos = (function () {
     cargar: cargar,
     coches: function () { return cargar('coches'); },
     noticias: function () { return cargar('noticias'); },
+    resenas: function () { return cargar('resenas'); },
     formatearNumero: formatearNumero,
     formatearPrecio: formatearPrecio,
     formatearFecha: formatearFecha,
@@ -274,6 +360,9 @@ const NoctuaDatos = (function () {
     escribirSinCortes: escribirSinCortes,
     cochesParecidos: cochesParecidos,
     ordenarPorFecha: ordenarPorFecha,
-    crearTarjetaNoticia: crearTarjetaNoticia
+    crearTarjetaNoticia: crearTarjetaNoticia,
+    crearEstrellas: crearEstrellas,
+    resumirResenas: resumirResenas,
+    crearTarjetaResena: crearTarjetaResena
   };
 })();

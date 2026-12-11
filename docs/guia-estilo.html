@@ -66,7 +66,28 @@
         </article>
       </div>
     </div>
+
+    <h2>Estrellas y tarjeta de reseña</h2>
+    <p>Estrellas propias en SVG: blancas con contorno negro las encendidas y gris translúcido las vacías. En la web se encienden una a una al entrar en la pantalla; aquí se ven ya encendidas. Las crea <code>NoctuaDatos.crearEstrellas</code> y la tarjeta, <code>NoctuaDatos.crearTarjetaResena</code> (<code>js/datos.js</code>).</p>
+    <div class="row g-4 align-items-start" id="guia-resenas">
+      <div class="col-12 col-md-6 col-lg-4" id="guia-estrellas"></div>
+      <div class="col-12 col-md-6 col-lg-4" id="guia-tarjeta-resena"></div>
+    </div>
   </main>
   <script src="../vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="../js/datos.js"></script>
+  <script>
+    // Ejemplos creados con las mismas funciones que usa la web (sin la clase .js, las estrellas no se animan)
+    $(function () {
+      $('#guia-estrellas')
+        .append($('<p>').append(NoctuaDatos.crearEstrellas(5)).append(' 5 de 5'))
+        .append($('<p>').append(NoctuaDatos.crearEstrellas(4)).append(' 4 de 5'))
+        .append($('<p>').append(NoctuaDatos.crearEstrellas(3)).append(' 3 de 5'));
+      $('#guia-tarjeta-resena').append(NoctuaDatos.crearTarjetaResena({
+        nombre: 'Carlos M.', ciudad: 'Madrid', fecha: '2025-06-14', estrellas: 5, servicio: 'Taller', coche: null,
+        texto: 'Antes de recoger mi coche, repasamos juntos el informe de la revisión de 150 puntos.'
+      }));
+    });
+  </script>
 </body>
 </html>

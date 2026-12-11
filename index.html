@@ -202,6 +202,25 @@
       </div>
     </section>
 
+    <!-- OPINIONES: la media de data/resenas.json y tres reseñas destacadas
+         (la más reciente de 5 estrellas de cada servicio). Las crea js/inicio.js. -->
+    <section class="seccion seccion--blanca" aria-labelledby="titulo-opiniones">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">Opiniones de clientes</p>
+            <h2 class="mb-0" id="titulo-opiniones">Lo que cuentan nuestros clientes</h2>
+          </div>
+          <a class="enlace-linea" href="nosotros.html#opiniones">Leer todas las opiniones</a>
+        </div>
+
+        <!-- Media y estrellas: las escribe js/inicio.js -->
+        <div class="resumen-corto" id="resumen-corto" data-animar></div>
+
+        <ul class="row g-4 carrusel resenas-inicio" id="resenas-destacadas" aria-label="Opiniones destacadas" aria-busy="true"></ul>
+      </div>
+    </section>
+
     <!-- NOVEDADES: las tres noticias más recientes de data/noticias.json.
          La primera, grande; las otras dos, compactas. Las crea js/inicio.js. -->
     <section class="seccion" aria-labelledby="titulo-novedades">

@@ -20,6 +20,7 @@
    14. Comparador (cara a cara con barras)
    15. Novedades y página de noticia
    16. Nosotros, contacto y textos legales
+   16 bis. Opiniones de clientes (estrellas, resumen y tarjetas)
    17. Pie de página
    18. Carrusel deslizable (móvil y tablet)
    19. Plegables (acordeones y "Ver más")
@@ -2952,6 +2953,293 @@ textarea.campo {
 }
 
 
+/* 16 bis. OPINIONES DE CLIENTES ============================================
+   Estrellas, resumen con la media y las barras, y tarjeta de reseña.
+   Las crea js/datos.js (crearEstrellas, crearTarjetaResena) con los datos
+   de data/resenas.json; las usan el inicio y Nosotros.
+
+   Estrellas de "nivel": cada estrella es un SVG propio con dos trazados
+   iguales, el hueco gris de abajo y la luz blanca con contorno negro de
+   encima. Cuando el grupo entra en la pantalla, NoctuaAnimaciones (js/main.js)
+   le pone la clase .visible y las encendidas se iluminan una detrás de otra
+   con un pequeño parpadeo. Solo se animan opacity (la luz) y transform
+   (la estrella entera): fluido incluso en el móvil. */
+.estrellas {
+  display: inline-flex;
+  gap: 0.15em;
+  font-size: 1.35rem; /* las estrellas miden 1em: se agrandan cambiando solo font-size */
+  line-height: 1;
+  vertical-align: middle;
+}
+.estrella {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+/* Vacía: gris translúcido */
+.estrella__hueco {
+  fill: rgba(94, 100, 112, 0.22);
+  stroke: rgba(18, 20, 26, 0.25);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+/* Encendida: blanca con contorno negro grueso */
+.estrella__luz {
+  fill: var(--blanco);
+  stroke: var(--tinta);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.estrella--llena .estrella__luz {
+  opacity: 1;
+}
+
+/* Con JavaScript, las encendidas esperan apagadas hasta entrar en la pantalla */
+.js .estrellas:not(.visible) .estrella--llena .estrella__luz {
+  opacity: 0;
+}
+/* Una detrás de otra: --n es la posición de cada estrella (0 a 4) */
+.estrella:nth-child(2) { --n: 1; }
+.estrella:nth-child(3) { --n: 2; }
+.estrella:nth-child(4) { --n: 3; }
+.estrella:nth-child(5) { --n: 4; }
+.js .estrellas.visible .estrella--llena,
+.js .estrellas.visible .estrella--llena .estrella__luz {
+  /* both: antes de empezar se queda en el primer fotograma (apagada) */
+  animation-duration: 0.6s;
+  animation-fill-mode: both;
+  animation-delay: calc(250ms + var(--n, 0) * 160ms);
+}
+.js .estrellas.visible .estrella--llena {
+  animation-name: estrella-encender;
+  animation-timing-function: var(--curva);
+}
+.js .estrellas.visible .estrella--llena .estrella__luz {
+  animation-name: estrella-parpadeo;
+  animation-timing-function: linear;
+}
+/* La estrella crece un poco y vuelve a su tamaño… */
+@keyframes estrella-encender {
+  0%   { transform: scale(0.6); }
+  30%  { transform: scale(1.25); }
+  55%  { transform: scale(0.92); }
+  100% { transform: none; }
+}
+/* …mientras su luz parpadea antes de quedarse encendida */
+@keyframes estrella-parpadeo {
+  0%   { opacity: 0; }
+  25%  { opacity: 1; }
+  40%  { opacity: 0.2; }
+  55%  { opacity: 1; }
+  70%  { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* Resumen de Nosotros: la media grande a la izquierda y las barras a la derecha
+   (una debajo de otra en el móvil) */
+.resumen-resenas {
+  display: grid;
+  gap: 1.5rem 3rem;
+  margin-bottom: 2rem;
+  padding: clamp(1.5rem, 1rem + 2.5vw, 2.5rem);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  box-shadow: 0 1px 2px rgba(18, 20, 26, 0.06), 0 8px 24px rgba(18, 20, 26, 0.06);
+}
+/* Tablet: la media y las barras en una fila, y la invitación debajo */
+@media (min-width: 768px) {
+  .resumen-resenas {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .resumen-resenas__cuenta {
+    grid-column: 1 / -1;
+  }
+}
+/* Escritorio: las tres partes en una fila, la invitación separada por una línea */
+@media (min-width: 992px) {
+  .resumen-resenas {
+    grid-template-columns: auto minmax(0, 30rem) 1fr;
+  }
+  .resumen-resenas__cuenta {
+    grid-column: auto;
+    padding-left: 3rem;
+    border-left: 1px solid var(--niebla);
+  }
+}
+.resumen-resenas__cuenta p {
+  margin-bottom: 0.25rem;
+  color: var(--gris);
+}
+.resumen-resenas__media {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+}
+.resumen-resenas__nota {
+  margin: 0;
+  font-size: clamp(3.5rem, 2.5rem + 4vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.resumen-resenas__media .estrellas {
+  font-size: 1.9rem;
+}
+.resumen-resenas__total {
+  margin: 0;
+  color: var(--gris);
+  font-weight: 600;
+}
+.resumen-resenas__barras {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 34rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.resumen-resenas__barras li {
+  display: grid;
+  grid-template-columns: 5.75rem 1fr 1.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--t-pequeno);
+}
+.resumen-resenas__etiqueta {
+  font-weight: 600;
+}
+.resumen-resenas__cuantas {
+  text-align: right;
+}
+/* Barra: el carril gris y, dentro, el relleno naranja escalado con scaleX
+   desde la izquierda (la proporción la pone js/nosotros.js en --proporcion).
+   Empieza en 0 y crece cuando la lista entra en la pantalla (.visible),
+   cada barra un poco después que la anterior. */
+.resumen-resenas__barra {
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--niebla);
+}
+.resumen-resenas__barra > span {
+  display: block;
+  height: 100%;
+  background: var(--naranja);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1s var(--curva);
+}
+.resumen-resenas__barras.visible .resumen-resenas__barra > span {
+  transform: scaleX(var(--proporcion, 0));
+}
+.resumen-resenas__barras li:nth-child(2) .resumen-resenas__barra > span { transition-delay: 0.1s; }
+.resumen-resenas__barras li:nth-child(3) .resumen-resenas__barra > span { transition-delay: 0.2s; }
+.resumen-resenas__barras li:nth-child(4) .resumen-resenas__barra > span { transition-delay: 0.3s; }
+.resumen-resenas__barras li:nth-child(5) .resumen-resenas__barra > span { transition-delay: 0.4s; }
+
+/* Resumen corto del inicio: la media y, a su lado, las estrellas y el total */
+.resumen-corto {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.resumen-corto__nota {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.resumen-corto .estrellas {
+  font-size: 1.5rem;
+}
+.resumen-corto__total {
+  margin: 0.25rem 0 0;
+  color: var(--gris);
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+}
+
+/* Listas de reseñas: en Nosotros, rejilla de 3 columnas en escritorio
+   (en móvil y tablet, el carrusel del apartado 18); en el inicio, una .row
+   de Bootstrap. Las dos son <ul>: les quitamos las viñetas y el sangrado. */
+.resenas,
+.resenas-inicio {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Solo margin-bottom en la del inicio: los márgenes negativos de .row
+   (los que alinean las columnas con el título) deben quedarse */
+.resenas {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+}
+@media (min-width: 992px) {
+  .resenas {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Tarjeta de reseña: estrellas y servicio, el texto, quién lo dice y,
+   si la reseña habla de un coche, el enlace a su ficha */
+.tarjeta-resena {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  box-shadow: 0 1px 2px rgba(18, 20, 26, 0.06), 0 8px 24px rgba(18, 20, 26, 0.06);
+}
+/* Sobre una sección blanca (inicio), la tarjeta va en papel, como las del equipo */
+.seccion--blanca .tarjeta-resena {
+  background: var(--papel);
+  box-shadow: none;
+}
+.tarjeta-resena__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+.tarjeta-resena__servicio {
+  font-size: var(--t-pequeno);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--naranja-texto);
+}
+.tarjeta-resena__texto {
+  flex-grow: 1; /* empuja el autor hacia abajo: en una fila, todos quedan a la misma altura */
+  margin: 0 0 1.25rem;
+}
+.tarjeta-resena__texto p {
+  margin: 0;
+  line-height: 1.6;
+}
+.tarjeta-resena__autor {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.tarjeta-resena__autor strong {
+  color: var(--tinta);
+  font-size: 1rem;
+}
+.tarjeta-resena__coche {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  font-size: var(--t-pequeno);
+}
+
+
 /* 17. PIE DE PÁGINA ========================================================
    Mobile-first: en el móvil, el pie ocupa como mucho una pantalla.
    - Siempre a la vista: la llamada a alquilar, el logo, "Llamar" y "Cómo
@@ -3443,6 +3731,14 @@ address {
   .js [data-animar] {
     opacity: 1;
     transform: none;
+  }
+
+  /* Las estrellas de las reseñas, ya encendidas (sin esperar ni parpadear).
+     Hace falta aparte porque la regla general no anula animation-delay. */
+  .js .estrellas .estrella--llena,
+  .js .estrellas .estrella--llena .estrella__luz {
+    opacity: 1 !important;
+    animation: none !important;
   }
 
   *,

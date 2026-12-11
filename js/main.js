@@ -180,9 +180,11 @@ const NoctuaCarrusel = (function () {
 
     /* Las tarjetas de la fila. Si un hijo tiene display: contents (no tiene
        caja propia, como la columna de las noticias pequeñas del inicio),
-       contamos sus hijos, que son los que se ven en la fila. */
+       contamos sus hijos, que son los que se ven en la fila. Las ocultas con
+       el atributo hidden (p. ej. las reseñas que no cumplen el filtro de
+       Nosotros) no ocupan sitio, así que no se cuentan. */
     function tarjetas() {
-      return $fila.children().map(function () {
+      return $fila.children().not('[hidden]').map(function () {
         return $(this).css('display') === 'contents' ? $(this).children().get() : this;
       });
     }

@@ -2,6 +2,7 @@
    Noctua Automóviles · Página de inicio (jQuery)
    - Coches destacados: los que tienen "destacado": true en data/coches.json
    - Novedades: las tres noticias más recientes de data/noticias.json
+   - Opiniones: la media y tres reseñas destacadas de data/resenas.json
    Los datos los carga NoctuaDatos (js/datos.js) y las animaciones al hacer
    scroll las gestiona NoctuaAnimaciones (js/main.js).
    ========================================================================== */
@@ -84,5 +85,48 @@ $(function () {
     })
     .fail(function () {
       mostrarError($novedades, 'No hemos podido cargar las novedades. Inténtalo de nuevo en unos minutos.');
+    });
+
+
+  /* 3. OPINIONES DE CLIENTES --------------------------------------------------
+     La media de todas las reseñas y tres destacadas: la más reciente de
+     5 estrellas de cada servicio (Compra, Alquiler y Taller), para que se vea
+     que opinan de todo lo que hacemos. Los coches hacen falta para escribir
+     el nombre del coche en el enlace de cada tarjeta. */
+  const $resenas = $('#resenas-destacadas');
+
+  $.when(NoctuaDatos.resenas(), NoctuaDatos.coches())
+    .done(function (resenas, coches) {
+      const resumen = NoctuaDatos.resumirResenas(resenas);
+      const $estrellas = NoctuaDatos.crearEstrellas(resumen.media, 'Valoración media: ' + resumen.mediaTexto + ' de 5 estrellas');
+      $('#resumen-corto')
+        .append($('<p>', { class: 'resumen-corto__nota cifra' }).text(resumen.mediaTexto))
+        .append($('<div>')
+          .append($estrellas)
+          .append($('<p>', { class: 'resumen-corto__total' }).text('Media de ' + resumen.total + ' opiniones')));
+      NoctuaAnimaciones.observar($estrellas);
+
+      const recientes = NoctuaDatos.ordenarPorFecha(resenas);
+      $.each(['Compra', 'Alquiler', 'Taller'], function (i, servicio) {
+        // $.grep filtra y [0] se queda con la primera, que es la más reciente
+        const destacada = $.grep(recientes, function (resena) {
+          return resena.servicio === servicio && resena.estrellas === 5;
+        })[0];
+        if (destacada) {
+          $('<li>', { class: 'col-12 col-lg-4', 'data-animar': '' })
+            .append(NoctuaDatos.crearTarjetaResena(destacada, coches))
+            .appendTo($resenas);
+        }
+      });
+      $resenas.attr('aria-busy', 'false');
+
+      NoctuaAnimaciones.observar($resenas.children());
+      NoctuaAnimaciones.observar($resenas.find('.estrellas'));
+      NoctuaCarrusel.preparar($resenas);
+    })
+    .fail(function () {
+      $resenas.attr('aria-busy', 'false').removeClass('carrusel')
+        .append($('<li>', { class: 'col-12' })
+          .append($('<p>', { class: 'aviso-carga', role: 'status' }).text('No hemos podido cargar las opiniones. Puedes leerlas en la página Nosotros.')));
     });
 });
