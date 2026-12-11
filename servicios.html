@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: título y descripción propios de cada página -->
+  <title>Servicios | Noctua Automóviles</title>
+  <meta name="description" content="Servicios de Noctua Automóviles en Madrid: calculadora de financiación, alquiler por días, recompra de tu coche, entrega a domicilio y 10 % de descuento en nuestro taller asociado.">
+
+  <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
+  <meta name="color-scheme" content="only light">
+  <!-- Color de la barra del navegador en móviles -->
+  <meta name="theme-color" content="#12141A">
+
+  <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <!-- Librerías en local (carpeta vendor/) para que la web funcione sin internet desde el ZIP -->
+  <link rel="stylesheet" href="vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+  <!-- Nuestro CSS va SIEMPRE después de Bootstrap para poder sobrescribirlo -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Marca que el JavaScript funciona. El CSS solo oculta los elementos que
+       se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
+       Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Accesibilidad: permite saltar el menú con el teclado -->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas) ============ -->
+  <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
+  <header class="cabecera" data-siempre-solida>
+    <div class="container-xxl cabecera__barra">
+      <!-- Dos versiones del logo: clara (sobre la foto) y oscura (sobre la cabecera blanca) -->
+      <a class="marca" href="index.html" aria-label="Noctua Automóviles, ir a la página de inicio">
+        <img class="marca__logo--claro" src="img/marca/noctua-logo.svg" alt="" width="344" height="72">
+        <img class="marca__logo--oscuro" src="img/marca/noctua-logo-oscuro.svg" alt="" width="344" height="72">
+      </a>
+
+      <!-- Botón hamburguesa: aria-controls y aria-expanded informan a los lectores de pantalla -->
+      <button class="boton-menu" type="button" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="boton-menu__icono"></span>
+      </button>
+
+      <nav class="navegacion" id="navegacion" aria-label="Navegación principal">
+        <ul class="navegacion__lista">
+          <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
+          <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
+          <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="servicios.html">Servicios</a></li>
+          <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
+          <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
+          <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="navegacion__pie">
+          <!-- Estos datos solo se muestran en el menú móvil -->
+          <p class="navegacion__contacto mb-0">
+            <a href="tel:+34915764320">+34 915 76 43 20</a><br>
+            Calle de Jorge Juan, 47, Madrid
+          </p>
+          <a class="boton boton--principal" href="contacto.html?motivo=alquiler">Alquilar un coche</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main id="contenido">
+
+    <!-- ENCABEZADO DE LA PÁGINA, con las migas de pan y un índice de los apartados -->
+    <section class="encabezado-pagina" aria-labelledby="titulo-servicios">
+      <div class="container-xxl">
+        <!-- Migas de pan: dónde está el usuario dentro de la web -->
+        <nav aria-label="Ruta de navegación">
+          <ol class="migas">
+            <li><a href="index.html">Inicio</a></li>
+            <li aria-current="page">Servicios</li>
+          </ol>
+        </nav>
+        <p class="antetitulo">Servicios</p>
+        <h1 id="titulo-servicios">Antes, durante y después de la compra</h1>
+        <p class="entradilla">Te ayudamos a pagar tu coche, te lo alquilamos por días, compramos el que ya tienes, te lo llevamos a casa y, después, lo cuidamos en nuestro taller asociado.</p>
+        <!-- Índice: cada apartado tiene su id, así que también se puede enlazar desde otras páginas -->
+        <nav aria-label="Apartados de esta página">
+          <ul class="indice-servicios">
+            <li><a href="#financiacion">Financiación</a></li>
+            <li><a href="#alquiler">Alquiler por días</a></li>
+            <li><a href="#recompra">Recompra</a></li>
+            <li><a href="#domicilio">Entrega a domicilio</a></li>
+            <li><a href="#taller">Taller asociado</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 1. FINANCIACIÓN: calculadora de la cuota mensual (js/servicios.js).
+         La fórmula está en js/datos.js (calcularCuota), porque la ficha de cada coche también la usa. -->
+    <section class="seccion pt-0" id="financiacion" aria-labelledby="titulo-financiacion">
+      <div class="container-xxl">
+        <div class="row gy-4 gy-lg-5 gx-lg-5">
+          <div class="col-lg-5" data-animar>
+            <p class="antetitulo">Financiación</p>
+            <h2 id="titulo-financiacion">Calcula tu cuota</h2>
+            <p class="entradilla">Elige el coche, la entrada y el plazo: la cuota se calcula al momento, mientras mueves los controles.</p>
+            <ul class="reserva__condiciones">
+              <li><strong>Tipo de interés:</strong> TIN fijo del 6,99 %</li>
+              <li><strong>Entrada:</strong> del 0 al 50 % del precio</li>
+              <li><strong>Plazo:</strong> de 24 a 96 meses</li>
+              <li><strong>Cuotas:</strong> iguales todos los meses</li>
+            </ul>
+          </div>
+
+          <div class="col-lg-7" data-animar>
+            <div class="tarjeta-formulario">
+              <form class="calculadora" id="calculadora" novalidate>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label" for="calculadora-coche">Coche</label>
+                    <!-- Las opciones (agrupadas por marca) las crea js/servicios.js a partir de coches.json -->
+                    <select class="form-select campo" id="calculadora-coche" name="coche"></select>
+                  </div>
+                  <div class="col-md-6">
+                    <!-- <output>: el valor elegido, junto a su etiqueta. aria-valuetext (js/servicios.js)
+                         hace que el lector de pantalla diga "20 % del precio, 48 980 €" y no solo "20" -->
+                    <div class="calculadora__etiqueta">
+                      <label class="form-label" for="calculadora-entrada">Entrada</label>
+                      <output class="cifra" id="calculadora-entrada-valor" for="calculadora-entrada">20 %</output>
+                    </div>
+                    <input class="deslizador" type="range" id="calculadora-entrada" name="entrada" min="0" max="50" step="5" value="20">
+                  </div>
+                  <div class="col-md-6">
+                    <div class="calculadora__etiqueta">
+                      <label class="form-label" for="calculadora-plazo">Plazo</label>
+                      <output class="cifra" id="calculadora-plazo-valor" for="calculadora-plazo">60 meses</output>
+                    </div>
+                    <input class="deslizador" type="range" id="calculadora-plazo" name="plazo" min="24" max="96" step="12" value="60">
+                  </div>
+                </div>
+              </form>
+
+              <!-- Resultado. aria-live="polite": el lector de pantalla lo lee cuando cambia,
+                   sin interrumpir; aria-atomic: lo lee entero, no solo la cifra que ha cambiado -->
+              <div class="calculadora__resultado" id="calculadora-resultado" aria-live="polite" aria-atomic="true">
+                <p class="calculadora__cuota">
+                  <span class="calculadora__cuota-etiqueta">Cuota mensual</span>
+                  <strong class="cifra" id="calculadora-cuota">Elige un coche</strong>
+                </p>
+                <dl class="calculadora__datos">
+                  <div><dt>Entrada</dt><dd class="cifra" id="calculadora-entrada-importe">–</dd></div>
+                  <div><dt>Importe financiado</dt><dd class="cifra" id="calculadora-financiado">–</dd></div>
+                  <div><dt>Total a pagar</dt><dd class="cifra" id="calculadora-total">–</dd></div>
+                </dl>
+              </div>
+              <p class="calculadora__nota">Cálculo orientativo, sin valor contractual. Proyecto académico.</p>
+              <a class="boton boton--principal" id="calculadora-pedir" href="contacto.html?motivo=informacion">Pedir esta financiación</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2, 3 y 4. ALQUILER, RECOMPRA Y ENTREGA A DOMICILIO: tres tarjetas, cada una con su id -->
+    <div class="seccion seccion--blanca">
+      <div class="container-xxl">
+        <div class="row g-4">
+          <section class="col-lg-4" id="alquiler" aria-labelledby="titulo-alquiler" data-animar>
+            <div class="servicio">
+              <p class="antetitulo">Alquiler por días</p>
+              <h2 class="servicio__titulo" id="titulo-alquiler">Cualquier coche de la exposición, de 1 a 30 días</h2>
+              <ul class="reserva__condiciones">
+                <li><strong>Incluido:</strong> 200 km al día, seguro a todo riesgo y asistencia en carretera</li>
+                <li><strong>Requisitos:</strong> 25 años o más y 5 años de carné</li>
+                <li><strong>Fianza:</strong> 3000 €, que se devuelve al entregar el coche</li>
+                <li><strong>Entrega:</strong> en Jorge Juan o en tu casa, sin coste, dentro de Madrid</li>
+              </ul>
+              <p class="servicio__texto">El precio por día está en la ficha de cada coche, junto al botón «Alquilar este coche».</p>
+              <a class="enlace-linea servicio__enlace" href="catalogo.html">Elegir un coche del catálogo</a>
+            </div>
+          </section>
+
+          <section class="col-lg-4" id="recompra" aria-labelledby="titulo-recompra" data-animar>
+            <div class="servicio">
+              <p class="antetitulo">Recompra</p>
+              <h2 class="servicio__titulo" id="titulo-recompra">Tasamos tu coche y te lo compramos</h2>
+              <p class="servicio__texto">Cuéntanos cómo es tu coche o tráelo a la calle de Jorge Juan. Lo revisamos en nuestro taller y te hacemos una oferta por escrito, sin compromiso.</p>
+              <p class="servicio__texto">Puedes vendérnoslo sin más o dejarlo como parte del pago de tu próximo coche.</p>
+              <a class="enlace-linea servicio__enlace" href="contacto.html?motivo=tasacion">Pedir una tasación</a>
+            </div>
+          </section>
+
+          <section class="col-lg-4" id="domicilio" aria-labelledby="titulo-domicilio" data-animar>
+            <div class="servicio">
+              <p class="antetitulo">Entrega a domicilio</p>
+              <h2 class="servicio__titulo" id="titulo-domicilio">Te lo llevamos a casa</h2>
+              <p class="servicio__texto">Tu coche viaja en un camión cerrado, con seguro a todo riesgo durante el transporte. Al llegar, uno de nuestros técnicos te explica cómo funciona y resuelve tus dudas.</p>
+              <ul class="reserva__condiciones">
+                <li><strong>Comunidad de Madrid:</strong> gratis</li>
+                <li><strong>Resto de la península:</strong> precio cerrado, que te damos al reservar el coche</li>
+              </ul>
+              <a class="enlace-linea servicio__enlace" href="noticia.html?id=nuevo-servicio-entrega-domicilio">Leer la noticia del servicio</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. TALLER ASOCIADO: descuento para clientes y formulario de cita.
+         Validación con js/formularios.js (regla nueva data-validar="matricula") y,
+         en js/servicios.js, la regla del código de descuento (validarExtra). -->
+    <section class="seccion" id="taller" aria-labelledby="titulo-taller">
+      <div class="container-xxl">
+        <div class="row gy-4 gy-lg-5 gx-lg-5">
+          <div class="col-lg-5" data-animar>
+            <p class="antetitulo">Taller asociado</p>
+            <h2 id="titulo-taller">Un 10 % menos en el mantenimiento</h2>
+            <p>Nuestro taller de la calle de Jorge Juan prepara cada coche antes de la venta: la revisión de 150 puntos, la puesta a punto y el informe que te llevas con él.</p>
+            <p>Para el mantenimiento del día a día trabajamos con <strong>Taller Mochuelo</strong>, especialistas en deportivos. Si eres cliente de Noctua, tienes un 10 % de descuento con este código:</p>
+            <p class="codigo-descuento"><span class="visually-hidden">Código de descuento: </span><span class="cifra">NOCTUA10</span></p>
+
+            <address class="contacto__direccion mb-3">
+              Taller Mochuelo<br>
+              Calle de Áncora, 31<br>
+              28045 Madrid
+            </address>
+            <ul class="contacto__lista">
+              <li><span class="contacto__etiqueta">Lunes a viernes</span> 8:00 a 18:00</li>
+              <li><span class="contacto__etiqueta">Metro</span> Palos de la Frontera (línea 3)</li>
+            </ul>
+            <!-- Como en el aviso legal: que nadie crea que el taller existe -->
+            <p class="aviso-academico mb-0"><strong>Empresa ficticia.</strong> Taller Mochuelo, como Noctua Automóviles, es una empresa inventada para este proyecto académico: no existe ni tiene relación con ningún taller real, y su dirección es solo un ejemplo.</p>
+          </div>
+
+          <div class="col-lg-7" data-animar>
+            <div class="tarjeta-formulario" id="caja-taller">
+              <h2 class="contacto__titulo">Pedir cita en el taller</h2>
+              <form id="formulario-taller" novalidate>
+                <!-- Resumen de errores: role="alert" hace que se lea en voz alta al aparecer -->
+                <p class="formulario__aviso" role="alert" hidden></p>
+
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label" for="taller-nombre">Nombre y apellidos</label>
+                    <input class="form-control campo" type="text" id="taller-nombre" name="nombre" autocomplete="name" required minlength="2">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="taller-telefono">Teléfono</label>
+                    <input class="form-control campo" type="tel" id="taller-telefono" name="telefono" autocomplete="tel" inputmode="tel" required data-validar="telefono">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="taller-correo">Correo electrónico</label>
+                    <input class="form-control campo" type="email" id="taller-correo" name="correo" autocomplete="email" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="taller-coche">Tu coche</label>
+                    <!-- Las opciones las crea js/servicios.js desde coches.json; "Otro coche" va al final -->
+                    <select class="form-select campo" id="taller-coche" name="coche" required data-mensaje="Elige tu coche.">
+                      <option value="">Elige tu coche</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="taller-matricula">Matrícula</label>
+                    <!-- data-validar="matricula": 4 cifras y 3 consonantes (js/formularios.js) -->
+                    <input class="form-control campo" type="text" id="taller-matricula" name="matricula" required maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1234 BCD" data-validar="matricula" data-mensaje="Escribe la matrícula de tu coche.">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="taller-fecha">Día que prefieres</label>
+                    <!-- min y max los pone js/servicios.js: de mañana a 60 días vista -->
+                    <input class="form-control campo" type="date" id="taller-fecha" name="fecha" required data-mensaje="Elige el día que prefieres.">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="taller-servicio">Qué necesitas</label>
+                    <select class="form-select campo" id="taller-servicio" name="servicio" required data-mensaje="Elige qué necesita tu coche.">
+                      <option value="">Elige un servicio</option>
+                      <option value="mantenimiento">Mantenimiento</option>
+                      <option value="frenos">Frenos</option>
+                      <option value="neumaticos">Neumáticos</option>
+                      <option value="itv">Preparación de la ITV</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="taller-codigo">Código de descuento <span class="texto-secundario fw-normal">(opcional)</span></label>
+                    <input class="form-control campo" type="text" id="taller-codigo" name="codigo" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="taller-codigo-ayuda">
+                    <p class="campo-ayuda" id="taller-codigo-ayuda">Si nos has comprado un coche, escribe NOCTUA10.</p>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="taller-privacidad" name="privacidad" required data-mensaje="Para pedir la cita tienes que aceptar la política de privacidad.">
+                      <label class="form-check-label" for="taller-privacidad">He leído y acepto la <a href="privacidad.html">política de privacidad</a>.</label>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <button class="boton boton--principal" type="submit">Pedir cita</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE DE PÁGINA (igual en todas las páginas) ============ -->
+  <footer class="pie">
+    <div class="container-xxl">
+      <div class="pie__llamada">
+        <h2>El coche de tus sueños, por días.</h2>
+        <a class="boton boton--principal" href="contacto.html?motivo=alquiler">Alquilar un coche</a>
+      </div>
+
+      <div class="row gx-4 gy-5">
+        <div class="col-12 col-lg-4">
+          <a class="pie__logo" href="index.html">
+            <img src="img/marca/noctua-logo.svg" alt="Noctua Automóviles, ir a la página de inicio" width="344" height="72" loading="lazy">
+          </a>
+          <!-- En el móvil se oculta (d-none d-md-block): repite casi palabra por palabra el texto de la portada -->
+          <p class="mb-0 d-none d-md-block">Deportivos y coches de lujo, nuevos, seminuevos y clásicos, seleccionados uno a uno en Madrid desde 2012.</p>
+
+          <!-- Solo en el móvil (d-md-none): lo que más se busca en el pie, siempre a la
+               vista y a un toque. En tablet y escritorio está en Visítanos y Contacto. -->
+          <div class="pie__rapido d-md-none">
+            <a class="boton boton--claro" href="tel:+34915764320">Llamar</a>
+            <a class="boton boton--claro" href="contacto.html#como-llegar">Cómo llegar</a>
+          </div>
+          <ul class="pie__redes d-md-none" aria-label="Redes sociales">
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+
+        <!-- Cada columna: en el móvil, un acordeón. El título es un botón que abre y
+             cierra su panel (NoctuaPlegable, en js/main.js); aria-expanded dice si está
+             abierto y aria-controls, qué panel abre. En tablet y escritorio el botón se
+             oculta, se ve el título como texto y el panel está siempre abierto. -->
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-explora" data-plegable>Explora</button>
+            <span class="d-none d-md-inline">Explora</span>
+          </h2>
+          <div class="pie__panel" id="pie-explora">
+            <ul class="pie__lista">
+              <li><a href="catalogo.html">Catálogo</a></li>
+              <li><a href="comparador.html">Comparador</a></li>
+              <li><a href="servicios.html">Servicios</a></li>
+              <li><a href="novedades.html">Novedades</a></li>
+              <li><a href="nosotros.html">Nosotros</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-visitanos" data-plegable>Visítanos</button>
+            <span class="d-none d-md-inline">Visítanos</span>
+          </h2>
+          <div class="pie__panel" id="pie-visitanos">
+            <address class="pie__lista">
+              Calle de Jorge Juan,&nbsp;47<br>
+              28001 Madrid
+            </address>
+            <ul class="pie__lista mt-2">
+              <li><a href="contacto.html#como-llegar">Cómo llegar</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-horario" data-plegable>Horario</button>
+            <span class="d-none d-md-inline">Horario</span>
+          </h2>
+          <div class="pie__panel" id="pie-horario">
+            <ul class="pie__lista">
+              <li>Lunes a viernes<br>10:00 a 20:00</li>
+              <li>Sábados<br>10:00 a 14:00</li>
+              <li>Domingos, con cita previa</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3 col-lg-2 pie__grupo">
+          <h2 class="pie__titulo">
+            <button class="pie__desplegar con-flecha d-md-none" type="button" aria-expanded="false" aria-controls="pie-contacto" data-plegable>Contacto</button>
+            <span class="d-none d-md-inline">Contacto</span>
+          </h2>
+          <div class="pie__panel" id="pie-contacto">
+            <!-- El teléfono y las redes, en el móvil, ya están arriba (pie__rapido y pie__redes):
+                 aquí solo se muestran desde tablet (d-none d-md-block) para no repetirlos -->
+            <ul class="pie__lista">
+              <li class="d-none d-md-block"><a href="tel:+34915764320">+34 915 76 43 20</a></li>
+              <li><a href="mailto:hola@noctuaautomoviles.es">hola@<wbr>noctuaautomoviles.es</a></li>
+              <li class="d-none d-md-block"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+              <li class="d-none d-md-block"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></li>
+              <li class="d-none d-md-block"><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="pie__legal">
+        <p class="mb-0">© <span id="anio-actual">2026</span> Noctua Automóviles, S. L.</p>
+        <ul>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad y cookies</a></li>
+        </ul>
+        <p class="pie__academico">Proyecto académico – Ingeniería Web I, UAX</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts al final del body: el HTML ya está construido cuando se ejecutan -->
+  <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/formularios.js"></script>
+  <script src="js/servicios.js"></script>
+</body>
+</html>

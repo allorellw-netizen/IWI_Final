@@ -22,6 +22,7 @@
    16. Nosotros, contacto y textos legales
    16 bis. Línea temporal de Nosotros
    16 ter. Opiniones de clientes (estrellas, resumen y tarjetas)
+   16 quater. Servicios (calculadora, taller asociado y tarjetas)
    17. Pie de página
    18. Carrusel deslizable (móvil y tablet)
    19. Plegables (acordeones y "Ver más")
@@ -668,19 +669,24 @@ code {
   }
 }
 
-/* Portátiles pequeños (992 a 1199 px): apretamos un poco el menú para que quepa */
+/* Portátiles pequeños (992 a 1199 px): apretamos un poco el menú para que quepa.
+   Con "Servicios" (7 enlaces), a 992 px "Inicio" quedaba pegado al logo: se
+   reducen los huecos entre enlaces y el relleno del botón, sin quitar nada. */
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .marca img {
     height: 34px;
   }
   .navegacion {
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
   .navegacion__lista {
-    gap: 1.2rem;
+    gap: 0.9rem;
   }
   .navegacion__enlace {
     font-size: 0.9rem;
+  }
+  .navegacion__pie .boton {
+    padding-inline: 1.1rem;
   }
 }
 
@@ -2861,6 +2867,10 @@ textarea.campo {
 .contacto__lista a {
   color: var(--tinta);
 }
+/* "¿Mantenimiento? Pide cita…", separado del botón del mapa */
+.contacto__taller {
+  margin: 1.75rem 0 0;
+}
 
 /* Ayuda bajo un campo (p. ej. el contador de caracteres del mensaje) */
 .campo-ayuda {
@@ -3393,6 +3403,229 @@ textarea.campo {
   align-self: flex-start;
   margin-top: 0.5rem;
   font-size: var(--t-pequeno);
+}
+
+
+/* 16 quater. SERVICIOS =====================================================
+   Índice de la página, calculadora de financiación, tarjetas de alquiler,
+   recompra y entrega a domicilio, código de descuento del taller, las
+   tarjetas "Nuestros servicios" del inicio y las dos líneas de la ficha.
+   Reutilizan .tarjeta-formulario, .reserva__condiciones, .deslizador,
+   .contacto__direccion y .aviso-academico. */
+
+/* Índice: un enlace a cada apartado, en forma de píldora (44 px de alto) */
+.indice-servicios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.indice-servicios a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--niebla);
+  border-radius: var(--radio-pildora);
+  background: var(--blanco);
+  color: var(--tinta);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.25s var(--curva);
+}
+.indice-servicios a:hover {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+/* Las anclas no quedan bajo la cabecera fija (como "Cómo llegar") */
+#financiacion, #alquiler, #recompra, #domicilio, #taller, #opiniones {
+  scroll-margin-top: calc(var(--altura-cabecera) + 1rem);
+}
+
+/* Calculadora: cada deslizador con su etiqueta a la izquierda y el valor a la derecha */
+.calculadora__etiqueta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.calculadora__etiqueta output {
+  font-size: 1.05rem;
+}
+/* El resultado, en tinta: es lo más importante de la caja */
+.calculadora__resultado {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: var(--blanco);
+}
+.calculadora__cuota {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  max-width: none;
+  margin: 0 0 1rem;
+}
+.calculadora__cuota-etiqueta {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 600;
+}
+.calculadora__cuota strong {
+  color: var(--naranja);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  line-height: 1.1;
+}
+.calculadora__datos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+@media (min-width: 576px) {
+  .calculadora__datos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.calculadora__datos dt {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: var(--t-pequeno);
+  font-weight: 600;
+}
+.calculadora__datos dd {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.calculadora__nota {
+  margin: 0.75rem 0 1.25rem;
+  color: var(--gris);
+  font-size: var(--t-pequeno);
+}
+
+/* Tarjetas de alquiler, recompra y entrega a domicilio (sobre fondo blanco, en papel) */
+.servicio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  border-radius: var(--radio);
+  background: var(--papel);
+}
+.servicio__titulo {
+  margin-bottom: 1rem;
+  font-size: var(--t-h3);
+}
+.servicio .reserva__condiciones {
+  margin-bottom: 1rem;
+}
+.servicio__texto {
+  color: var(--gris);
+}
+/* El enlace, siempre abajo: en una fila, los tres quedan a la misma altura */
+.servicio__enlace {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* Código de descuento, como una etiqueta recortada con borde discontinuo */
+.codigo-descuento {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 2px dashed var(--naranja);
+  border-radius: 8px;
+  background: var(--blanco);
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+}
+.codigo-descuento--aplicado {
+  font-family: var(--fuente-titulo);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+/* Inicio: "Nuestros servicios". Toda la tarjeta es un enlace, como la tarjeta
+   de coche: el enlace del título se estira (::after) sobre toda la tarjeta. */
+.servicios-inicio {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+.tarjeta-servicio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+  border-top: 4px solid var(--naranja);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  box-shadow: 0 1px 2px rgba(18, 20, 26, 0.06), 0 8px 24px rgba(18, 20, 26, 0.06);
+  transition: transform 0.4s var(--curva);
+}
+.tarjeta-servicio h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.25rem;
+}
+.tarjeta-servicio__enlace {
+  color: inherit;
+  text-decoration: none;
+}
+.tarjeta-servicio__enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tarjeta-servicio__enlace:focus-visible {
+  outline: none;
+}
+.tarjeta-servicio:has(.tarjeta-servicio__enlace:focus-visible) {
+  outline: 3px solid var(--naranja);
+  outline-offset: 3px;
+}
+.tarjeta-servicio p {
+  margin-bottom: 1rem;
+  color: var(--gris);
+  font-size: 0.95rem;
+}
+/* "Calcular mi cuota": solo decorativo (aria-hidden), el enlace es el título */
+.tarjeta-servicio__mas {
+  margin-top: auto;
+  color: var(--naranja-texto);
+  font-size: var(--t-pequeno);
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .tarjeta-servicio:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Ficha de coche: "Financiación: desde…" y "Al comprarlo: 10 %…" */
+.ficha__financiacion,
+.ficha__taller {
+  margin: -0.75rem 0 1.25rem;
+  color: var(--gris);
+  font-size: var(--t-pequeno);
+}
+.ficha__financiacion a,
+.ficha__taller a {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.ficha__financiacion + .ficha__taller {
+  margin-top: -1rem;
+}
+/* "Taller Mochuelo" y "desde 3879 €/mes" no se parten en dos líneas */
+.ficha__financiacion a,
+.ficha__taller a {
+  white-space: nowrap;
 }
 
 

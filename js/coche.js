@@ -92,6 +92,12 @@ $(function () {
     $('#coche-resumen').text(coche.resumen);
     $('#enlace-comparar').attr('href', 'comparador.html?coches=' + encodeURIComponent(coche.id));
 
+    // "Financiación: desde 3879 €/mes", con la entrada y el plazo por defecto de la calculadora
+    const condiciones = NoctuaDatos.FINANCIACION;
+    $('#coche-cuota').text(NoctuaDatos.formatearPrecio(NoctuaDatos.calcularCuota(coche.precio, condiciones.entrada, condiciones.plazo).cuota));
+    // El enlace abre la calculadora con este coche ya elegido
+    $('#enlace-financiacion').attr('href', 'servicios.html?coche=' + encodeURIComponent(coche.id) + '#financiacion');
+
     // Datos rápidos bajo los botones
     rellenarLista($('#datos-rapidos'), [
       ['Año', coche.anio],
@@ -303,25 +309,11 @@ $(function () {
 
   /* 6. ALQUILER POR DÍAS ----------------------------------------------------- */
 
-  // Fecha local en formato ISO ("2026-12-10"). toISOString() no sirve: usa la hora UTC
-  // y, cerca de medianoche, daría el día anterior o el siguiente.
-  function fechaIso(fecha) {
-    const dosCifras = function (n) { return (n < 10 ? '0' : '') + n; };
-    return fecha.getFullYear() + '-' + dosCifras(fecha.getMonth() + 1) + '-' + dosCifras(fecha.getDate());
-  }
-
-  // "2026-12-10" → objeto Date a las 00:00 de ese día (hora local)
-  function aFecha(iso) {
-    const partes = iso.split('-').map(Number);
-    return new Date(partes[0], partes[1] - 1, partes[2]);
-  }
-
-  // Suma días a una fecha ISO y devuelve otra fecha ISO ("2026-12-10" + 3 → "2026-12-13")
-  function sumarDias(iso, dias) {
-    const fecha = aFecha(iso);
-    fecha.setDate(fecha.getDate() + dias);
-    return fechaIso(fecha);
-  }
+  /* Las funciones de fechas locales están en js/datos.js, porque también las
+     usa el formulario del taller (Servicios). Aquí les damos un nombre corto. */
+  const fechaIso = NoctuaDatos.fechaIso;   // Date → "2026-12-10" (hora local, no UTC)
+  const aFecha = NoctuaDatos.aFecha;       // "2026-12-10" → Date
+  const sumarDias = NoctuaDatos.sumarDias; // "2026-12-10" + 3 → "2026-12-13"
 
   /* Días de alquiler entre la recogida y la devolución (del 10 al 13 = 3 días).
      Se redondea porque, con el cambio de hora, un día puede durar 23 o 25 horas. */

@@ -344,6 +344,69 @@ const NoctuaDatos = (function () {
     return $tarjeta;
   }
 
+  /* ---------- Fechas locales (las usan la ficha y Servicios) ---------- */
+
+  // Fecha local en formato ISO ("2026-12-10"). toISOString() no sirve: usa la hora UTC
+  // y, cerca de medianoche, daría el día anterior o el siguiente.
+  function fechaIso(fecha) {
+    const dosCifras = function (n) { return (n < 10 ? '0' : '') + n; };
+    return fecha.getFullYear() + '-' + dosCifras(fecha.getMonth() + 1) + '-' + dosCifras(fecha.getDate());
+  }
+
+  // "2026-12-10" → objeto Date a las 00:00 de ese día (hora local)
+  function aFecha(iso) {
+    const partes = iso.split('-').map(Number);
+    return new Date(partes[0], partes[1] - 1, partes[2]);
+  }
+
+  // Suma días a una fecha ISO y devuelve otra fecha ISO ("2026-12-10" + 3 → "2026-12-13")
+  function sumarDias(iso, dias) {
+    const fecha = aFecha(iso);
+    fecha.setDate(fecha.getDate() + dias);
+    return fechaIso(fecha);
+  }
+
+
+  /* ---------- Financiación (la usan Servicios y la ficha) ---------- */
+
+  /* Condiciones de la calculadora. Están aquí, en un solo sitio, para que la
+     página de Servicios y la línea "Financiación: desde…" de la ficha den
+     siempre la misma cuota. El TIN es inventado (proyecto académico). */
+  const FINANCIACION = {
+    tin: 6.99,          // tipo de interés nominal anual, en %
+    entrada: 20,        // entrada por defecto, en % del precio
+    entradaMaxima: 50,
+    plazo: 60,          // plazo por defecto, en meses
+    plazoMinimo: 24,
+    plazoMaximo: 96
+  };
+
+  /* Cuota mensual con el sistema francés (cuotas iguales todos los meses):
+
+         cuota = C · i / (1 − (1 + i)^−n)
+
+     C = importe financiado (precio − entrada)
+     i = interés de cada mes: el TIN anual en tanto por uno, entre 12
+         (6,99 % → 0,0699 / 12 = 0,005825)
+     n = número de meses
+     Cada cuota paga los intereses del mes sobre lo que aún se debe y el resto
+     devuelve una parte del préstamo; la fórmula calcula la cuota fija con la
+     que, al final de los n meses, la deuda queda exactamente en 0.
+     La cuota se redondea al euro, y el total a pagar se calcula con esa
+     cuota redondeada, para que cuadre con lo que se ve en pantalla. */
+  function calcularCuota(precio, entradaPorcentaje, meses) {
+    const entrada = Math.round(precio * entradaPorcentaje / 100);
+    const financiado = precio - entrada;
+    const i = FINANCIACION.tin / 100 / 12;
+    const cuota = Math.round(financiado * i / (1 - Math.pow(1 + i, -meses)));
+    return {
+      entrada: entrada,
+      financiado: financiado,
+      cuota: cuota,
+      total: entrada + cuota * meses // lo que se paga en total: la entrada y todas las cuotas
+    };
+  }
+
   // Lo que el resto de archivos pueden usar
   return {
     base: BASE,
@@ -363,6 +426,11 @@ const NoctuaDatos = (function () {
     crearTarjetaNoticia: crearTarjetaNoticia,
     crearEstrellas: crearEstrellas,
     resumirResenas: resumirResenas,
-    crearTarjetaResena: crearTarjetaResena
+    crearTarjetaResena: crearTarjetaResena,
+    fechaIso: fechaIso,
+    aFecha: aFecha,
+    sumarDias: sumarDias,
+    FINANCIACION: FINANCIACION,
+    calcularCuota: calcularCuota
   };
 })();

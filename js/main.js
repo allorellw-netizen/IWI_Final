@@ -506,7 +506,7 @@ $(function () {
 
   /* 10. BOTÓN "VOLVER ARRIBA" (móvil y tablet) --------------------------------
      Aparece cuando se han bajado más de dos pantallas: antes no hace falta.
-     Se crea aquí para no repetirlo en las 11 páginas. Las clases d-lg-none
+     Se crea aquí para no repetirlo en las 12 páginas. Las clases d-lg-none
      lo ocultan en escritorio, donde la página no cambia.
      Se muestra y oculta con una clase (el CSS anima opacity y transform). */
   const $arriba = $('<button type="button" class="volver-arriba d-lg-none" aria-label="Volver arriba"></button>')

@@ -1,6 +1,7 @@
 /* ==========================================================================
    Noctua Automóviles · Validación de formularios (jQuery)
-   La usan el alquiler (ficha de coche) y el formulario de contacto.
+   La usan el alquiler (ficha de coche), el formulario de contacto y la cita
+   en el taller asociado (Servicios).
 
    Cómo se usa:
      NoctuaFormularios.preparar($('#mi-formulario'), {
@@ -12,6 +13,7 @@
      required                 obligatorio (en una casilla: que esté marcada)
      type="email"             correo con formato válido
      data-validar="telefono"  teléfono español de 9 cifras (con o sin +34)
+     data-validar="matricula" matrícula española actual (1234 BCD)
      minlength                número mínimo de caracteres
      type="date" con min/max  fecha dentro del intervalo
 
@@ -30,6 +32,13 @@ const NoctuaFormularios = (function () {
   /* Teléfono español: 9 cifras que empiezan por 6, 7, 8 o 9, con el prefijo
      +34 o 0034 opcional. Antes quitamos espacios, puntos y guiones. */
   const PATRON_TELEFONO = /^(\+34|0034)?[6-9]\d{8}$/;
+
+  /* Matrícula española actual (desde el año 2000): 4 cifras y 3 letras, por
+     ejemplo 1234 BCD. Las letras son solo consonantes: no se usan las vocales
+     ni la Ñ ni la Q (se confunden con otras letras o con números). Entre las
+     cifras y las letras se acepta un espacio, un guion o nada. Antes de
+     comprobarla se pasa a mayúsculas: "1234 bcd" también vale. */
+  const PATRON_MATRICULA = /^\d{4}[ -]?[BCDFGHJKLMNPRSTVWXYZ]{3}$/;
 
   // Devuelve el mensaje de error de un campo, o '' si es correcto
   function comprobar($campo, validarExtra) {
@@ -62,6 +71,9 @@ const NoctuaFormularios = (function () {
     }
     if ($campo.data('validar') === 'telefono' && !PATRON_TELEFONO.test(valor.replace(/[\s.-]/g, ''))) {
       return 'Escribe un teléfono de 9 cifras, por ejemplo 612 345 678.';
+    }
+    if ($campo.data('validar') === 'matricula' && !PATRON_MATRICULA.test(valor.toUpperCase())) {
+      return 'Escribe la matrícula con 4 cifras y 3 consonantes, por ejemplo 1234 BCD.';
     }
     /* Las fechas de un input date llegan como "2026-12-10": se comparan bien como texto.
        Miramos el atributo del HTML y no campo.type: un navegador sin calendario

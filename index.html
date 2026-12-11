@@ -52,6 +52,7 @@
           <li><a class="navegacion__enlace" href="index.html">Inicio</a></li>
           <li><a class="navegacion__enlace" href="catalogo.html">Catálogo</a></li>
           <li><a class="navegacion__enlace" href="comparador.html">Comparador</a></li>
+          <li><a class="navegacion__enlace" href="servicios.html">Servicios</a></li>
           <li><a class="navegacion__enlace" href="novedades.html">Novedades</a></li>
           <li><a class="navegacion__enlace" href="nosotros.html">Nosotros</a></li>
           <li><a class="navegacion__enlace" href="contacto.html">Contacto</a></li>
@@ -202,6 +203,51 @@
       </div>
     </section>
 
+    <!-- NUESTROS SERVICIOS: cuatro tarjetas que llevan a cada apartado de servicios.html.
+         La entrega a domicilio no tiene tarjeta: ya es el paso 03 de "Cómo trabajamos".
+         En móvil y tablet, carrusel (como los destacados). -->
+    <section class="seccion" aria-labelledby="titulo-servicios">
+      <div class="container-xxl">
+        <div class="titular-seccion" data-animar>
+          <div>
+            <p class="antetitulo">Servicios</p>
+            <h2 class="mb-0" id="titulo-servicios">Nuestros servicios</h2>
+          </div>
+          <a class="enlace-linea" href="servicios.html">Ver todos los servicios</a>
+        </div>
+        <ul class="row g-4 carrusel servicios-inicio" aria-label="Lista de servicios">
+          <li class="col-12 col-md-6 col-lg-3" data-animar>
+            <div class="tarjeta-servicio">
+              <h3><a class="tarjeta-servicio__enlace" href="servicios.html#financiacion">Financiación</a></h3>
+              <p>Calcula tu cuota al momento, con entrada desde el 0 % y hasta 96 meses.</p>
+              <span class="tarjeta-servicio__mas" aria-hidden="true">Calcular mi cuota</span>
+            </div>
+          </li>
+          <li class="col-12 col-md-6 col-lg-3" data-animar>
+            <div class="tarjeta-servicio">
+              <h3><a class="tarjeta-servicio__enlace" href="servicios.html#alquiler">Alquiler por días</a></h3>
+              <p>Cualquier coche de la exposición, de 1 a 30 días, con seguro y 200 km al día.</p>
+              <span class="tarjeta-servicio__mas" aria-hidden="true">Ver las condiciones</span>
+            </div>
+          </li>
+          <li class="col-12 col-md-6 col-lg-3" data-animar>
+            <div class="tarjeta-servicio">
+              <h3><a class="tarjeta-servicio__enlace" href="servicios.html#recompra">Recompra</a></h3>
+              <p>Tasamos tu coche y te lo compramos, o lo dejas como parte del pago.</p>
+              <span class="tarjeta-servicio__mas" aria-hidden="true">Pedir una tasación</span>
+            </div>
+          </li>
+          <li class="col-12 col-md-6 col-lg-3" data-animar>
+            <div class="tarjeta-servicio">
+              <h3><a class="tarjeta-servicio__enlace" href="servicios.html#taller">Taller asociado</a></h3>
+              <p>Un 10 % de descuento en el mantenimiento de tu coche para clientes de Noctua.</p>
+              <span class="tarjeta-servicio__mas" aria-hidden="true">Pedir cita</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <!-- OPINIONES: la media de data/resenas.json y tres reseñas destacadas
          (la más reciente de 5 estrellas de cada servicio). Las crea js/inicio.js. -->
     <section class="seccion seccion--blanca" aria-labelledby="titulo-opiniones">
@@ -280,6 +326,7 @@
             <ul class="pie__lista">
               <li><a href="catalogo.html">Catálogo</a></li>
               <li><a href="comparador.html">Comparador</a></li>
+              <li><a href="servicios.html">Servicios</a></li>
               <li><a href="novedades.html">Novedades</a></li>
               <li><a href="nosotros.html">Nosotros</a></li>
             </ul>
