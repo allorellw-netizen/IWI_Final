@@ -3,18 +3,19 @@
     "id": "llegan-clasicos-japoneses",
     "fecha": "2026-12-05",
     "categoria": "Llegadas",
-    "titulo": "Llegan a Noctua seis clásicos japoneses de los años noventa",
-    "resumen": "Skyline GT-R, Supra, RX-7, NSX, Lancer Evolution y 300ZX: seis deportivos traídos de Japón que ya puedes ver, comprar o alquilar.",
+    "titulo": "Llegan a Noctua tres clásicos japoneses de los años noventa",
+    "resumen": "Skyline GT-R, Supra y RX-7: tres deportivos traídos de Japón que ya puedes ver, comprar o alquilar.",
     "autor": "Diego Sanz",
     "imagen": {
-      "archivo": "img/coches/nissan-skyline-gt-r-r34/1",
+      "archivo": "img/noticias/llegan-clasicos-japoneses",
       "alt": "Nissan Skyline GT-R R34 gris oscuro aparcado bajo un cielo azul",
       "autor": "@madeditz1980",
-      "enlace": "https://unsplash.com/photos/OBYQ-8AnqDI"
+      "enlace": "https://unsplash.com/photos/OBYQ-8AnqDI",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": "nissan-skyline-gt-r-r34",
     "contenido": [
-      "Nuestra exposición de la calle de Jorge Juan estrena una sección nueva: los clásicos japoneses. Hemos traído de Japón seis deportivos de los años noventa, la época en la que Nissan, Toyota, Mazda, Honda y Mitsubishi construyeron algunos de los coches más queridos por los aficionados.",
+      "Nuestra exposición de la calle de Jorge Juan estrena una sección nueva: los clásicos japoneses. Hemos traído de Japón tres deportivos de los años noventa, la época en la que Nissan, Toyota y Mazda construyeron algunos de los coches más queridos por los aficionados: el Skyline GT-R (R34), el Supra RZ (A80) y el RX-7 Type RS (FD).",
       "Todos comparten una curiosidad: en su ficha anuncian 280 CV. Los fabricantes japoneses tenían entonces un pacto para no declarar más potencia, aunque muchos de estos motores rendían bastante más. Cada unidad conserva su volante a la derecha, está matriculada en España y ha pasado una revisión completa en nuestro taller.",
       "Los encontrarás en el catálogo con el nuevo filtro «Clásico». Y si quieres saber qué se siente al volante de un Skyline GT-R antes de decidirte, también puedes alquilarlo por días."
     ]
@@ -27,10 +28,11 @@
     "resumen": "La primera unidad del 296 GTB que exponemos en Madrid ya está en nuestra sala, con una combinación de colores única.",
     "autor": "Lucía Ferrer",
     "imagen": {
-      "archivo": "img/coches/ferrari-296-gtb/1",
+      "archivo": "img/noticias/llega-ferrari-296-gtb-verde",
       "alt": "Ferrari 296 GTB verde con una franja blanca",
       "autor": "@nurlanisazade",
-      "enlace": "https://unsplash.com/photos/NdD6o3LPTYY"
+      "enlace": "https://unsplash.com/photos/NdD6o3LPTYY",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": "ferrari-296-gtb",
     "contenido": [
@@ -50,7 +52,8 @@
       "archivo": "img/noticias/concentracion",
       "alt": "Fila de deportivos rojos aparcados durante una concentración",
       "autor": "@anewevisual",
-      "enlace": "https://unsplash.com/photos/xuyESt8KM8g"
+      "enlace": "https://unsplash.com/photos/xuyESt8KM8g",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": null,
     "contenido": [
@@ -67,10 +70,11 @@
     "resumen": "Un cliente de Valencia recibió en su casa el GT3 que encargó hace un año, con una configuración muy poco habitual.",
     "autor": "Diego Sanz",
     "imagen": {
-      "archivo": "img/coches/porsche-911-gt3/3",
+      "archivo": "img/noticias/entrega-porsche-911-gt3-verde",
       "alt": "Porsche 911 GT3 verde oscuro con llantas doradas",
       "autor": "@rm_reins",
-      "enlace": "https://unsplash.com/photos/KGXraiX_Ih8"
+      "enlace": "https://unsplash.com/photos/KGXraiX_Ih8",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": "porsche-911-gt3",
     "contenido": [
@@ -87,10 +91,11 @@
     "resumen": "Desde hoy puedes llevarte cualquier coche de nuestra exposición de uno a treinta días. Lo estrenamos con un Lamborghini Urus S.",
     "autor": "Lucía Ferrer",
     "imagen": {
-      "archivo": "img/coches/lamborghini-urus-s/2",
+      "archivo": "img/noticias/alquiler-por-dias-urus-s",
       "alt": "Lamborghini Urus en una carretera rural al atardecer",
       "autor": "@autotraderuk",
-      "enlace": "https://unsplash.com/photos/ADbmV6n5hIE"
+      "enlace": "https://unsplash.com/photos/ADbmV6n5hIE",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": "lamborghini-urus-s",
     "contenido": [
@@ -107,10 +112,11 @@
     "resumen": "Llevamos tu coche hasta tu casa en un camión cerrado, asegurado y con un técnico que te lo explica todo.",
     "autor": "Marta Ortiz",
     "imagen": {
-      "archivo": "img/coches/audi-r8-v10-performance/2",
+      "archivo": "img/noticias/nuevo-servicio-entrega-domicilio",
       "alt": "Audi R8 plateado circulando por una carretera",
       "autor": "@tyler_clemmensen",
-      "enlace": "https://unsplash.com/photos/TRKMvwNypQs"
+      "enlace": "https://unsplash.com/photos/TRKMvwNypQs",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": null,
     "contenido": [
@@ -127,10 +133,11 @@
     "resumen": "Veinte coches y una noche de octubre: así fue nuestra primera ruta nocturna para clientes.",
     "autor": "Álvaro Méndez",
     "imagen": {
-      "archivo": "img/coches/mclaren-720s/4",
+      "archivo": "img/noticias/ruta-nocturna-sierra-madrid",
       "alt": "McLaren negro con las puertas abiertas entre árboles",
       "autor": "@philip_blank",
-      "enlace": "https://unsplash.com/photos/sOKa1R8dXpU"
+      "enlace": "https://unsplash.com/photos/sOKa1R8dXpU",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": null,
     "contenido": [
@@ -147,10 +154,11 @@
     "resumen": "Tres niños, un perro y 630 CV: entregamos un RS 6 Avant performance en azul Ascari.",
     "autor": "Lucía Ferrer",
     "imagen": {
-      "archivo": "img/coches/audi-rs6-avant-performance/1",
+      "archivo": "img/noticias/entrega-audi-rs6-avant-familia",
       "alt": "Audi RS 6 Avant azul oscuro aparcado al aire libre",
       "autor": "@_willpic",
-      "enlace": "https://unsplash.com/photos/db7i-Lusoao"
+      "enlace": "https://unsplash.com/photos/db7i-Lusoao",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": "audi-rs6-avant-performance",
     "contenido": [
@@ -167,10 +175,11 @@
     "resumen": "Audi ya no fabrica el R8. En nuestra exposición queda una de las últimas unidades con motor V10.",
     "autor": "Diego Sanz",
     "imagen": {
-      "archivo": "img/coches/audi-r8-v10-performance/1",
+      "archivo": "img/noticias/despedida-audi-r8",
       "alt": "Audi R8 gris mate en una carretera de montaña",
       "autor": "@tyler_clemmensen",
-      "enlace": "https://unsplash.com/photos/d1Jum1vVLew"
+      "enlace": "https://unsplash.com/photos/d1Jum1vVLew",
+      "banco": "Unsplash"
     },
     "cocheRelacionado": "audi-r8-v10-performance",
     "contenido": [

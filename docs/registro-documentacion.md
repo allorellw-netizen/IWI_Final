@@ -56,7 +56,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `catalogo.html` se generó a partir de `index.html` | La cabecera, el menú y el pie se copiaron con un script, así que son idénticos. En el catálogo, la cabecera lleva `data-siempre-solida` porque no hay foto de portada. |
 | Una sola página `coche.html` para todos los coches (fase 5) | Lee el `id` de la dirección con `URLSearchParams`, busca el coche en el JSON con `$.grep` y rellena la página. Para añadir un coche basta con añadirlo al JSON. El título de la pestaña y la descripción para buscadores también cambian con cada coche. |
 | Si el `id` no existe (o no hay `id`), se va a `404.html` con `location.replace` | `replace` sustituye la dirección en el historial: al pulsar "Atrás" en la 404 no se vuelve a la ficha rota. La 404 se adelantó de la fase 8 porque la ficha la necesita; GitHub Pages también la muestra sola para cualquier dirección que no exista. |
-| Galería y selector de color comparten la misma foto grande | Al pulsar una miniatura o una flecha, se marca el color de esa foto; al elegir un color, se muestra su primera foto. Las fotos sin color (p. ej. una vista trasera) dejan marcado el color anterior. |
+| Galería con flechas, contador, miniaturas y teclado | Al pulsar una miniatura o una flecha, o con las flechas del teclado, cambia la foto grande y se actualizan el contador ("2 / 4") y el crédito de la foto. Hasta diciembre de 2026 había también un selector de color; se quitó (ver "Sin selector de color", más abajo). |
 | Cambio de foto con un fundido de jQuery (`fadeTo`) | Baja la opacidad, cambia `src`, `srcset` y `alt`, y la vuelve a subir cuando la foto nueva ha cargado (evento `load`). Si ya estaba en la caché, sube enseguida. Solo anima la opacidad. |
 | La foto grande de la ficha no lleva carga diferida | Es lo primero que se ve, así que lleva `loading="eager"` y `fetchpriority="high"`; las miniaturas y las fotos de la historia sí llevan `loading="lazy"`. |
 | Contadores con `.animate()` de jQuery sobre un objeto normal | `.animate()` no solo anima estilos: anima la propiedad `valor` de `{ valor: 0 }` y, en cada paso (`step`), se escribe el número redondeado con el formato de la RAE. Empiezan cuando la sección entra en la pantalla (`IntersectionObserver`) y solo una vez. |
@@ -101,10 +101,10 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Un `h2` oculto antes de las rejillas de tarjetas | La auditoría de accesibilidad (axe-core) avisó de que en Novedades, y en el catálogo en móvil, se pasaba del `h1` al `h3` de las tarjetas. Ahora hay un `h2` con la clase `visually-hidden` ("Coches en venta" y "Noticias") que solo leen los lectores de pantalla, y cada sección se etiqueta con él (`aria-labelledby`). |
 | La fecha de la reserva se comprueba aunque el navegador no tenga calendario | Un navegador sin selector de fecha convierte `<input type="date">` en un campo de texto. `formularios.js` miraba el tipo que daba el navegador (`campo.type`), así que en ese caso no comprobaba la fecha y se podía pedir una cita para un día pasado. Ahora mira el atributo del HTML (`$campo.attr('type')`) y, además, que la fecha tenga el formato año-mes-día ("Escribe la fecha como año-mes-día, por ejemplo 2026-12-12."). Lo detectó la prueba en WebKit (el motor de Safari) para Windows, que no tiene calendario; el Safari actual sí lo tiene. |
 | Más textos revisados | La descripción del catálogo para buscadores nombraba solo las 6 marcas del principio (ahora "Porsche, Ferrari, Lamborghini, McLaren, Aston Martin, Bentley y más"), y en Contacto dos datos empezaban en minúscula ("Con cita previa" y "Plazas para clientes…"). |
-| Seis clásicos japoneses y el estado «Clásico» | Se añadieron seis deportivos japoneses de los noventa importados de Japón: Nissan Skyline GT-R (R34), Toyota Supra RZ (A80), Mazda RX-7 Type RS (FD), Honda NSX (NA1), Mitsubishi Lancer Evolution VI GSR y Nissan 300ZX Twin Turbo (Z32). Cambian el carácter del catálogo (más asequible y con historia) sin salir del estilo de la casa. Llevan un valor nuevo en `estado`, "Clásico". Como en la ampliación a 20 coches, el catálogo, los filtros de marca y tipo, las fichas, el comparador y el formulario de contacto se adaptaron solos. A mano solo se añadieron la pastilla "Clásico" en el filtro de estado (las pastillas de estado están escritas en el HTML), las cinco marcas nuevas en la fila de marcas del inicio y "clásicos" en los textos que describen la oferta (entradilla y descripción del catálogo, y el pie de todas las páginas). `catalogo.html?estado=Clásico` abre el catálogo ya filtrado. |
-| Cifras de la versión japonesa | Son unidades del mercado japonés, así que la ficha da sus cifras: todas anuncian 280 CV por el acuerdo entre fabricantes japoneses de la época, y la velocidad máxima es 180 km/h, la del limitador que llevaban de fábrica (las versiones europeas tenían más potencia o velocidad en algunos casos). Por eso los seis tienen la misma potencia y la misma velocidad punta; las historias lo explican. |
+| Seis clásicos japoneses y el estado «Clásico» | Se añadieron seis deportivos japoneses de los noventa importados de Japón: Nissan Skyline GT-R (R34), Toyota Supra RZ (A80), Mazda RX-7 Type RS (FD), Honda NSX (NA1), Mitsubishi Lancer Evolution VI GSR y Nissan 300ZX Twin Turbo (Z32). Cambian el carácter del catálogo (más asequible y con historia) sin salir del estilo de la casa. Llevan un valor nuevo en `estado`, "Clásico". Como en la ampliación a 20 coches, el catálogo, los filtros de marca y tipo, las fichas, el comparador y el formulario de contacto se adaptaron solos. A mano solo se añadieron la pastilla "Clásico" en el filtro de estado (las pastillas de estado están escritas en el HTML), las cinco marcas nuevas en la fila de marcas del inicio y "clásicos" en los textos que describen la oferta (entradilla y descripción del catálogo, y el pie de todas las páginas). `catalogo.html?estado=Clásico` abre el catálogo ya filtrado. En diciembre de 2026 se quitaron tres de ellos (ver "Tres clásicos menos", más abajo): quedan el R34, el Supra y el RX-7. |
+| Cifras de la versión japonesa | Son unidades del mercado japonés, así que la ficha da sus cifras: todas anuncian 280 CV por el acuerdo entre fabricantes japoneses de la época, y la velocidad máxima es 180 km/h, la del limitador que llevaban de fábrica (las versiones europeas tenían más potencia o velocidad en algunos casos). Por eso los clásicos tienen la misma potencia y la misma velocidad punta; las historias lo explican. |
 | Dos versiones distintas de las previstas | El Lancer Evolution previsto era el VI Tommi Mäkinen Edition, pero no había fotos libres que se pudieran confirmar como TME; se puso el Evo VI GSR, con fotos que sí se corresponden. El RX-7 previsto era un Type R de 1996, pero las fuentes no coincidían en su peso; se puso el Type RS de 1999, con todos los datos confirmados en catálogos japoneses. |
-| Los coches parecidos, de la misma época | Con los clásicos, el rival propuesto para el 911 GT3 en el comparador pasó a ser el Skyline R34, porque cuestan casi lo mismo, y la ficha del 911 lo recomendaba. `cochesParecidos` (en `js/datos.js`) mira ahora primero la época: un clásico se compara antes con otros clásicos, y un coche actual con otros actuales; después, como antes, el tipo y el precio. El 911 vuelve a tener al R8 como rival, y el R34 recomienda el Supra, el RX-7 y el 300ZX. Lo detectó la prueba automática del comparador. |
+| Los coches parecidos, de la misma época | Con los clásicos, el rival propuesto para el 911 GT3 en el comparador pasó a ser el Skyline R34, porque cuestan casi lo mismo, y la ficha del 911 lo recomendaba. `cochesParecidos` (en `js/datos.js`) mira ahora primero la época: un clásico se compara antes con otros clásicos, y un coche actual con otros actuales; después, como antes, el tipo y el precio. El 911 vuelve a tener al R8 como rival, y el R34 recomendaba el Supra, el RX-7 y el 300ZX (desde diciembre de 2026, sin el 300ZX, el Supra, el RX-7 y el 911 GT3). Lo detectó la prueba automática del comparador. |
 | Los nombres con guion no se parten (`escribirSinCortes`) | El navegador puede cortar una línea justo después de un guion, y en el título de la ficha y en la tarjeta salía "Skyline GT-" en una línea y "R (R34)" en la siguiente. `NoctuaDatos.escribirSinCortes` (en `js/datos.js`) escribe el modelo palabra a palabra y mete cada palabra con guion en un `<span class="sin-corte">` con `white-space: nowrap`: "GT-R", "RX-7" o "Mercedes-AMG" bajan enteras a la línea siguiente. La usan la tarjeta, el título de la ficha y las cabeceras del comparador. Todo se escribe como texto con `.text()`. Además, el modelo del R34 se acortó a "Skyline GT-R (R34)"; la versión, V-Spec II, se cita en el resumen. |
 | Reseñas en `data/resenas.json` (con su copia `.js`) | Doce reseñas inventadas pero coherentes con la web: fechas de 2025 y 2026 que no contradicen las noticias (nadie habla del alquiler antes del 30 de octubre de 2026 ni de la entrega a otras ciudades antes del 18 de octubre), detalles que ya existen (la fianza de 3000 €, los 200 km al día, la revisión de 150 puntos, el Cars & Coffee, la ruta nocturna por la sierra, la entrega del 911 GT3 en Valencia) y una de 3 estrellas con una crítica constructiva. Cada una tiene `id`, `nombre` (nombre e inicial), `ciudad`, `fecha` ISO, `estrellas` (1 a 5), `servicio` (Compra, Alquiler o Taller), `coche` (id de `coches.json` o `null`) y `texto`. Se cargan como los coches y las noticias: `NoctuaDatos.resenas()`. |
 | Estrellas propias en SVG (`crearEstrellas` en `js/datos.js`) | Inspiradas en el "nivel de búsqueda" de los videojuegos, pero dibujadas por nosotros: una estrella de 5 puntas blanca con contorno negro grueso; las vacías, en gris translúcido. Cada estrella lleva dos trazados iguales (el hueco gris y la luz blanca encima), así que encenderla es solo cambiar la opacidad de la luz. El grupo lleva `role="img"` y `aria-label="Valoración: 4 de 5 estrellas"`, y cada estrella `aria-hidden="true"`: el lector de pantalla lee una frase, no cinco dibujos. |
@@ -134,14 +134,23 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Favoritos en `localStorage` | La lista se guarda en el navegador con la clave `noctua-favoritos`, como texto JSON con los ids de los coches (`["porsche-911-gt3","mazda-rx-7-fd"]`): `localStorage` solo guarda textos, así que se escribe con `JSON.stringify` y se lee con `JSON.parse`. Se eligió `localStorage` porque la web no tiene servidor ni usuarios; porque, a diferencia de `sessionStorage`, no se borra al cerrar la pestaña, y porque, a diferencia de una cookie, no viaja al servidor con cada petición ni caduca sola. Solo se guardan ids, nunca datos personales. Si la lista se queda vacía, se borra la clave: no queda nada en el navegador. |
 | `js/favoritos.js` y el objeto `NoctuaFavoritos` | Archivo propio, cargado en las 12 páginas después de `datos.js`, porque lo usan varias piezas: la tarjeta de coche, la ficha, la cabecera y el catálogo. Ofrece `disponible`, `es(id)`, `total()`, `cambiar(id)` y `crearBoton(coche)`. Cada vez que la lista cambia, repinta los corazones y el contador y lanza el evento `noctua:favoritos` en `document`; el catálogo lo escucha para volver a filtrar. Un solo manejador delegado (`$(document).on('click', '.boton-favorito', …)`) atiende todos los corazones, también los creados después con los datos. |
 | `try/catch` alrededor de `localStorage` | Con las cookies bloqueadas o en algunos modos privados, solo leer `localStorage` ya lanza un error. Al cargar se prueba a escribir y borrar un valor; si falla, `disponible` es `false`: no se crean corazones, se oculta el enlace de la cabecera y el filtro "Solo favoritos", `?favoritos=1` no se tiene en cuenta y el resto de la web funciona igual. Si un valor guardado está roto (no es JSON o no es un array), se trata como lista vacía; los ids repetidos se quitan. |
-| Ids que ya no existen | Si un coche desaparece de `coches.json` (por ejemplo, porque se ha vendido), su id se quita de la lista al cargar cualquier página (`limpiar`), para que el contador y el catálogo digan lo mismo. Los coches solo se piden si hay favoritos. |
+| Ids que ya no existen | Si un coche desaparece de `coches.json` (por ejemplo, porque se ha vendido), su id se quita de la lista al cargar cualquier página (`limpiar`), para que el contador y el catálogo digan lo mismo. Los coches solo se piden si hay favoritos. Desde diciembre de 2026, además, el número de la cabecera no se pinta hasta saber qué coches existen, y una lista que llega de otra pestaña también se limpia (ver "Favoritos de coches quitados", más abajo). |
 | Botón corazón | Un `<button type="button">` con `aria-pressed` ("pulsado" o no) y un `aria-label` que dice qué hará: "Añadir el Porsche 911 GT3 a favoritos" o "Quitar el Porsche 911 GT3 de favoritos". Mide 44 × 44 px (52 en la ficha). En la tarjeta va encima de la foto, arriba a la derecha (a la izquierda en la tarjeta compacta del móvil, donde a la derecha taparía el nombre). No está dentro del enlace de la tarjeta (un botón dentro de un enlace no es HTML válido y abriría la ficha): es su hermano y `z-index: 2` lo pone por encima de la capa `::after` que hace clicable toda la tarjeta. Al guardar, el corazón "late" una vez (`@keyframes latido`, solo `transform: scale`); con "reducir movimiento" no se anima. Guardado, se rellena de naranja. |
 | Corazón en la ficha | Junto a "Comparar con otro", redondo y con contorno, de la altura de los botones (52 px). Lo crea `coche.js` con la misma función. Las tarjetas de "También te puede gustar", los destacados del inicio y la tarjeta de la noticia lo tienen porque salen de `crearTarjetaCoche`. |
 | Contador en la cabecera | Un enlace a `catalogo.html?favoritos=1` al lado de "Alquilar un coche", en las 12 páginas. En escritorio es solo el corazón (44 × 44 px) con el número en una burbuja naranja; su nombre lo da `aria-label="Favoritos: 3 coches"` ("1 coche", "ningún coche"), que se actualiza con cada cambio. Con favoritos, el corazón se rellena del color del texto (tinta o blanco) y no de naranja, porque se fundía con la burbuja. En el menú móvil se lee "Favoritos" con el número. El corazón lo añade el JS, así que sin JavaScript el enlace no se muestra (clase `.js`). |
-| Menú con el corazón | De 992 a 1199 px no cabía: "Alquilar un coche" se queda solo con un icono de llave y `aria-label="Alquilar un coche"` (con texto cabría desde unos 1040 px, pero se aplicó a toda la franja, como se pidió). De 1200 a 1399 px el contenedor aún es fluido y a 1200 px "Inicio" quedaba pegado al logo: solo en esa franja se acercan los enlaces (de 1,9 a 1,5rem) y el hueco antes del corazón (de 2,25 a 1,75rem). Desde 1400 px, todo como antes. El menú queda siempre en una fila: hueco con el logo de 82 px a 992 px, 40 px a 1200 px y 106 px a 1440 px. |
+| Menú con el corazón | De 992 a 1199 px no cabía: "Alquilar un coche" se queda solo con un icono de llave y `aria-label="Alquilar un coche"` (con texto cabría desde unos 1040 px, pero se aplicó a toda la franja, como se pidió; en diciembre de 2026 la franja se redujo a 992-1039 px, ver "La llave, solo hasta 1039 px"). De 1200 a 1399 px el contenedor aún es fluido y a 1200 px "Inicio" quedaba pegado al logo: solo en esa franja se acercan los enlaces (de 1,9 a 1,5rem) y el hueco antes del corazón (de 2,25 a 1,75rem). Desde 1400 px, todo como antes. El menú queda siempre en una fila: hueco con el logo de 82 px a 992 px, 40 px a 1200 px y 106 px a 1440 px. |
 | Filtro "Solo favoritos" en el catálogo | Una pastilla más del formulario de filtros, la primera. Se combina con la marca, el tipo, el estado, el precio, la potencia, la búsqueda y el orden; se guarda en la dirección (`?favoritos=1`), cuenta en el número del botón "Filtros" del móvil, "Borrar filtros" la quita y "Ver más" funciona igual (de 6 en 6). Si no hay favoritos, un aviso explica cómo guardarlos ("Pulsa el corazón de cualquier coche…") con el botón "Ver todos los coches"; si los hay pero otro filtro los oculta, sale el aviso de siempre. Si se quita un coche con el filtro puesto, desaparece de la lista y el foco pasa al contador, que anuncia cuántos quedan. |
 | Pestañas sincronizadas | Cuando una pestaña cambia `localStorage`, el navegador lanza el evento `storage` en las demás pestañas de la web, y estas repintan sus corazones y su contador. En WebKit (Safari) con `file://` se vio en las pruebas que una pestaña deja de recibir ese evento cuando ha cambiado de página; por eso, al volver a una pestaña (`visibilitychange`), se relee la lista. También al volver con "Atrás" desde la caché del navegador (`pageshow`). |
 | Privacidad: favoritos | La sección de cookies ya no dice que la web no guarda nada en el navegador: explica que, si marcas un favorito, se guardan en `localStorage` solo los ids de esos coches, sin datos personales y sin enviarlos a ningún sitio, y que se borran al quitar los favoritos o al limpiar los datos del navegador. No se muestra aviso de cookies porque solo se guardan cuando el usuario lo pide, al pulsar el corazón. |
+| Sin selector de color (diciembre de 2026) | Cada color enseñaba la foto de otro coche, de otro autor y de otro lugar, así que la ficha no era realista: parecía que se podía elegir el color de una unidad concreta. Se quitaron el `fieldset` `#selector-color` de `coche.html`, su código en `js/coche.js` (muestras, `marcarColor`, `#nombre-color` y el estado inicial del color) y su CSS, y los campos `color` y `hex` de las fotos. La galería sigue igual. |
+| Fotos de una sola sesión por coche | Las fotos de cada coche son ahora del mismo autor y de la misma sesión: el mismo coche, el mismo día. Algunos coches tienen menos fotos que antes (4, 3 o 2), porque no había más de esa sesión en Unsplash ni en Pexels. Al cambiarlas se borró la carpeta entera de cada coche, para que no quedaran archivos de las fotos anteriores. |
+| Pexels como segundo banco de fotos | Unsplash no tenía una sesión completa de algunos coches, así que se usaron fotos de Pexels (licencia Pexels: uso libre y gratuito, también comercial, sin pedir permiso). Cada foto lleva el campo `banco` ("Unsplash" o "Pexels") y el crédito se escribe con él ("Foto: Mike Bird en Pexels"), en la ficha y en la noticia; antes " en Unsplash" iba escrito a mano en el JS. El aviso legal y la política de privacidad nombran ahora los dos bancos. |
+| Las noticias tienen su propia foto | Ocho noticias usaban una foto de `img/coches/`, que ha cambiado. Para que cada noticia conserve su foto y su crédito, esas fotos se copiaron a `img/noticias/<id-de-la-noticia>-800.webp` y `-1600.webp` (se comprobó que son idénticas a las de antes) y el `archivo` de cada noticia apunta a ellas. |
+| Historia sin fotos repetidas | La historia usaba `coche.fotos[(i + 1) % coche.fotos.length]`: con 2 fotos, el tercer capítulo repetía la foto del primero. Ahora se sigue con el `%` (con 3 fotos: la 2.ª, la 3.ª y la 1.ª), pero solo mientras quedan fotos sin usar en la historia (`i < coche.fotos.length`); si no, el capítulo sale sin foto y con la clase `relato__bloque--sin-foto`, que pone el texto a todo el ancho. Pasa en el Ferrari Roma, el McLaren Artura y el Maserati MC20 (2 fotos: el tercer capítulo va sin foto). |
+| Tres clásicos menos | Se quitaron el Honda NSX (NA1), el Mitsubishi Lancer Evolution VI GSR y el Nissan 300ZX Twin Turbo (Z32), con sus fotos. La web pasa a tener 23 coches. El catálogo, los filtros de marca, el contador, el comparador y los desplegables se adaptan solos; a mano se quitaron Honda y Mitsubishi de la fila de marcas del inicio, se reescribió la noticia `llegan-clasicos-japoneses` (con el mismo id: ahora habla de tres clásicos, el R34, el Supra y el RX-7) y se cambió el último hito de la línea temporal de Nosotros ("Tres deportivos de los años noventa"). Ninguna reseña hablaba de ellos. |
+| Taycan Turbo S Cross Turismo | Las fotos nuevas del Taycan son de un Cross Turismo (la versión familiar, con la insignia "Turbo S"), así que el coche pasa a ser un Taycan Turbo S Cross Turismo, de tipo "Familiar" como el RS 6 Avant, con los datos de la web de Porsche España (ver apartado 8). Se conserva el id `porsche-taycan-turbo-s` para no romper enlaces ni favoritos guardados. El precio pasa a 219 500 € (219 441 € redondeado, como los demás) y el alquiler, de 850 a 900 € al día, para seguir la regla del 4 al 7 por mil del precio. Se reescribieron el resumen y el tercer capítulo de la historia (ahora habla del techo, el maletero y la altura libre de un familiar), sin datos técnicos nuevos. La reseña de Sofía L. dice "el Taycan" y se deja así. |
+| Favoritos de coches quitados | Si un favorito guardado es de un coche que ya no existe (por ejemplo, uno de los tres clásicos quitados), no se cuenta ni se pinta: el número de la cabecera espera a que lleguen los coches, se descartan los ids que no están en `coches.json` y la lista limpia se guarda en `localStorage`. Si los datos no cargan, se pinta la lista tal como está. Una lista que llega de otra pestaña (evento `storage`) también se limpia. |
+| La llave, solo hasta 1039 px | "Alquilar un coche" se queda solo con la llave de 992 a 1039 px; desde 1040 px vuelve el texto, sin pasar el menú a dos filas. A 1040 px, con el texto, "Inicio" quedaba a 10 px del logo, así que de 1040 a 1099 px el hueco entre los enlaces y el corazón baja de 1,25 a 0,75rem. Medido en Chromium, Firefox y WebKit, en el inicio y el catálogo: una sola fila en todos los anchos; hueco con el logo de 126 px a 1039 px (solo llave), 18 px a 1040 px, 37 px a 1060 px, 73 px a 1099 px y 66 px a 1100 px. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -176,7 +185,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Pie de página | Todas | Propio, con la rejilla de Bootstrap. | Llamada a alquilar un coche, dirección, horario, contacto, redes, enlaces legales y la línea "Proyecto académico". El año se escribe con jQuery. |
 | Botones | Todas | Propios. | Forma de píldora, mínimo 52 px de alto (táctil). Tres variantes: naranja, contorno oscuro y contorno blanco (sobre fotos). Se reducen un poco al pulsar. |
 | Guía de estilo (`docs/guia-estilo.html`) | Interna | Propia. | Muestra colores, tipografías y componentes. No forma parte de la navegación. |
-| Datos de los coches (`data/coches.json`) | Catálogo, ficha, comparador, inicio | Propios. Veintiséis modelos reales (seis de ellos, clásicos japoneses) con datos técnicos aproximados de las webs oficiales de las marcas y de prensa del motor (ver apartado 8). Precios de venta, precios de alquiler y kilómetros orientativos. | Cada coche tiene identificador (para la URL `coche.html?id=…`), marca, modelo, tipo, estado, año, kilómetros, precio, precio del alquiler por día (`alquilerDia`), datos técnicos, textos, equipamiento y fotos. Las fotos con `color` alimentan el selector de color de la ficha. |
+| Datos de los coches (`data/coches.json`) | Catálogo, ficha, comparador, inicio | Propios. Veintitrés modelos reales (tres de ellos, clásicos japoneses) con datos técnicos aproximados de las webs oficiales de las marcas y de prensa del motor (ver apartado 8). Precios de venta, precios de alquiler y kilómetros orientativos. | Cada coche tiene identificador (para la URL `coche.html?id=…`), marca, modelo, tipo, estado, año, kilómetros, precio, precio del alquiler por día (`alquilerDia`), datos técnicos, textos, equipamiento y fotos. Cada foto lleva su archivo, su texto alternativo, su autor, el enlace a la original y su banco (`banco`: "Unsplash" o "Pexels"). |
 | Noticias (`data/noticias.json`) | Inicio, novedades, noticia | Propias (concesionario ficticio). | Nueve noticias con fecha, categoría (Llegadas, Eventos, Entregas, Servicios), autor del equipo, foto, coche relacionado y tres párrafos. Cada una se abrirá en `noticia.html?id=…`. |
 | Cargador de datos (`js/datos.js`) | Todas las que usan datos | Propio (jQuery). | Ver apartado 2. También da formato a números, precios y fechas, y crea las fotos y las tarjetas de coche. |
 | Tarjeta de coche | Inicio, catálogo | Propia, generada con jQuery desde el JSON. | Foto, marca y estado, modelo, potencia, 0-100 km/h, velocidad punta, precio y tipo. Toda la tarjeta es un enlace a la ficha. Con ratón, se eleva y la foto se acerca; con teclado, se marca con un borde naranja. |
@@ -194,18 +203,17 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Filtros de marca, tipo y estado | Catálogo | Propios; las opciones de marca y tipo se crean desde el JSON. | Pastillas que se pueden marcar varias a la vez (marca y tipo) o una sola (estado: Todos, Nuevo, Seminuevo o Clásico). Sin ninguna marcada, no filtran. |
 | Deslizadores de precio y potencia | Catálogo | Propios (`input type="range"`). | "Precio máximo" y "Potencia mínima", con el valor escrito al lado según la RAE ("Hasta 200 000 €", "Desde 700 CV"). Filtran mientras se arrastran. |
 | Ordenación | Catálogo | Propia. | Destacados primero (por defecto), precio de menor a mayor o de mayor a menor, más potentes o más recientes. Al cambiar el orden, las tarjetas entran de nuevo con una animación corta. |
-| Contador de resultados | Catálogo | Propio. | "26 coches" o "7 de 26 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
+| Contador de resultados | Catálogo | Propio. | "23 coches" o "7 de 23 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
 | Aviso de "ningún coche" | Catálogo | Propio. | Aparece si ningún coche cumple los filtros, con un botón para borrarlos y otro para pedirnos un coche (contacto). |
 | Panel de filtros en móvil y tablet | Catálogo | Offcanvas de Bootstrap 5.3 con estilos propios. | El botón "Filtros" (con el número de filtros activos) abre el panel desde la derecha. Abajo, "Ver 7 coches" lo cierra y muestra los resultados. También se cierra con la X, con Escape o tocando fuera. |
 | Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo y Contacto | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
 | Encabezado de página interior (`.encabezado-pagina`) | Catálogo (y el resto de páginas sin portada) | Propio. | Deja sitio a la cabecera fija y da aire antes del título. |
 | Ficha de coche (`coche.html?id=…`) | Ficha | Propia; datos de `coches.json`; JS en `js/coche.js`. | Una sola página para todos los coches. Se llega desde cualquier tarjeta de coche. En el menú se marca "Catálogo". |
 | Migas de pan | Ficha | Propias. | "Inicio / Catálogo / Ferrari 296 GTB", con enlaces a las dos primeras. |
-| Galería de fotos | Ficha | Propia (jQuery); fotos de Unsplash (ver apartado 6). | Foto grande con flechas, contador ("1 / 4") y miniaturas. También se cambia de foto con las flechas del teclado. Debajo, el autor de la foto con enlace a Unsplash. Con una sola foto, flechas y miniaturas desaparecen. |
-| Selector de color | Ficha | Propio; colores de `coches.json` (campos `color` y `hex` de cada foto). | Círculos con el color de cada foto. Al elegir uno, la galería muestra esa foto y el texto "Color: Verde" se actualiza. Son botones de opción reales: funcionan con teclado y el lector de pantalla dice el nombre del color. |
+| Galería de fotos | Ficha | Propia (jQuery); fotos de Unsplash y Pexels (ver apartado 6). | Foto grande con flechas, contador ("1 / 4") y miniaturas. También se cambia de foto con las flechas del teclado. Debajo, el autor de la foto con enlace a la original y el banco ("Foto: @fabianerik en Unsplash"). Con una sola foto, flechas y miniaturas desaparecen. |
 | Datos principales | Ficha | Propios. | Marca, estado y tipo; modelo; lema; precio de venta y de alquiler por día; botones "Alquilar este coche" (baja al formulario) y "Comparar con otro"; y año, kilómetros, combustible y tracción. |
 | En cifras (contadores animados) | Ficha | Propios (jQuery `.animate()`). | Sección en tinta con potencia, par, 0-100 km/h y velocidad máxima, que suben desde 0 al entrar en la pantalla. |
-| Historia (storytelling) | Ficha | Textos propios de `coches.json` (`historia`); fotos de Unsplash. | Tres capítulos numerados con título, texto y foto, que se alternan a izquierda y derecha en escritorio y aparecen al hacer scroll. |
+| Historia (storytelling) | Ficha | Textos propios de `coches.json` (`historia`); fotos de Unsplash y Pexels. | Tres capítulos numerados con título, texto y foto, que se alternan a izquierda y derecha en escritorio y aparecen al hacer scroll. Cada capítulo usa una foto distinta; si el coche no tiene más fotos, el capítulo sale sin foto y con el texto a todo el ancho. |
 | Ficha técnica y equipamiento | Ficha | Propios; datos de `coches.json`. | Tabla de 15 datos (motor, potencia, par, cambio, peso…) con el formato de la RAE y lista del equipamiento destacado. |
 | Alquiler por días | Ficha | Propio; validación en `js/formularios.js` y cálculos en `js/coche.js`. | Condiciones del alquiler (de 1 a 30 días, kilómetros y seguro incluidos, requisitos y fianza). Formulario con nombre, correo, teléfono, fecha de recogida (de mañana a 90 días), fecha de devolución (de 1 a 30 días después), lugar de entrega (concesionario o domicilio), comentarios, casilla de requisitos y aceptación de la privacidad. El precio total (días × precio por día) se recalcula con jQuery al cambiar las fechas y se anuncia a los lectores de pantalla (`aria-live`). Al enviarlo, se muestra la confirmación con las fechas, los días y el total. |
 | También te puede gustar | Ficha | Propia; datos de `coches.json`. | Tres coches: primero los de la misma época (clásicos o actuales), después los del mismo tipo y, por último, los de precio más parecido. |
@@ -258,97 +266,106 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 |---|---|---|---|
 | `img/portada/portada-lamborghini-*.webp` | Kevin Bhagat | Unsplash (licencia Unsplash, uso libre) | https://unsplash.com/photos/3cLpiv8h5so |
 | `img/coches/porsche-911-gt3/1-*.webp` | @fabianerik | Unsplash | https://unsplash.com/photos/LKLggsMkXKk |
-| `img/coches/porsche-911-gt3/2-*.webp` | @fabianerik | Unsplash | https://unsplash.com/photos/9ydt_0e3gZQ |
-| `img/coches/porsche-911-gt3/3-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/KGXraiX_Ih8 |
-| `img/coches/porsche-911-gt3/4-*.webp` | @yerteth | Unsplash | https://unsplash.com/photos/TSCsI_GViaA |
-| `img/coches/porsche-taycan-turbo-s/1-*.webp` | @osicooked | Unsplash | https://unsplash.com/photos/2afbj0F1TWU |
-| `img/coches/porsche-taycan-turbo-s/2-*.webp` | @ashborne_ | Unsplash | https://unsplash.com/photos/2gGO7wlFJgQ |
-| `img/coches/porsche-taycan-turbo-s/3-*.webp` | @samuel_hagger | Unsplash | https://unsplash.com/photos/Zn3Fnrt5dvk |
-| `img/coches/porsche-taycan-turbo-s/4-*.webp` | @mllewelynb | Unsplash | https://unsplash.com/photos/1CCoUyyfoeA |
-| `img/coches/lamborghini-urus-s/1-*.webp` | @samuel_hagger | Unsplash | https://unsplash.com/photos/qoZSYNBvIxg |
-| `img/coches/lamborghini-urus-s/2-*.webp` | @autotraderuk | Unsplash | https://unsplash.com/photos/ADbmV6n5hIE |
-| `img/coches/lamborghini-urus-s/3-*.webp` | @mhutchhh | Unsplash | https://unsplash.com/photos/kDs0un6XnX8 |
-| `img/coches/lamborghini-urus-s/4-*.webp` | @johann_n_e | Unsplash | https://unsplash.com/photos/OEAp0C7BmN4 |
-| `img/coches/lamborghini-aventador-s-roadster/1-*.webp` | @kevnbhagat | Unsplash | https://unsplash.com/photos/3cLpiv8h5so |
-| `img/coches/lamborghini-aventador-s-roadster/2-*.webp` | @eric_soubeyrand | Unsplash | https://unsplash.com/photos/CUAcqn9ag8w |
-| `img/coches/lamborghini-aventador-s-roadster/3-*.webp` | @baileymahon | Unsplash | https://unsplash.com/photos/JMpdblrHTrQ |
-| `img/coches/ferrari-296-gtb/1-*.webp` | @nurlanisazade | Unsplash | https://unsplash.com/photos/NdD6o3LPTYY |
-| `img/coches/ferrari-296-gtb/2-*.webp` | @lennyyx2z | Unsplash | https://unsplash.com/photos/9BwbmI4filQ |
+| `img/coches/porsche-911-gt3/2-*.webp` | @fabianerik | Unsplash | https://unsplash.com/photos/tC1SAoP9IoE |
+| `img/coches/porsche-911-gt3/3-*.webp` | @fabianerik | Unsplash | https://unsplash.com/photos/wUpP5repius |
+| `img/coches/porsche-911-gt3/4-*.webp` | @fabianerik | Unsplash | https://unsplash.com/photos/0YVkF3Qebg8 |
+| `img/coches/porsche-taycan-turbo-s/1-*.webp` | @eugene_tkachenko | Unsplash | https://unsplash.com/photos/ZFpZnFE8Lfc |
+| `img/coches/porsche-taycan-turbo-s/2-*.webp` | @eugene_tkachenko | Unsplash | https://unsplash.com/photos/zvQbgs2LE-4 |
+| `img/coches/porsche-taycan-turbo-s/3-*.webp` | @eugene_tkachenko | Unsplash | https://unsplash.com/photos/J6Cktv8qVdQ |
+| `img/coches/lamborghini-urus-s/1-*.webp` | @avenir_visuals | Unsplash | https://unsplash.com/photos/wA0UZkPw7tg |
+| `img/coches/lamborghini-urus-s/2-*.webp` | @avenir_visuals | Unsplash | https://unsplash.com/photos/vg_q1clPgmw |
+| `img/coches/lamborghini-urus-s/3-*.webp` | @avenir_visuals | Unsplash | https://unsplash.com/photos/tu3ou49YAEE |
+| `img/coches/lamborghini-aventador-s-roadster/1-*.webp` | Radu Daniel | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/7391654/ |
+| `img/coches/lamborghini-aventador-s-roadster/2-*.webp` | Radu Daniel | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/7391655/ |
+| `img/coches/lamborghini-aventador-s-roadster/3-*.webp` | Radu Daniel | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/7391652/ |
+| `img/coches/lamborghini-aventador-s-roadster/4-*.webp` | Radu Daniel | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/7391663/ |
+| `img/coches/ferrari-296-gtb/1-*.webp` | @yevhen_melnychenko | Unsplash | https://unsplash.com/photos/jho7ToYeXCg |
+| `img/coches/ferrari-296-gtb/2-*.webp` | @yevhen_melnychenko | Unsplash | https://unsplash.com/photos/A2slsj97CgE |
+| `img/coches/ferrari-296-gtb/3-*.webp` | @yevhen_melnychenko | Unsplash | https://unsplash.com/photos/DCJmrU-S7ms |
 | `img/coches/ferrari-f8-tributo/1-*.webp` | @lance_asper | Unsplash | https://unsplash.com/photos/Wl6OeSGyOf4 |
 | `img/coches/ferrari-f8-tributo/2-*.webp` | @lance_asper | Unsplash | https://unsplash.com/photos/zYKkpnBRpTw |
-| `img/coches/ferrari-f8-tributo/3-*.webp` | @b_atchison98 | Unsplash | https://unsplash.com/photos/_DzW3MT-iIY |
-| `img/coches/mclaren-720s/1-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/Qqcm_3e3hjM |
-| `img/coches/mclaren-720s/2-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/5JPCIIOdrM8 |
-| `img/coches/mclaren-720s/3-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/WI62rsaNR3s |
-| `img/coches/mclaren-720s/4-*.webp` | @philip_blank | Unsplash | https://unsplash.com/photos/sOKa1R8dXpU |
-| `img/coches/audi-r8-v10-performance/1-*.webp` | @tyler_clemmensen | Unsplash | https://unsplash.com/photos/d1Jum1vVLew |
-| `img/coches/audi-r8-v10-performance/2-*.webp` | @tyler_clemmensen | Unsplash | https://unsplash.com/photos/TRKMvwNypQs |
-| `img/coches/audi-r8-v10-performance/3-*.webp` | @artisan_100 | Unsplash | https://unsplash.com/photos/CRNbHjNaljo |
-| `img/coches/audi-r8-v10-performance/4-*.webp` | @adryan_studio | Unsplash | https://unsplash.com/photos/QGLFFH4hWW8 |
-| `img/coches/audi-rs6-avant-performance/1-*.webp` | @_willpic | Unsplash | https://unsplash.com/photos/db7i-Lusoao |
-| `img/coches/audi-rs6-avant-performance/2-*.webp` | @martzzl | Unsplash | https://unsplash.com/photos/LBXido_BHjE |
-| `img/coches/audi-rs6-avant-performance/3-*.webp` | @benjaminrch | Unsplash | https://unsplash.com/photos/6fieTjpCses |
-| `img/coches/mercedes-amg-gt-r/1-*.webp` | @aahubs | Unsplash | https://unsplash.com/photos/8qYE6LGHW-c |
-| `img/coches/mercedes-amg-gt-r/2-*.webp` | @aahubs | Unsplash | https://unsplash.com/photos/7Nsarl91394 |
-| `img/coches/mercedes-amg-gt-r/3-*.webp` | @faliven | Unsplash | https://unsplash.com/photos/MaraDXSaTho |
+| `img/coches/ferrari-f8-tributo/3-*.webp` | @lance_asper | Unsplash | https://unsplash.com/photos/dxJ80oNvnhE |
+| `img/coches/mclaren-720s/1-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/ioUcNuE7RLk |
+| `img/coches/mclaren-720s/2-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/Qqcm_3e3hjM |
+| `img/coches/mclaren-720s/3-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/5JPCIIOdrM8 |
+| `img/coches/mclaren-720s/4-*.webp` | @bylukemiller | Unsplash | https://unsplash.com/photos/xxMohUxZ9VQ |
+| `img/coches/audi-r8-v10-performance/1-*.webp` | @damian_ochrymowicz | Unsplash | https://unsplash.com/photos/irJBOCTUKjk |
+| `img/coches/audi-r8-v10-performance/2-*.webp` | @damian_ochrymowicz | Unsplash | https://unsplash.com/photos/Io29abHt1-4 |
+| `img/coches/audi-r8-v10-performance/3-*.webp` | @damian_ochrymowicz | Unsplash | https://unsplash.com/photos/Dhol4s3fS_Y |
+| `img/coches/audi-rs6-avant-performance/1-*.webp` | @marcelhoberg | Unsplash | https://unsplash.com/photos/fzx43lY7SZc |
+| `img/coches/audi-rs6-avant-performance/2-*.webp` | @marcelhoberg | Unsplash | https://unsplash.com/photos/Cjl-cs9HcJQ |
+| `img/coches/audi-rs6-avant-performance/3-*.webp` | @marcelhoberg | Unsplash | https://unsplash.com/photos/hpU_J64SLMQ |
+| `img/coches/audi-rs6-avant-performance/4-*.webp` | @marcelhoberg | Unsplash | https://unsplash.com/photos/R7e2lWraK_Q |
+| `img/coches/mercedes-amg-gt-r/1-*.webp` | @paul_steiner | Unsplash | https://unsplash.com/photos/MBBi_esPx3g |
+| `img/coches/mercedes-amg-gt-r/2-*.webp` | @paul_steiner | Unsplash | https://unsplash.com/photos/tU6yLqBstQ0 |
+| `img/coches/mercedes-amg-gt-r/3-*.webp` | @paul_steiner | Unsplash | https://unsplash.com/photos/i_U7kBodjk8 |
 | `img/coches/aston-martin-db12/1-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/3l7h85vODVg |
 | `img/coches/aston-martin-db12/2-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/vpoVtOZpz3o |
-| `img/coches/aston-martin-db12/3-*.webp` | @fresfries | Unsplash | https://unsplash.com/photos/MLPd3YSnleo |
-| `img/coches/bentley-continental-gt-speed/1-*.webp` | @eric_soubeyrand | Unsplash | https://unsplash.com/photos/MFweyoZ_ges |
-| `img/coches/bentley-continental-gt-speed/2-*.webp` | @lennyyx2z | Unsplash | https://unsplash.com/photos/UmXrU5n1P6k |
-| `img/coches/bentley-continental-gt-speed/3-*.webp` | @redcharlie | Unsplash | https://unsplash.com/photos/lRfD8qgZesQ |
-| `img/coches/bmw-m4-competition/1-*.webp` | @huntleytography | Unsplash | https://unsplash.com/photos/yoqHLUayUTg |
-| `img/coches/bmw-m4-competition/2-*.webp` | @ceorana | Unsplash | https://unsplash.com/photos/vTUks1Bew8E |
-| `img/coches/bmw-m4-competition/3-*.webp` | @ahmad11222 | Unsplash | https://unsplash.com/photos/qs4COSSNwY4 |
+| `img/coches/aston-martin-db12/3-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/iOkjkU9umTE |
+| `img/coches/bentley-continental-gt-speed/1-*.webp` | Tima Miroshnichenko | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/6872163/ |
+| `img/coches/bentley-continental-gt-speed/2-*.webp` | Tima Miroshnichenko | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/6872600/ |
+| `img/coches/bentley-continental-gt-speed/3-*.webp` | Tima Miroshnichenko | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/6873074/ |
+| `img/coches/bentley-continental-gt-speed/4-*.webp` | Tima Miroshnichenko | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/6872161/ |
+| `img/coches/bmw-m4-competition/1-*.webp` | @timoaltay | Unsplash | https://unsplash.com/photos/jKSojCw1zsc |
+| `img/coches/bmw-m4-competition/2-*.webp` | @timoaltay | Unsplash | https://unsplash.com/photos/hgJIOFWgyjs |
+| `img/coches/bmw-m4-competition/3-*.webp` | @timoaltay | Unsplash | https://unsplash.com/photos/AWQhfWfou4Y |
 | `img/coches/porsche-cayenne-turbo-gt/1-*.webp` | @ricoreynaldii | Unsplash | https://unsplash.com/photos/BRTO8ru7-M8 |
 | `img/coches/porsche-cayenne-turbo-gt/2-*.webp` | @ricoreynaldii | Unsplash | https://unsplash.com/photos/Dnwgwb1FtiA |
 | `img/coches/porsche-cayenne-turbo-gt/3-*.webp` | @ricoreynaldii | Unsplash | https://unsplash.com/photos/CPxS-W7zGjo |
-| `img/coches/mercedes-amg-g-63/1-*.webp` | @dpanyukov | Unsplash | https://unsplash.com/photos/xZJ6uV5F4_k |
-| `img/coches/mercedes-amg-g-63/2-*.webp` | @dpanyukov | Unsplash | https://unsplash.com/photos/bYR-hWhX2so |
-| `img/coches/mercedes-amg-g-63/3-*.webp` | @antek_photography_poland | Unsplash | https://unsplash.com/photos/G_z3IY-nhsI |
-| `img/coches/lamborghini-huracan-evo/1-*.webp` | @danny_lincoln | Unsplash | https://unsplash.com/photos/JxbvdKB6_3g |
-| `img/coches/lamborghini-huracan-evo/2-*.webp` | @marckleen | Unsplash | https://unsplash.com/photos/AqlFIaCxMHU |
-| `img/coches/lamborghini-huracan-evo/3-*.webp` | @dhivakrishna | Unsplash | https://unsplash.com/photos/X16zXcbxU4U |
-| `img/coches/mclaren-artura/1-*.webp` | @automotivelens | Unsplash | https://unsplash.com/photos/8xUROCtvcdw |
-| `img/coches/mclaren-artura/2-*.webp` | @sukrith | Unsplash | https://unsplash.com/photos/OL-yVOWB1-E |
-| `img/coches/mclaren-artura/3-*.webp` | @j_booker_official | Unsplash | https://unsplash.com/photos/ZKiNRgY0v6E |
-| `img/coches/audi-rs-e-tron-gt/1-*.webp` | @kennyleys | Unsplash | https://unsplash.com/photos/nzUW1Yd4C40 |
-| `img/coches/audi-rs-e-tron-gt/2-*.webp` | @lovesyautopics | Unsplash | https://unsplash.com/photos/FL8xxrNrC0A |
-| `img/coches/ferrari-roma/1-*.webp` | @christogr6 | Unsplash | https://unsplash.com/photos/V5Hhw_BBFZQ |
-| `img/coches/ferrari-roma/2-*.webp` | @jonathan_rthg | Unsplash | https://unsplash.com/photos/4T2UFOBisCw |
-| `img/coches/ferrari-roma/3-*.webp` | @carshootz_nl | Unsplash | https://unsplash.com/photos/KbVctVHb4mg |
-| `img/coches/maserati-mc20/1-*.webp` | @venajeborec | Unsplash | https://unsplash.com/photos/GVEnl2XIO-I |
-| `img/coches/maserati-mc20/2-*.webp` | @jeanlucbe | Unsplash | https://unsplash.com/photos/6xedNefW_ro |
-| `img/coches/maserati-mc20/3-*.webp` | @kevinmsegal | Unsplash | https://unsplash.com/photos/lFMJyfelFyw |
-| `img/coches/nissan-skyline-gt-r-r34/1-*.webp` | @madeditz1980 | Unsplash | https://unsplash.com/photos/OBYQ-8AnqDI |
-| `img/coches/nissan-skyline-gt-r-r34/2-*.webp` | @wndrlst_pctrs | Unsplash | https://unsplash.com/photos/GY9lBgvTnw4 |
-| `img/coches/nissan-skyline-gt-r-r34/3-*.webp` | @jaspergarrattphotography | Unsplash | https://unsplash.com/photos/OJyJWcFJVcA |
+| `img/coches/mercedes-amg-g-63/1-*.webp` | @alexisamz | Unsplash | https://unsplash.com/photos/qfniR1cYiOI |
+| `img/coches/mercedes-amg-g-63/2-*.webp` | @alexisamz | Unsplash | https://unsplash.com/photos/a8OX-4Cy81E |
+| `img/coches/mercedes-amg-g-63/3-*.webp` | @alexisamz | Unsplash | https://unsplash.com/photos/kLtC_1LSeec |
+| `img/coches/mercedes-amg-g-63/4-*.webp` | @alexisamz | Unsplash | https://unsplash.com/photos/5CsHwC0AuJs |
+| `img/coches/lamborghini-huracan-evo/1-*.webp` | Mohit Hambiria | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/30200135/ |
+| `img/coches/lamborghini-huracan-evo/2-*.webp` | Mohit Hambiria | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/30200134/ |
+| `img/coches/lamborghini-huracan-evo/3-*.webp` | Mohit Hambiria | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/30200578/ |
+| `img/coches/lamborghini-huracan-evo/4-*.webp` | Mohit Hambiria | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/30200137/ |
+| `img/coches/mclaren-artura/1-*.webp` | Mohammad Hammad | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/29925784/ |
+| `img/coches/mclaren-artura/2-*.webp` | Mohammad Hammad | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/30029172/ |
+| `img/coches/audi-rs-e-tron-gt/1-*.webp` | @stablevehiclecontracts | Unsplash | https://unsplash.com/photos/jFKH2XsRQC8 |
+| `img/coches/audi-rs-e-tron-gt/2-*.webp` | @stablevehiclecontracts | Unsplash | https://unsplash.com/photos/DLw7vqlj_bE |
+| `img/coches/audi-rs-e-tron-gt/3-*.webp` | @stablevehiclecontracts | Unsplash | https://unsplash.com/photos/eOW_dwMxCfs |
+| `img/coches/audi-rs-e-tron-gt/4-*.webp` | @stablevehiclecontracts | Unsplash | https://unsplash.com/photos/j5zisQWBWTo |
+| `img/coches/ferrari-roma/1-*.webp` | Mike Bird | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/9761025/ |
+| `img/coches/ferrari-roma/2-*.webp` | Mike Bird | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/9761026/ |
+| `img/coches/maserati-mc20/1-*.webp` | WAVYVISUALS | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/18425524/ |
+| `img/coches/maserati-mc20/2-*.webp` | WAVYVISUALS | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/18425523/ |
+| `img/coches/nissan-skyline-gt-r-r34/1-*.webp` | @edokov95 | Unsplash | https://unsplash.com/photos/RutjacAVKkA |
+| `img/coches/nissan-skyline-gt-r-r34/2-*.webp` | @edokov95 | Unsplash | https://unsplash.com/photos/91EjEUuADpg |
+| `img/coches/nissan-skyline-gt-r-r34/3-*.webp` | @edokov95 | Unsplash | https://unsplash.com/photos/q6ZID5f-fmM |
+| `img/coches/nissan-skyline-gt-r-r34/4-*.webp` | @edokov95 | Unsplash | https://unsplash.com/photos/O0dW9FWqbx8 |
 | `img/coches/toyota-supra-a80/1-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/HyaieqrCyQ4 |
-| `img/coches/toyota-supra-a80/2-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/CXtL7FmCGqs |
-| `img/coches/toyota-supra-a80/3-*.webp` | @shotbynate | Unsplash | https://unsplash.com/photos/dbltuPsfd_A |
-| `img/coches/toyota-supra-a80/4-*.webp` | @felgenfront | Unsplash | https://unsplash.com/photos/e8o1EP1GeZY |
-| `img/coches/mazda-rx-7-fd/1-*.webp` | @olezhanjudi | Unsplash | https://unsplash.com/photos/PCC7Qjo1bug |
-| `img/coches/mazda-rx-7-fd/2-*.webp` | @kubs | Unsplash | https://unsplash.com/photos/XEwLSMsoeAQ |
-| `img/coches/mazda-rx-7-fd/3-*.webp` | @andru_ak | Unsplash | https://unsplash.com/photos/MecOVOWcM54 |
-| `img/coches/honda-nsx-na1/1-*.webp` | @tristansosteric | Unsplash | https://unsplash.com/photos/rHPxvVdaE-g |
-| `img/coches/honda-nsx-na1/2-*.webp` | @jonathanrds | Unsplash | https://unsplash.com/photos/nr47u1jmPPE |
-| `img/coches/honda-nsx-na1/3-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/uk2XCmleXzM |
-| `img/coches/mitsubishi-lancer-evolution-vi/1-*.webp` | @faliven | Unsplash | https://unsplash.com/photos/Cgyg-0wXUmA |
-| `img/coches/mitsubishi-lancer-evolution-vi/2-*.webp` | @_c13 | Unsplash | https://unsplash.com/photos/31rINPM6eWg |
-| `img/coches/mitsubishi-lancer-evolution-vi/3-*.webp` | @luxunderscore | Unsplash | https://unsplash.com/photos/lCtpTPnwn54 |
-| `img/coches/nissan-300zx-twin-turbo/1-*.webp` | @dgrclens | Unsplash | https://unsplash.com/photos/6fvwoFVpKpQ |
-| `img/coches/nissan-300zx-twin-turbo/2-*.webp` | @neptune279 | Unsplash | https://unsplash.com/photos/I_nniWLyNDU |
-| `img/coches/nissan-300zx-twin-turbo/3-*.webp` | @tomasmantegazza_ | Unsplash | https://unsplash.com/photos/1Uo3a_VYMsY |
+| `img/coches/toyota-supra-a80/2-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/bfl5SU55Q_A |
+| `img/coches/toyota-supra-a80/3-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/CXtL7FmCGqs |
+| `img/coches/mazda-rx-7-fd/1-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/3LsEGYLCdFs |
+| `img/coches/mazda-rx-7-fd/2-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/2WdnaGXyGzY |
+| `img/coches/mazda-rx-7-fd/3-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/eqfZ-Vz8q4o |
+| `img/noticias/llegan-clasicos-japoneses-*.webp` | @madeditz1980 | Unsplash | https://unsplash.com/photos/OBYQ-8AnqDI |
+| `img/noticias/llega-ferrari-296-gtb-verde-*.webp` | @nurlanisazade | Unsplash | https://unsplash.com/photos/NdD6o3LPTYY |
+| `img/noticias/entrega-porsche-911-gt3-verde-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/KGXraiX_Ih8 |
+| `img/noticias/alquiler-por-dias-urus-s-*.webp` | @autotraderuk | Unsplash | https://unsplash.com/photos/ADbmV6n5hIE |
+| `img/noticias/nuevo-servicio-entrega-domicilio-*.webp` | @tyler_clemmensen | Unsplash | https://unsplash.com/photos/TRKMvwNypQs |
+| `img/noticias/ruta-nocturna-sierra-madrid-*.webp` | @philip_blank | Unsplash | https://unsplash.com/photos/sOKa1R8dXpU |
+| `img/noticias/entrega-audi-rs6-avant-familia-*.webp` | @_willpic | Unsplash | https://unsplash.com/photos/db7i-Lusoao |
+| `img/noticias/despedida-audi-r8-*.webp` | @tyler_clemmensen | Unsplash | https://unsplash.com/photos/d1Jum1vVLew |
 | `img/noticias/concentracion-*.webp` | @anewevisual | Unsplash | https://unsplash.com/photos/xuyESt8KM8g |
 
-Todas las fotos tienen la licencia de Unsplash (https://unsplash.com/license): uso gratuito, también comercial,
-sin necesidad de pedir permiso; se agradece citar al autor, y lo hacemos aquí y en la ficha de cada coche.
-Las fotos se descargaron, se recortaron a 3:2 y se convirtieron a WebP en dos tamaños (800 y 1600 px).
-Algunas noticias reutilizan la foto de su coche. La primera foto del Aventador es la misma que la de la portada.
-Cada foto se revisó a ojo para confirmar el modelo: varias descripciones de Unsplash eran incorrectas
-(por ejemplo, McLaren descritos como Lamborghini). En los clásicos japoneses se descartaron, además, las fotos
-que no permitían distinguir la generación (un piloto trasero que podía ser de R32, R33 o R34) y las de coches
-con carrocería modificada (un 300ZX con kit aerodinámico). La noticia de su llegada usa la primera foto del R34.
+Las fotos de Unsplash tienen su licencia (https://unsplash.com/license) y las de Pexels, la licencia Pexels
+(https://www.pexels.com/es-es/license/): las dos permiten el uso gratuito, también comercial, sin pedir permiso. Se
+agradece citar al autor, y lo hacemos aquí, en la ficha de cada coche y en cada noticia ("Foto: Mike Bird en Pexels").
+Las fotos se recortaron a 3:2 y se convirtieron a WebP en dos tamaños (800 y 1600 px).
+
+En diciembre de 2026 se cambiaron las fotos de los 23 coches: ahora todas las de cada coche son del mismo autor y de
+la misma sesión (el mismo coche, el mismo día), y se comprobó la licencia de cada una (ninguna es de Unsplash+). La
+primera foto de cada coche es la de la tarjeta y la foto grande de la ficha. El Ferrari Roma, el McLaren Artura y el
+Maserati MC20 tienen solo 2 fotos, porque no había más de la misma sesión. Avisos sobre algunas fotos: las del Taycan
+son de un Cross Turismo (por eso cambió el modelo, ver apartado 1); en la del Bentley no se ve si es la versión Speed
+(el texto alternativo dice "Continental GT"); el autor de las del MC20 las titula "MC20 Cielo" (el descapotable, con
+el techo puesto, igual a simple vista que el coupé); en la primera del Ferrari Roma se ve el cartel de Ferrari de un
+concesionario de la marca, y dos fotos del G 63 son de noche en una gasolinera (se ve el logo de TotalEnergies).
+
+Las noticias conservan las fotos que tenían, copiadas a `img/noticias/<id-de-la-noticia>-*.webp` (antes apuntaban a
+fotos de `img/coches/` que han cambiado).
 
 ## 6 bis. Pruebas de la fase 3 (página de inicio)
 
@@ -643,6 +660,35 @@ del catálogo y de una ficha ("km" ya no se parte).
   inicio, y el menú móvil, que en pantallas de menos de unos 860 px de alto se desplaza (ya lo hacía con 7
   enlaces en pantallas de 780 px).
 
+## 6 quattuordecies. Pruebas de las fotos de una sola sesión (diciembre de 2026)
+
+- **Cómo:** pruebas automáticas con Playwright en Chromium, Firefox y WebKit, con doble clic (`file://`) y con
+  servidor local (`http://`), a 360, 768, 1024 y 1440 px: las 23 fichas, las 9 noticias, el catálogo, el
+  comparador y la portada (840 cargas), bajando hasta el final de cada página. En cada carga: errores de la
+  consola, peticiones fallidas o con error (404), fotos cargadas con ancho 0, que existe el archivo de cada
+  `src` y `srcset` (4072 referencias por navegador) y scroll horizontal. Capturas revisadas a ojo de la ficha
+  del Taycan, de la historia del Ferrari Roma a 360 y 1440 px, de la noticia de los clásicos y del menú a 1040 px.
+- **Qué se comprobó (todo correcto):** ninguna foto rota ni ningún 404, sin errores en la consola y sin scroll
+  horizontal. En las 23 fichas no queda nada del selector de color; el crédito dice el autor y el banco de la
+  primera foto ("Foto: Mike Bird en Pexels"); hay una miniatura por foto; la historia no repite ninguna foto y
+  solo el Roma, el Artura y el MC20 tienen un capítulo sin foto, a una columna. Las 9 noticias dicen "en
+  Unsplash". El catálogo dice "23 coches", tiene 13 marcas y "Clásico" deja 3 ("3 de 23 coches"); el
+  comparador tiene 23 coches en 13 grupos y el 911 GT3 sigue proponiendo el R8; el R34 recomienda el Supra, el
+  RX-7 y el 911 GT3. El Taycan sale como "Porsche · Nuevo · Familiar", con 3 fotos, 219 500 € y 900 € al día.
+- **Favoritos:** con `["honda-nsx-na1","porsche-911-gt3","nissan-300zx-twin-turbo","porsche-911-gt3",
+  "mitsubishi-lancer-evolution-vi"]` guardado, el catálogo con "Solo favoritos" enseña 1 coche, el número de la
+  cabecera solo llega a pintar "1" (nunca 3 ni 5) y queda guardado `["porsche-911-gt3"]`. Con solo
+  `["honda-nsx-na1"]`, la ficha del RX-7 dice "Favoritos: ningún coche" y la clave se borra. Sin errores, en los
+  tres navegadores y los dos modos.
+- **Menú:** una fila de 992 a 1440 px en los tres navegadores; la llave sola hasta 1039 px y el texto desde
+  1040 px (ver la tabla del apartado 1).
+- **HTML:** html-validate da los mismos avisos que antes de los cambios en las 7 páginas tocadas (los teléfonos
+  con espacios normales y los estilos en línea de la guía), ninguno nuevo.
+- **Incidencias de la prueba:** con los tres navegadores a la vez, el servidor local de Python rechazó algunas
+  conexiones (2 cargas de 840) y Chromium canceló una foto en `file://`; las tres se repitieron por separado
+  tres veces cada una, sin ningún error.
+- **Pendiente de revisar a mano:** Safari en un Mac o un iPhone, y el validador del W3C.
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
@@ -657,6 +703,14 @@ Los datos técnicos (potencia, par, 0-100 km/h, velocidad máxima, peso) son los
 fabricante para el modelo y año indicados, contrastados con prensa del motor:
 
 - Web oficial de Porsche España (porsche.com/spain) y fichas técnicas de km77.com y motor.es.
+- Porsche Taycan Turbo S Cross Turismo (diciembre de 2026; antes, Taycan Turbo S berlina): datos de la web de Porsche
+  España, comprobados el 11 de diciembre de 2026 en
+  https://www.porsche.com/spain/models/taycan/taycan-models/taycan-turbo-s-cross-turismo/ (modelo 2027): 952 CV
+  (700 kW) con Launch Control y 775 CV (570 kW) sin él, 1110 Nm con Launch Control, 0-100 km/h en 2,5 s, 250 km/h,
+  batería de 105 kWh brutos (97 kWh netos), 2325 kg de tara DIN (2400 kg según la UE) y 4 plazas (4 + 1 opcional).
+  Carga en corriente continua hasta 320 kW, del 10 al 80 % en 18 minutos. Precio de partida en España: 219 441 €
+  (PVP recomendado, con transporte, IVA e impuesto de matriculación), redondeado a 219 500 € como los demás. En
+  la ficha se da el peso DIN.
 - Los 10 coches de la ampliación usan las cifras que publicó cada fabricante al presentar el modelo (Aston
   Martin, Bentley, BMW, Porsche, Mercedes-AMG, Lamborghini, McLaren, Audi, Ferrari y Maserati).
 - Revisión de la fase 9: se contrastaron la potencia, el par, el 0-100 km/h, la velocidad máxima y el peso de
@@ -685,15 +739,9 @@ aproximado.
 - Mazda RX-7 Type RS (FD), de enero de 1999 a octubre de 2000: 280 CV, 314 Nm (32,0 kgm), 1280 kg, 4 plazas y
   cambio manual de 5 velocidades (https://221616.com/catalog/mazda/rx7/199710_200304/2500970/ y
   https://gazoo.com/catalog/maker/MAZDA/RX7/199710/2500970/); 0-100 km/h en unos 5,3 s según la prensa.
-- Honda NSX (NA1) manual: 280 CV, 294 Nm y 1350 kg, Honda Factbook
-  (https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-036.html); 0-100 km/h en 5,9 s
-  (https://www.auto-data.net/en/acura-nsx-i-coupe-3.0-i-v6-24v-274hp-1096).
-- Mitsubishi Lancer Evolution VI GSR: 280 CV, 373 Nm, 1360 kg y 0-100 km/h en 4,9 s
-  (https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-280hp-4wd-15658).
-- Nissan 300ZX Twin Turbo (Z32), 2 + 2 con techo en T y cambio manual (1992-1993): 280 CV, 388 Nm (39,6 kgm) y
-  1580 kg (https://carfromjapan.com/specifications/nissan/fairlady-z/581689fc2afaa2c4b286f306 y
-  https://221616.com/catalog/nissan/fairladyz/198907_200007/1501112/); 0-100 km/h en 5,9 s
-  (https://auto-data.net/en/nissan-300-zx-z32-3.0-twin-turbo-283hp-534).
+
+En diciembre de 2026 se quitaron de la web el Honda NSX (NA1), el Mitsubishi Lancer Evolution VI GSR y el Nissan
+300ZX Twin Turbo (Z32), así que sus fuentes ya no se citan aquí.
 
 Los precios de los clásicos se estimaron según lo que se pide por unidades parecidas importadas de Japón, y el
 alquiler por día sigue la misma regla que en el resto del catálogo (alrededor del 4 al 7 por mil del precio,

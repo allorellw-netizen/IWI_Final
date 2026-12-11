@@ -71,9 +71,10 @@ $(function () {
     NoctuaDatos.crearImagen(noticia.imagen, '(min-width: 1400px) 1300px, 100vw')
       .attr({ loading: 'eager', fetchpriority: 'high' })
       .prependTo('#noticia-foto');
+    // "Foto: @autor en Unsplash" (el banco sale del campo "banco" del JSON)
     const $credito = $('#noticia-credito').empty().append('Foto: ');
     $('<a>', { href: noticia.imagen.enlace, target: '_blank', rel: 'noopener' }).text(noticia.imagen.autor).appendTo($credito);
-    $credito.append(' en Unsplash');
+    $credito.append(' en ' + noticia.imagen.banco);
 
     // Un párrafo por cada elemento de "contenido"
     const $texto = $('#noticia-texto').empty();

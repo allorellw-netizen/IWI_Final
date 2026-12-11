@@ -51,9 +51,25 @@ const NoctuaFavoritos = (function () {
   })();
   const disponible = almacen !== null;
 
+  /* Identificadores de los coches que hay en coches.json. Es null hasta que
+     se cargan los datos (ver limpiar); a partir de entonces, leer() ya
+     descarta los que no existen. */
+  let existentes = null;
+
+  // Deja solo los ids de coches que existen (si aún no lo sabemos, todos)
+  function soloExistentes(lista) {
+    if (!existentes) {
+      return lista;
+    }
+    return $.grep(lista, function (id) {
+      return $.inArray(id, existentes) !== -1;
+    });
+  }
+
   /* Lee la lista guardada. Si el valor está roto (alguien lo cambió a mano
      o no es un array), empezamos con la lista vacía en vez de fallar.
-     Se quitan también los repetidos. */
+     Se quitan también los repetidos y, si ya se conocen los coches, los
+     que no existen. */
   function leer() {
     if (!disponible) {
       return [];
@@ -63,9 +79,9 @@ const NoctuaFavoritos = (function () {
       if (!Array.isArray(guardado)) {
         return [];
       }
-      return guardado.filter(function (id, posicion) {
+      return soloExistentes(guardado.filter(function (id, posicion) {
         return typeof id === 'string' && guardado.indexOf(id) === posicion;
-      });
+      }));
     } catch (error) {
       return [];
     }
@@ -182,6 +198,10 @@ const NoctuaFavoritos = (function () {
       favoritos = nueva;
       avisar(false);
     }
+    // Si aún no se habían cargado los coches, la lista nueva no se ha podido limpiar
+    if (!existentes && favoritos.length) {
+      NoctuaDatos.coches().done(limpiar);
+    }
   }
 
   // Añade el coche si no estaba y lo quita si estaba. Devuelve si queda en favoritos.
@@ -197,13 +217,12 @@ const NoctuaFavoritos = (function () {
   }
 
   /* Quita los identificadores de coches que ya no están en coches.json
-     (por ejemplo, un coche que se ha vendido y se ha borrado de los datos).
+     (por ejemplo, un coche que se ha vendido y se ha borrado de los datos)
+     y guarda la lista limpia en localStorage.
      Si no los quitáramos, el contador diría 3 y el catálogo enseñaría 2. */
   function limpiar(coches) {
-    const existentes = $.map(coches, function (coche) { return coche.id; });
-    const validos = $.grep(favoritos, function (id) {
-      return $.inArray(id, existentes) !== -1;
-    });
+    existentes = $.map(coches, function (coche) { return coche.id; });
+    const validos = soloExistentes(favoritos);
     if (validos.length !== favoritos.length) {
       favoritos = validos;
       guardar();
@@ -222,7 +241,18 @@ const NoctuaFavoritos = (function () {
     }
 
     $('.enlace-favoritos').prepend(ICONO);
-    pintarContador(false);
+
+    /* El número de la cabecera se pinta cuando ya se sabe qué coches
+       existen: si hay guardado un id de un coche que se ha quitado, no
+       llega a contarse. Si no hay favoritos, no hace falta esperar; si
+       los datos no cargan (always), se pinta la lista tal como está. */
+    if (favoritos.length) {
+      NoctuaDatos.coches().done(limpiar).always(function () {
+        pintarContador(false);
+      });
+    } else {
+      pintarContador(false);
+    }
 
     /* Un solo manejador para todos los corazones, también los que se crean
        después con los datos del JSON (delegación de eventos).
@@ -262,11 +292,6 @@ const NoctuaFavoritos = (function () {
         releer();
       }
     });
-
-    // Solo cargamos los coches para limpiar la lista si hay algo que limpiar
-    if (favoritos.length) {
-      NoctuaDatos.coches().done(limpiar);
-    }
   });
 
   return {

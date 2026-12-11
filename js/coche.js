@@ -3,12 +3,12 @@
    1. Lee el id de la URL y busca el coche en data/coches.json
       (si no existe, lleva a 404.html)
    2. Rellena la página: títulos, precio, datos, historia y ficha técnica
-   3. Galería de fotos con miniaturas, flechas y teclado
-   4. Selector de color, sincronizado con la galería
-   5. Contadores que suben desde 0 al entrar en la pantalla
-   6. Formulario de alquiler por días (validación en js/formularios.js)
-   7. Otros coches parecidos (carrusel en móvil y tablet)
-   8. Solo en móvil y tablet: ficha técnica y equipamiento plegados, y la
+   3. Galería de fotos con miniaturas, flechas y teclado, y el crédito de
+      cada foto (autor y banco de imágenes)
+   4. Contadores que suben desde 0 al entrar en la pantalla
+   5. Formulario de alquiler por días (validación en js/formularios.js)
+   6. Otros coches parecidos (carrusel en móvil y tablet)
+   7. Solo en móvil y tablet: ficha técnica y equipamiento plegados, y la
       barra fija de abajo con el botón "Alquilar"
    ========================================================================== */
 
@@ -152,19 +152,28 @@ $(function () {
       }
     });
 
-    /* Historia: un bloque por capítulo, con una foto del coche. Si hay más
-       capítulos que fotos, se vuelve a empezar (operador %, resto de la división).
-       Empezamos por la segunda foto: la primera ya está en la galería. */
+    /* Historia: un bloque por capítulo, cada uno con una foto distinta.
+       Empezamos por la segunda foto (la primera ya está arriba, en la galería)
+       y, al llegar a la última, seguimos por la primera (operador %, resto de
+       la división). Con 3 capítulos y 3 fotos: la 2.ª, la 3.ª y la 1.ª.
+       Si ya se han usado todas (hay coches con solo 2 fotos), el capítulo
+       sale sin foto y con el texto a todo el ancho, en vez de repetir una. */
     $.each(coche.historia, function (i, capitulo) {
-      const foto = coche.fotos[(i + 1) % coche.fotos.length];
-      $('<article>', { class: 'relato__bloque' })
-        .append($('<div>', { class: 'relato__foto', 'data-animar': '' })
-          .append(NoctuaDatos.crearImagen(foto, '(min-width: 992px) 55vw, 100vw')))
-        .append($('<div>', { class: 'relato__texto', 'data-animar': '' })
-          .append($('<span>', { class: 'relato__numero cifra', 'aria-hidden': 'true' }).text('0' + (i + 1)))
-          .append($('<h3>').text(capitulo.titulo))
-          .append($('<p>').text(capitulo.texto)))
-        .appendTo('#relato');
+      const foto = i < coche.fotos.length ? coche.fotos[(i + 1) % coche.fotos.length] : null;
+      const $bloque = $('<article>', { class: 'relato__bloque' });
+      if (foto) {
+        $('<div>', { class: 'relato__foto', 'data-animar': '' })
+          .append(NoctuaDatos.crearImagen(foto, '(min-width: 992px) 55vw, 100vw'))
+          .appendTo($bloque);
+      } else {
+        $bloque.addClass('relato__bloque--sin-foto');
+      }
+      $('<div>', { class: 'relato__texto', 'data-animar': '' })
+        .append($('<span>', { class: 'relato__numero cifra', 'aria-hidden': 'true' }).text('0' + (i + 1)))
+        .append($('<h3>').text(capitulo.titulo))
+        .append($('<p>').text(capitulo.texto))
+        .appendTo($bloque);
+      $bloque.appendTo('#relato');
     });
   }
 
@@ -179,10 +188,9 @@ $(function () {
   }
 
 
-  /* 3 y 4. GALERÍA Y SELECTOR DE COLOR -----------------------------------------
-     Las dos partes muestran la misma foto grande:
-     - al pulsar una miniatura o una flecha, se marca el color de esa foto;
-     - al elegir un color, se muestra la primera foto de ese color. */
+  /* 3. GALERÍA ----------------------------------------------------------------
+     Foto grande con flechas, contador y miniaturas; también se cambia de foto
+     con las flechas del teclado. Debajo, el autor y el banco de la foto. */
   function prepararGaleria(coche) {
     const fotos = coche.fotos;
     const tamanoGrande = '(min-width: 992px) 58vw, 100vw';
@@ -206,39 +214,6 @@ $(function () {
       $('.galeria__flecha, #miniaturas, #contador-fotos').remove();
     }
 
-    // Muestras de color: botones de opción (radio) con el color de fondo de su foto
-    const colores = $.grep(fotos, function (foto) { return foto.color; });
-    if (!colores.length) {
-      $('#selector-color').remove();
-    }
-    $.each(colores, function (i, foto) {
-      $('<label>', { class: 'muestra', title: foto.color })
-        .append($('<input>', { type: 'radio', name: 'color', value: foto.color }))
-        .append($('<span>', { class: 'muestra__circulo' }).css('background-color', foto.hex))
-        .append($('<span>', { class: 'visually-hidden' }).text(foto.color))
-        .appendTo('#muestras');
-    });
-
-    $('#muestras').on('change', 'input', function () {
-      const color = this.value;
-      // La primera foto con ese color
-      $.each(fotos, function (i, foto) {
-        if (foto.color === color) {
-          mostrarFoto(i);
-          return false; // en $.each, return false corta el bucle
-        }
-      });
-    });
-
-    function marcarColor(foto) {
-      // Las fotos sin color (p. ej. una vista trasera) dejan marcado el color anterior
-      if (!foto.color) {
-        return;
-      }
-      $('#muestras input').filter(function () { return this.value === foto.color; }).prop('checked', true);
-      $('#nombre-color').text(foto.color);
-    }
-
     /* Cambia la foto grande con un fundido: baja la opacidad, cambia la foto
        y la vuelve a subir cuando ha cargado ('load'). Si ya estaba en la caché
        (complete), sube enseguida. */
@@ -253,11 +228,11 @@ $(function () {
         .removeAttr('aria-current')
         .eq(indice).attr('aria-current', 'true');
       $('#contador-fotos').text((indice + 1) + ' / ' + fotos.length);
-      marcarColor(foto);
 
+      // "Foto: @autor en Unsplash" o "Foto: Mike Bird en Pexels" (campo "banco" del JSON)
       const $credito = $('#credito-foto').empty().append('Foto: ');
       $('<a>', { href: foto.enlace, target: '_blank', rel: 'noopener' }).text(foto.autor).appendTo($credito);
-      $credito.append(' en Unsplash');
+      $credito.append(' en ' + foto.banco);
 
       if (primeraVez) {
         return;
@@ -295,15 +270,12 @@ $(function () {
       }
     });
 
-    // Estado inicial: primera foto y, si la primera no tiene color, el primer color de la lista
+    // Estado inicial: la primera foto
     mostrarFoto(0, true);
-    if (!fotos[0].color && colores.length) {
-      marcarColor(colores[0]);
-    }
   }
 
 
-  /* 5. CONTADORES ANIMADOS ----------------------------------------------------
+  /* 4. CONTADORES ANIMADOS ----------------------------------------------------
      Cuando la sección "En cifras" entra en la pantalla, cada número sube
      desde 0 hasta su valor con .animate() de jQuery. .animate() no solo
      anima estilos: aquí anima la propiedad "valor" de un objeto normal y,
@@ -318,7 +290,7 @@ $(function () {
   }
 
 
-  /* 6. ALQUILER POR DÍAS ----------------------------------------------------- */
+  /* 5. ALQUILER POR DÍAS ----------------------------------------------------- */
 
   /* Días de alquiler entre la recogida y la devolución (del 10 al 13 = 3 días).
      Se redondea porque, con el cambio de hora, un día puede durar 23 o 25 horas. */
@@ -414,7 +386,7 @@ $(function () {
   }
 
 
-  /* 7. OTROS COCHES -----------------------------------------------------------
+  /* 6. OTROS COCHES -----------------------------------------------------------
      Los tres más parecidos: primero los del mismo tipo y después los de
      precio más cercano (NoctuaDatos.cochesParecidos, en js/datos.js). */
   function mostrarRelacionados(coche, coches) {
@@ -429,7 +401,7 @@ $(function () {
   }
 
 
-  /* 8a. FICHA TÉCNICA Y EQUIPAMIENTO PLEGADOS (móvil y tablet) ------------------
+  /* 7a. FICHA TÉCNICA Y EQUIPAMIENTO PLEGADOS (móvil y tablet) ------------------
      Los datos que no son principales se ocultan con .hide() de jQuery, y no
      con el CSS, por un motivo: al desplegarlos, slideDown les devuelve su
      display de antes (grid en la ficha técnica, flex en el equipamiento). Si
@@ -462,7 +434,7 @@ $(function () {
   }
 
 
-  /* 8b. BARRA FIJA DE ALQUILER (móvil y tablet) ----------------------------------
+  /* 7b. BARRA FIJA DE ALQUILER (móvil y tablet) ----------------------------------
      Aparece cuando el usuario ya ha pasado los botones de arriba ("Alquilar
      este coche"), para que siempre tenga a mano el precio y el botón. Se
      esconde mientras se ven el formulario (ya no hace falta y no debe tapar

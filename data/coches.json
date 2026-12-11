@@ -49,68 +49,66 @@
         "alt": "Porsche 911 GT3 blanco circulando por una carretera entre árboles",
         "autor": "@fabianerik",
         "enlace": "https://unsplash.com/photos/LKLggsMkXKk",
-        "color": "Blanco",
-        "hex": "#EDEDEA"
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/porsche-911-gt3/2",
-        "alt": "Vista trasera del Porsche 911 GT3 blanco en una carretera rural",
+        "alt": "Frontal del Porsche 911 GT3 blanco en una carretera rural",
         "autor": "@fabianerik",
-        "enlace": "https://unsplash.com/photos/9ydt_0e3gZQ"
+        "enlace": "https://unsplash.com/photos/tC1SAoP9IoE",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/porsche-911-gt3/3",
-        "alt": "Porsche 911 GT3 verde oscuro con llantas doradas",
-        "autor": "@rm_reins",
-        "enlace": "https://unsplash.com/photos/KGXraiX_Ih8",
-        "color": "Verde",
-        "hex": "#2F3B2E"
+        "alt": "Vista trasera del Porsche 911 GT3 blanco con su alerón fijo",
+        "autor": "@fabianerik",
+        "enlace": "https://unsplash.com/photos/wUpP5repius",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/porsche-911-gt3/4",
-        "alt": "Porsche 911 GT3 azul aparcado frente a un edificio",
-        "autor": "@yerteth",
-        "enlace": "https://unsplash.com/photos/TSCsI_GViaA",
-        "color": "Azul",
-        "hex": "#1F5FD6"
+        "alt": "Detalle del rótulo de Porsche y el logotipo GT3 en la zaga",
+        "autor": "@fabianerik",
+        "enlace": "https://unsplash.com/photos/0YVkF3Qebg8",
+        "banco": "Unsplash"
       }
     ]
   },
   {
     "id": "porsche-taycan-turbo-s",
     "marca": "Porsche",
-    "modelo": "Taycan Turbo S",
-    "tipo": "Berlina",
+    "modelo": "Taycan Turbo S Cross Turismo",
+    "tipo": "Familiar",
     "estado": "Nuevo",
     "anio": 2026,
     "kilometros": 0,
-    "precio": 209500,
-    "alquilerDia": 850,
+    "precio": 219500,
+    "alquilerDia": 900,
     "destacado": false,
     "combustible": "Eléctrico",
-    "motor": "Dos motores eléctricos síncronos, batería de 105 kWh",
+    "motor": "Dos motores eléctricos síncronos, batería de 105 kWh brutos",
     "potencia": 952,
     "par": 1110,
-    "aceleracion": 2.4,
-    "velocidadMaxima": 260,
+    "aceleracion": 2.5,
+    "velocidadMaxima": 250,
     "cambio": "Automático de 2 velocidades en el eje trasero",
     "traccion": "Total",
-    "peso": 2295,
+    "peso": 2325,
     "plazas": 4,
     "lema": "El silencio más rápido de la carretera.",
-    "resumen": "Una berlina eléctrica de cuatro plazas que acelera como un superdeportivo y carga en minutos.",
+    "resumen": "Un familiar eléctrico, con más altura libre y un maletero de verdad, que acelera como un superdeportivo y carga en minutos.",
     "historia": [
       {
         "titulo": "952 CV en silencio",
-        "texto": "Con Launch Control, sus dos motores eléctricos entregan hasta 952 CV. De 0 a 100 km/h en 2,4 segundos, sin un solo ruido."
+        "texto": "Con Launch Control, sus dos motores eléctricos entregan hasta 952 CV. De 0 a 100 km/h en 2,5 segundos, sin un solo ruido."
       },
       {
         "titulo": "Carga a 320 kW",
         "texto": "Su arquitectura de 800 voltios permite pasar del 10 al 80 % de batería en unos 18 minutos en un cargador rápido."
       },
       {
-        "titulo": "Cuatro plazas de verdad",
-        "texto": "Detrás caben dos adultos y hay dos maleteros. Es el Porsche para el día a día que no renuncia a nada."
+        "titulo": "Un familiar para todo",
+        "texto": "El techo se alarga hasta la zaga: más sitio para la cabeza detrás y un maletero de familiar para el equipaje de las vacaciones. Va algo más alto que la berlina, así que tampoco le asusta un camino de tierra. Es el Porsche para el día a día que no renuncia a nada."
       }
     ],
     "equipamiento": [
@@ -123,33 +121,24 @@
     "fotos": [
       {
         "archivo": "img/coches/porsche-taycan-turbo-s/1",
-        "alt": "Porsche Taycan gris oscuro aparcado al aire libre",
-        "autor": "@osicooked",
-        "enlace": "https://unsplash.com/photos/2afbj0F1TWU",
-        "color": "Gris",
-        "hex": "#4A4F55"
+        "alt": "Frontal del Porsche Taycan Turbo S verde frente a un edificio de ladrillo",
+        "autor": "@eugene_tkachenko",
+        "enlace": "https://unsplash.com/photos/ZFpZnFE8Lfc",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/porsche-taycan-turbo-s/2",
-        "alt": "Porsche Taycan circulando por una carretera mojada",
-        "autor": "@ashborne_",
-        "enlace": "https://unsplash.com/photos/2gGO7wlFJgQ"
+        "alt": "Vista trasera del Porsche Taycan Turbo S verde junto a una fachada de ladrillo",
+        "autor": "@eugene_tkachenko",
+        "enlace": "https://unsplash.com/photos/zvQbgs2LE-4",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/porsche-taycan-turbo-s/3",
-        "alt": "Porsche Taycan plateado circulando por una calle",
-        "autor": "@samuel_hagger",
-        "enlace": "https://unsplash.com/photos/Zn3Fnrt5dvk",
-        "color": "Plata",
-        "hex": "#B9BDC2"
-      },
-      {
-        "archivo": "img/coches/porsche-taycan-turbo-s/4",
-        "alt": "Porsche Taycan rosa circulando por una calle",
-        "autor": "@mllewelynb",
-        "enlace": "https://unsplash.com/photos/1CCoUyyfoeA",
-        "color": "Rosa",
-        "hex": "#C99AA6"
+        "alt": "Detalle de la zaga del Porsche Taycan Turbo S verde con gotas de lluvia",
+        "autor": "@eugene_tkachenko",
+        "enlace": "https://unsplash.com/photos/J6Cktv8qVdQ",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -200,31 +189,24 @@
     "fotos": [
       {
         "archivo": "img/coches/lamborghini-urus-s/1",
-        "alt": "Lamborghini Urus negro aparcado en una calle",
-        "autor": "@samuel_hagger",
-        "enlace": "https://unsplash.com/photos/qoZSYNBvIxg",
-        "color": "Negro",
-        "hex": "#15161A"
+        "alt": "Lamborghini Urus S gris aparcado en una calle de la ciudad",
+        "autor": "@avenir_visuals",
+        "enlace": "https://unsplash.com/photos/wA0UZkPw7tg",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/lamborghini-urus-s/2",
-        "alt": "Lamborghini Urus en una carretera rural al atardecer",
-        "autor": "@autotraderuk",
-        "enlace": "https://unsplash.com/photos/ADbmV6n5hIE"
+        "alt": "Lateral del Lamborghini Urus S gris con las pinzas de freno naranjas",
+        "autor": "@avenir_visuals",
+        "enlace": "https://unsplash.com/photos/vg_q1clPgmw",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/lamborghini-urus-s/3",
-        "alt": "Lamborghini Urus verde expuesto sobre una plataforma",
-        "autor": "@mhutchhh",
-        "enlace": "https://unsplash.com/photos/kDs0un6XnX8",
-        "color": "Verde",
-        "hex": "#2E5B3A"
-      },
-      {
-        "archivo": "img/coches/lamborghini-urus-s/4",
-        "alt": "Lamborghini Urus verde en un garaje iluminado con neones",
-        "autor": "@johann_n_e",
-        "enlace": "https://unsplash.com/photos/OEAp0C7BmN4"
+        "alt": "Frontal del Lamborghini Urus S gris entre edificios",
+        "autor": "@avenir_visuals",
+        "enlace": "https://unsplash.com/photos/tu3ou49YAEE",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -275,27 +257,31 @@
     "fotos": [
       {
         "archivo": "img/coches/lamborghini-aventador-s-roadster/1",
-        "alt": "Lamborghini Aventador S Roadster naranja aparcado en una calle con edificios de piedra",
-        "autor": "@kevnbhagat",
-        "enlace": "https://unsplash.com/photos/3cLpiv8h5so",
-        "color": "Naranja",
-        "hex": "#F39200"
+        "alt": "Lamborghini Aventador S Roadster amarillo aparcado en la calle",
+        "autor": "Radu Daniel",
+        "enlace": "https://www.pexels.com/es-es/foto/7391654/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/lamborghini-aventador-s-roadster/2",
-        "alt": "Lamborghini Aventador negro visto desde atrás",
-        "autor": "@eric_soubeyrand",
-        "enlace": "https://unsplash.com/photos/CUAcqn9ag8w",
-        "color": "Negro",
-        "hex": "#121212"
+        "alt": "Lateral del Lamborghini Aventador S Roadster amarillo frente a un edificio de piedra",
+        "autor": "Radu Daniel",
+        "enlace": "https://www.pexels.com/es-es/foto/7391655/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/lamborghini-aventador-s-roadster/3",
-        "alt": "Lamborghini Aventador azul aparcado en una calle",
-        "autor": "@baileymahon",
-        "enlace": "https://unsplash.com/photos/JMpdblrHTrQ",
-        "color": "Azul",
-        "hex": "#1E6FD9"
+        "alt": "Detalle de la rueda y la toma de aire lateral del Aventador S Roadster amarillo",
+        "autor": "Radu Daniel",
+        "enlace": "https://www.pexels.com/es-es/foto/7391652/",
+        "banco": "Pexels"
+      },
+      {
+        "archivo": "img/coches/lamborghini-aventador-s-roadster/4",
+        "alt": "Frontal del Lamborghini Aventador S Roadster amarillo",
+        "autor": "Radu Daniel",
+        "enlace": "https://www.pexels.com/es-es/foto/7391663/",
+        "banco": "Pexels"
       }
     ]
   },
@@ -346,19 +332,24 @@
     "fotos": [
       {
         "archivo": "img/coches/ferrari-296-gtb/1",
-        "alt": "Ferrari 296 GTB verde con una franja blanca",
-        "autor": "@nurlanisazade",
-        "enlace": "https://unsplash.com/photos/NdD6o3LPTYY",
-        "color": "Verde",
-        "hex": "#2E7D32"
+        "alt": "Ferrari 296 GTB rojo aparcado en una calle de la ciudad",
+        "autor": "@yevhen_melnychenko",
+        "enlace": "https://unsplash.com/photos/jho7ToYeXCg",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/ferrari-296-gtb/2",
-        "alt": "Ferrari 296 GTB rojo con franjas de competición",
-        "autor": "@lennyyx2z",
-        "enlace": "https://unsplash.com/photos/9BwbmI4filQ",
-        "color": "Rojo",
-        "hex": "#C8102E"
+        "alt": "Vista trasera del Ferrari 296 GTB rojo junto a un edificio",
+        "autor": "@yevhen_melnychenko",
+        "enlace": "https://unsplash.com/photos/A2slsj97CgE",
+        "banco": "Unsplash"
+      },
+      {
+        "archivo": "img/coches/ferrari-296-gtb/3",
+        "alt": "Frontal del Ferrari 296 GTB rojo en primer plano",
+        "autor": "@yevhen_melnychenko",
+        "enlace": "https://unsplash.com/photos/DCJmrU-S7ms",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -409,23 +400,24 @@
     "fotos": [
       {
         "archivo": "img/coches/ferrari-f8-tributo/1",
-        "alt": "Ferrari F8 Tributo rojo aparcado junto a un muro de hormigón",
+        "alt": "Ferrari F8 Tributo rojo frente a una nave industrial",
         "autor": "@lance_asper",
         "enlace": "https://unsplash.com/photos/Wl6OeSGyOf4",
-        "color": "Rojo",
-        "hex": "#C8102E"
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/ferrari-f8-tributo/2",
-        "alt": "Vista trasera del Ferrari F8 Tributo rojo",
+        "alt": "Vista trasera del Ferrari F8 Tributo rojo bajo una cubierta",
         "autor": "@lance_asper",
-        "enlace": "https://unsplash.com/photos/zYKkpnBRpTw"
+        "enlace": "https://unsplash.com/photos/zYKkpnBRpTw",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/ferrari-f8-tributo/3",
-        "alt": "Ferrari F8 Tributo rojo aparcado al atardecer",
-        "autor": "@b_atchison98",
-        "enlace": "https://unsplash.com/photos/_DzW3MT-iIY"
+        "alt": "Ferrari F8 Tributo rojo delante de una persiana metálica roja",
+        "autor": "@lance_asper",
+        "enlace": "https://unsplash.com/photos/dxJ80oNvnhE",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -476,31 +468,31 @@
     "fotos": [
       {
         "archivo": "img/coches/mclaren-720s/1",
-        "alt": "McLaren 720S naranja aparcado en la calle",
+        "alt": "McLaren 720S naranja con los rascacielos de Vancouver al fondo",
         "autor": "@bylukemiller",
-        "enlace": "https://unsplash.com/photos/Qqcm_3e3hjM",
-        "color": "Naranja",
-        "hex": "#F26B1D"
+        "enlace": "https://unsplash.com/photos/ioUcNuE7RLk",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mclaren-720s/2",
-        "alt": "McLaren 720S naranja con las puertas abiertas",
+        "alt": "McLaren 720S naranja aparcado junto a un parque",
         "autor": "@bylukemiller",
-        "enlace": "https://unsplash.com/photos/5JPCIIOdrM8"
+        "enlace": "https://unsplash.com/photos/Qqcm_3e3hjM",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mclaren-720s/3",
-        "alt": "Dos McLaren 720S negros aparcados",
+        "alt": "McLaren 720S naranja con las puertas abiertas hacia arriba",
         "autor": "@bylukemiller",
-        "enlace": "https://unsplash.com/photos/WI62rsaNR3s",
-        "color": "Negro",
-        "hex": "#141414"
+        "enlace": "https://unsplash.com/photos/5JPCIIOdrM8",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mclaren-720s/4",
-        "alt": "McLaren negro con las puertas abiertas entre árboles",
-        "autor": "@philip_blank",
-        "enlace": "https://unsplash.com/photos/sOKa1R8dXpU"
+        "alt": "Frontal del McLaren 720S naranja con las puertas abiertas",
+        "autor": "@bylukemiller",
+        "enlace": "https://unsplash.com/photos/xxMohUxZ9VQ",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -551,31 +543,24 @@
     "fotos": [
       {
         "archivo": "img/coches/audi-r8-v10-performance/1",
-        "alt": "Audi R8 gris mate en una carretera de montaña",
-        "autor": "@tyler_clemmensen",
-        "enlace": "https://unsplash.com/photos/d1Jum1vVLew",
-        "color": "Gris",
-        "hex": "#6B6E70"
+        "alt": "Audi R8 V10 performance gris mate circulando por una carretera",
+        "autor": "@damian_ochrymowicz",
+        "enlace": "https://unsplash.com/photos/irJBOCTUKjk",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/audi-r8-v10-performance/2",
-        "alt": "Audi R8 plateado circulando por una carretera",
-        "autor": "@tyler_clemmensen",
-        "enlace": "https://unsplash.com/photos/TRKMvwNypQs"
+        "alt": "Vista trasera del Audi R8 V10 performance gris mate con su alerón",
+        "autor": "@damian_ochrymowicz",
+        "enlace": "https://unsplash.com/photos/Io29abHt1-4",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/audi-r8-v10-performance/3",
-        "alt": "Audi R8 rojo visto de frente",
-        "autor": "@artisan_100",
-        "enlace": "https://unsplash.com/photos/CRNbHjNaljo",
-        "color": "Rojo",
-        "hex": "#8E1B1F"
-      },
-      {
-        "archivo": "img/coches/audi-r8-v10-performance/4",
-        "alt": "Vista trasera de un Audi R8 blanco",
-        "autor": "@adryan_studio",
-        "enlace": "https://unsplash.com/photos/QGLFFH4hWW8"
+        "alt": "Detalle del capó y la parrilla del Audi R8 gris mate",
+        "autor": "@damian_ochrymowicz",
+        "enlace": "https://unsplash.com/photos/Dhol4s3fS_Y",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -626,27 +611,31 @@
     "fotos": [
       {
         "archivo": "img/coches/audi-rs6-avant-performance/1",
-        "alt": "Audi RS 6 Avant azul oscuro aparcado al aire libre",
-        "autor": "@_willpic",
-        "enlace": "https://unsplash.com/photos/db7i-Lusoao",
-        "color": "Azul",
-        "hex": "#1C2B4A"
+        "alt": "Audi RS 6 Avant performance gris oscuro entre edificios modernos",
+        "autor": "@marcelhoberg",
+        "enlace": "https://unsplash.com/photos/fzx43lY7SZc",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/audi-rs6-avant-performance/2",
-        "alt": "Audi RS 6 Avant gris circulando por la calle",
-        "autor": "@martzzl",
-        "enlace": "https://unsplash.com/photos/LBXido_BHjE",
-        "color": "Gris",
-        "hex": "#7A7F84"
+        "alt": "Audi RS 6 Avant performance entre la hierba alta de un jardín",
+        "autor": "@marcelhoberg",
+        "enlace": "https://unsplash.com/photos/Cjl-cs9HcJQ",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/audi-rs6-avant-performance/3",
-        "alt": "Audi RS 6 Avant negro aparcado en la nieve",
-        "autor": "@benjaminrch",
-        "enlace": "https://unsplash.com/photos/6fieTjpCses",
-        "color": "Negro",
-        "hex": "#141518"
+        "alt": "Frontal del Audi RS 6 Avant performance con los faros encendidos",
+        "autor": "@marcelhoberg",
+        "enlace": "https://unsplash.com/photos/hpU_J64SLMQ",
+        "banco": "Unsplash"
+      },
+      {
+        "archivo": "img/coches/audi-rs6-avant-performance/4",
+        "alt": "Audi RS 6 Avant performance aparcado en una plaza de la ciudad",
+        "autor": "@marcelhoberg",
+        "enlace": "https://unsplash.com/photos/R7e2lWraK_Q",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -697,25 +686,24 @@
     "fotos": [
       {
         "archivo": "img/coches/mercedes-amg-gt-r/1",
-        "alt": "Mercedes-AMG GT R gris mate con detalles amarillos",
-        "autor": "@aahubs",
-        "enlace": "https://unsplash.com/photos/8qYE6LGHW-c",
-        "color": "Gris",
-        "hex": "#6E7173"
+        "alt": "Mercedes-AMG GT R gris en una carretera de montaña",
+        "autor": "@paul_steiner",
+        "enlace": "https://unsplash.com/photos/MBBi_esPx3g",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mercedes-amg-gt-r/2",
-        "alt": "Mercedes-AMG GT R gris visto de lado",
-        "autor": "@aahubs",
-        "enlace": "https://unsplash.com/photos/7Nsarl91394"
+        "alt": "Frontal del Mercedes-AMG GT R gris en movimiento",
+        "autor": "@paul_steiner",
+        "enlace": "https://unsplash.com/photos/tU6yLqBstQ0",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mercedes-amg-gt-r/3",
-        "alt": "Mercedes-AMG GT negro mate aparcado en un puerto",
-        "autor": "@faliven",
-        "enlace": "https://unsplash.com/photos/MaraDXSaTho",
-        "color": "Negro",
-        "hex": "#1A1A1A"
+        "alt": "Mercedes-AMG GT R gris en una carretera entre prados y bosque",
+        "autor": "@paul_steiner",
+        "enlace": "https://unsplash.com/photos/i_U7kBodjk8",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -766,25 +754,24 @@
     "fotos": [
       {
         "archivo": "img/coches/aston-martin-db12/1",
-        "alt": "Aston Martin DB12 gris mate aparcado en una calle",
+        "alt": "Aston Martin DB12 gris mate aparcado frente a un edificio",
         "autor": "@rm_reins",
         "enlace": "https://unsplash.com/photos/3l7h85vODVg",
-        "color": "Gris",
-        "hex": "#4B4E50"
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/aston-martin-db12/2",
-        "alt": "Aston Martin DB12 gris mate visto de frente",
+        "alt": "Frontal del Aston Martin DB12 gris mate en una calle",
         "autor": "@rm_reins",
-        "enlace": "https://unsplash.com/photos/vpoVtOZpz3o"
+        "enlace": "https://unsplash.com/photos/vpoVtOZpz3o",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/aston-martin-db12/3",
-        "alt": "Aston Martin DB12 verde en un concesionario, visto desde atrás",
-        "autor": "@fresfries",
-        "enlace": "https://unsplash.com/photos/MLPd3YSnleo",
-        "color": "Verde",
-        "hex": "#3E5B45"
+        "alt": "Detalle del capó y los faros del Aston Martin DB12 gris mate",
+        "autor": "@rm_reins",
+        "enlace": "https://unsplash.com/photos/iOkjkU9umTE",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -835,25 +822,31 @@
     "fotos": [
       {
         "archivo": "img/coches/bentley-continental-gt-speed/1",
-        "alt": "Bentley Continental GT azul claro aparcado en una calle",
-        "autor": "@eric_soubeyrand",
-        "enlace": "https://unsplash.com/photos/MFweyoZ_ges",
-        "color": "Azul claro",
-        "hex": "#9FC3CF"
+        "alt": "Bentley Continental GT negro en un centro de lavado y detallado",
+        "autor": "Tima Miroshnichenko",
+        "enlace": "https://www.pexels.com/es-es/foto/6872163/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/bentley-continental-gt-speed/2",
-        "alt": "Bentley Continental GT blanco aparcado junto a unas escaleras",
-        "autor": "@lennyyx2z",
-        "enlace": "https://unsplash.com/photos/UmXrU5n1P6k",
-        "color": "Blanco",
-        "hex": "#E9ECEE"
+        "alt": "Frontal del Bentley Continental GT negro con los faros encendidos",
+        "autor": "Tima Miroshnichenko",
+        "enlace": "https://www.pexels.com/es-es/foto/6872600/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/bentley-continental-gt-speed/3",
-        "alt": "Volante y salpicadero del Bentley Continental GT, en cuero blanco",
-        "autor": "@redcharlie",
-        "enlace": "https://unsplash.com/photos/lRfD8qgZesQ"
+        "alt": "Bentley Continental GT negro visto de frente en el centro de detallado",
+        "autor": "Tima Miroshnichenko",
+        "enlace": "https://www.pexels.com/es-es/foto/6873074/",
+        "banco": "Pexels"
+      },
+      {
+        "archivo": "img/coches/bentley-continental-gt-speed/4",
+        "alt": "Lavado a mano con espuma del Bentley Continental GT negro",
+        "autor": "Tima Miroshnichenko",
+        "enlace": "https://www.pexels.com/es-es/foto/6872161/",
+        "banco": "Pexels"
       }
     ]
   },
@@ -904,27 +897,24 @@
     "fotos": [
       {
         "archivo": "img/coches/bmw-m4-competition/1",
-        "alt": "BMW M4 Competition rojo aparcado delante de un edificio de cristal",
-        "autor": "@huntleytography",
-        "enlace": "https://unsplash.com/photos/yoqHLUayUTg",
-        "color": "Rojo",
-        "hex": "#C62A1E"
+        "alt": "BMW M4 Competition negro circulando por una carretera mojada",
+        "autor": "@timoaltay",
+        "enlace": "https://unsplash.com/photos/jKSojCw1zsc",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/bmw-m4-competition/2",
-        "alt": "BMW M4 blanco con los faros encendidos, visto de frente",
-        "autor": "@ceorana",
-        "enlace": "https://unsplash.com/photos/vTUks1Bew8E",
-        "color": "Blanco",
-        "hex": "#ECECEC"
+        "alt": "BMW M4 Competition negro en una carretera entre colinas",
+        "autor": "@timoaltay",
+        "enlace": "https://unsplash.com/photos/hgJIOFWgyjs",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/bmw-m4-competition/3",
-        "alt": "BMW M4 negro mate en un garaje iluminado",
-        "autor": "@ahmad11222",
-        "enlace": "https://unsplash.com/photos/qs4COSSNwY4",
-        "color": "Negro",
-        "hex": "#1B1C1E"
+        "alt": "Vista trasera del BMW M4 Competition negro en movimiento",
+        "autor": "@timoaltay",
+        "enlace": "https://unsplash.com/photos/AWQhfWfou4Y",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -975,23 +965,24 @@
     "fotos": [
       {
         "archivo": "img/coches/porsche-cayenne-turbo-gt/1",
-        "alt": "Porsche Cayenne Turbo GT gris con llantas doradas en una azotea",
+        "alt": "Porsche Cayenne Turbo GT gris con llantas doradas",
         "autor": "@ricoreynaldii",
         "enlace": "https://unsplash.com/photos/BRTO8ru7-M8",
-        "color": "Gris",
-        "hex": "#6E777B"
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/porsche-cayenne-turbo-gt/2",
         "alt": "Vista trasera del Porsche Cayenne Turbo GT gris",
         "autor": "@ricoreynaldii",
-        "enlace": "https://unsplash.com/photos/Dnwgwb1FtiA"
+        "enlace": "https://unsplash.com/photos/Dnwgwb1FtiA",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/porsche-cayenne-turbo-gt/3",
-        "alt": "Frontal del Porsche Cayenne Turbo GT gris",
+        "alt": "Frontal del Porsche Cayenne Turbo GT gris en primer plano",
         "autor": "@ricoreynaldii",
-        "enlace": "https://unsplash.com/photos/CPxS-W7zGjo"
+        "enlace": "https://unsplash.com/photos/CPxS-W7zGjo",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -1042,25 +1033,31 @@
     "fotos": [
       {
         "archivo": "img/coches/mercedes-amg-g-63/1",
-        "alt": "Mercedes-AMG G 63 negro frente a una montaña nevada",
-        "autor": "@dpanyukov",
-        "enlace": "https://unsplash.com/photos/xZJ6uV5F4_k",
-        "color": "Negro",
-        "hex": "#141517"
+        "alt": "Mercedes-AMG G 63 negro con los faros encendidos en un túnel",
+        "autor": "@alexisamz",
+        "enlace": "https://unsplash.com/photos/qfniR1cYiOI",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mercedes-amg-g-63/2",
-        "alt": "Mercedes-AMG G 63 negro sobre el asfalto mojado bajo un cielo gris",
-        "autor": "@dpanyukov",
-        "enlace": "https://unsplash.com/photos/bYR-hWhX2so"
+        "alt": "Mercedes-AMG G 63 negro de noche en una gasolinera",
+        "autor": "@alexisamz",
+        "enlace": "https://unsplash.com/photos/a8OX-4Cy81E",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mercedes-amg-g-63/3",
-        "alt": "Mercedes-AMG G 63 rojo con los faros encendidos en un garaje",
-        "autor": "@antek_photography_poland",
-        "enlace": "https://unsplash.com/photos/G_z3IY-nhsI",
-        "color": "Rojo",
-        "hex": "#A3161C"
+        "alt": "Vista trasera del Mercedes-AMG G 63 negro de noche",
+        "autor": "@alexisamz",
+        "enlace": "https://unsplash.com/photos/kLtC_1LSeec",
+        "banco": "Unsplash"
+      },
+      {
+        "archivo": "img/coches/mercedes-amg-g-63/4",
+        "alt": "Detalle de la parrilla y la estrella del Mercedes-AMG G 63",
+        "autor": "@alexisamz",
+        "enlace": "https://unsplash.com/photos/5CsHwC0AuJs",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -1111,27 +1108,31 @@
     "fotos": [
       {
         "archivo": "img/coches/lamborghini-huracan-evo/1",
-        "alt": "Lamborghini Huracán EVO blanco aparcado en un garaje",
-        "autor": "@danny_lincoln",
-        "enlace": "https://unsplash.com/photos/JxbvdKB6_3g",
-        "color": "Blanco",
-        "hex": "#E3E6E6"
+        "alt": "Lamborghini Huracán EVO rojo aparcado junto a la vegetación",
+        "autor": "Mohit Hambiria",
+        "enlace": "https://www.pexels.com/es-es/foto/30200135/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/lamborghini-huracan-evo/2",
-        "alt": "Lamborghini Huracán EVO gris visto de frente en una calle",
-        "autor": "@marckleen",
-        "enlace": "https://unsplash.com/photos/AqlFIaCxMHU",
-        "color": "Gris",
-        "hex": "#5A5D60"
+        "alt": "Frontal del Lamborghini Huracán EVO rojo visto desde arriba",
+        "autor": "Mohit Hambiria",
+        "enlace": "https://www.pexels.com/es-es/foto/30200134/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/lamborghini-huracan-evo/3",
-        "alt": "Lamborghini Huracán amarillo aparcado en una calle con árboles",
-        "autor": "@dhivakrishna",
-        "enlace": "https://unsplash.com/photos/X16zXcbxU4U",
-        "color": "Amarillo",
-        "hex": "#E3C21B"
+        "alt": "Lateral del Lamborghini Huracán EVO rojo",
+        "autor": "Mohit Hambiria",
+        "enlace": "https://www.pexels.com/es-es/foto/30200578/",
+        "banco": "Pexels"
+      },
+      {
+        "archivo": "img/coches/lamborghini-huracan-evo/4",
+        "alt": "Detalle del faro del Lamborghini Huracán EVO rojo",
+        "autor": "Mohit Hambiria",
+        "enlace": "https://www.pexels.com/es-es/foto/30200137/",
+        "banco": "Pexels"
       }
     ]
   },
@@ -1182,27 +1183,17 @@
     "fotos": [
       {
         "archivo": "img/coches/mclaren-artura/1",
-        "alt": "McLaren Artura naranja aparcado de noche",
-        "autor": "@automotivelens",
-        "enlace": "https://unsplash.com/photos/8xUROCtvcdw",
-        "color": "Naranja",
-        "hex": "#F08A1C"
+        "alt": "McLaren Artura negro aparcado junto a un jardín",
+        "autor": "Mohammad Hammad",
+        "enlace": "https://www.pexels.com/es-es/foto/29925784/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/mclaren-artura/2",
-        "alt": "McLaren Artura rojo con las puertas abiertas",
-        "autor": "@sukrith",
-        "enlace": "https://unsplash.com/photos/OL-yVOWB1-E",
-        "color": "Rojo",
-        "hex": "#C5231D"
-      },
-      {
-        "archivo": "img/coches/mclaren-artura/3",
-        "alt": "McLaren Artura verde lima en un garaje oscuro",
-        "autor": "@j_booker_official",
-        "enlace": "https://unsplash.com/photos/ZKiNRgY0v6E",
-        "color": "Verde",
-        "hex": "#8DB51E"
+        "alt": "Detalle de la zaga del McLaren Artura negro al atardecer",
+        "autor": "Mohammad Hammad",
+        "enlace": "https://www.pexels.com/es-es/foto/30029172/",
+        "banco": "Pexels"
       }
     ]
   },
@@ -1253,17 +1244,31 @@
     "fotos": [
       {
         "archivo": "img/coches/audi-rs-e-tron-gt/1",
-        "alt": "Audi RS e-tron GT gris saliendo de un aparcamiento",
-        "autor": "@kennyleys",
-        "enlace": "https://unsplash.com/photos/nzUW1Yd4C40",
-        "color": "Gris",
-        "hex": "#5E666B"
+        "alt": "Audi RS e-tron GT gris aparcado entre árboles",
+        "autor": "@stablevehiclecontracts",
+        "enlace": "https://unsplash.com/photos/jFKH2XsRQC8",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/audi-rs-e-tron-gt/2",
-        "alt": "Audi RS e-tron GT gris en una explanada bajo un cielo nublado",
-        "autor": "@lovesyautopics",
-        "enlace": "https://unsplash.com/photos/FL8xxrNrC0A"
+        "alt": "Audi RS e-tron GT gris en un camino rural",
+        "autor": "@stablevehiclecontracts",
+        "enlace": "https://unsplash.com/photos/DLw7vqlj_bE",
+        "banco": "Unsplash"
+      },
+      {
+        "archivo": "img/coches/audi-rs-e-tron-gt/3",
+        "alt": "Frontal del Audi RS e-tron GT gris en un camino arbolado",
+        "autor": "@stablevehiclecontracts",
+        "enlace": "https://unsplash.com/photos/eOW_dwMxCfs",
+        "banco": "Unsplash"
+      },
+      {
+        "archivo": "img/coches/audi-rs-e-tron-gt/4",
+        "alt": "Audi RS e-tron GT gris frente a una mansión",
+        "autor": "@stablevehiclecontracts",
+        "enlace": "https://unsplash.com/photos/j5zisQWBWTo",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -1314,27 +1319,17 @@
     "fotos": [
       {
         "archivo": "img/coches/ferrari-roma/1",
-        "alt": "Ferrari Roma rojo aparcado delante de una casa moderna",
-        "autor": "@christogr6",
-        "enlace": "https://unsplash.com/photos/V5Hhw_BBFZQ",
-        "color": "Rojo",
-        "hex": "#C8102E"
+        "alt": "Ferrari Roma verde oscuro aparcado frente a un edificio",
+        "autor": "Mike Bird",
+        "enlace": "https://www.pexels.com/es-es/foto/9761025/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/ferrari-roma/2",
-        "alt": "Ferrari Roma plateado en una plaza con edificios clásicos",
-        "autor": "@jonathan_rthg",
-        "enlace": "https://unsplash.com/photos/4T2UFOBisCw",
-        "color": "Plata",
-        "hex": "#B5B8BA"
-      },
-      {
-        "archivo": "img/coches/ferrari-roma/3",
-        "alt": "Ferrari Roma negro aparcado delante de un edificio de oficinas",
-        "autor": "@carshootz_nl",
-        "enlace": "https://unsplash.com/photos/KbVctVHb4mg",
-        "color": "Negro",
-        "hex": "#141414"
+        "alt": "Lateral del Ferrari Roma verde oscuro frente a un edificio de ladrillo",
+        "autor": "Mike Bird",
+        "enlace": "https://www.pexels.com/es-es/foto/9761026/",
+        "banco": "Pexels"
       }
     ]
   },
@@ -1385,27 +1380,17 @@
     "fotos": [
       {
         "archivo": "img/coches/maserati-mc20/1",
-        "alt": "Maserati MC20 azul en una carretera de montaña",
-        "autor": "@venajeborec",
-        "enlace": "https://unsplash.com/photos/GVEnl2XIO-I",
-        "color": "Azul",
-        "hex": "#1E78D2"
+        "alt": "Maserati MC20 gris claro aparcado en una calle",
+        "autor": "WAVYVISUALS",
+        "enlace": "https://www.pexels.com/es-es/foto/18425524/",
+        "banco": "Pexels"
       },
       {
         "archivo": "img/coches/maserati-mc20/2",
-        "alt": "Maserati MC20 rojo en una exposición",
-        "autor": "@jeanlucbe",
-        "enlace": "https://unsplash.com/photos/6xedNefW_ro",
-        "color": "Rojo",
-        "hex": "#B5121B"
-      },
-      {
-        "archivo": "img/coches/maserati-mc20/3",
-        "alt": "Maserati MC20 blanco aparcado de noche",
-        "autor": "@kevinmsegal",
-        "enlace": "https://unsplash.com/photos/lFMJyfelFyw",
-        "color": "Blanco",
-        "hex": "#E8E9EA"
+        "alt": "Maserati MC20 gris claro circulando por la ciudad",
+        "autor": "WAVYVISUALS",
+        "enlace": "https://www.pexels.com/es-es/foto/18425523/",
+        "banco": "Pexels"
       }
     ]
   },
@@ -1456,27 +1441,31 @@
     "fotos": [
       {
         "archivo": "img/coches/nissan-skyline-gt-r-r34/1",
-        "alt": "Nissan Skyline GT-R R34 gris oscuro aparcado bajo un cielo azul",
-        "autor": "@madeditz1980",
-        "enlace": "https://unsplash.com/photos/OBYQ-8AnqDI",
-        "color": "Gris",
-        "hex": "#5A5D60"
+        "alt": "Nissan Skyline GT-R R34 azul con llantas de bronce junto al césped",
+        "autor": "@edokov95",
+        "enlace": "https://unsplash.com/photos/RutjacAVKkA",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/nissan-skyline-gt-r-r34/2",
-        "alt": "Nissan Skyline GT-R R34 plateado junto a un muro gris",
-        "autor": "@wndrlst_pctrs",
-        "enlace": "https://unsplash.com/photos/GY9lBgvTnw4",
-        "color": "Plata",
-        "hex": "#B9BDC2"
+        "alt": "Detalle de la rueda delantera del Nissan Skyline GT-R R34 azul",
+        "autor": "@edokov95",
+        "enlace": "https://unsplash.com/photos/91EjEUuADpg",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/nissan-skyline-gt-r-r34/3",
-        "alt": "Nissan Skyline GT-R R34 azul en una feria de coches",
-        "autor": "@jaspergarrattphotography",
-        "enlace": "https://unsplash.com/photos/OJyJWcFJVcA",
-        "color": "Azul",
-        "hex": "#1E6FD9"
+        "alt": "Vista trasera del Nissan Skyline GT-R R34 azul con su alerón",
+        "autor": "@edokov95",
+        "enlace": "https://unsplash.com/photos/q6ZID5f-fmM",
+        "banco": "Unsplash"
+      },
+      {
+        "archivo": "img/coches/nissan-skyline-gt-r-r34/4",
+        "alt": "Detalle de los pilotos redondos del Nissan Skyline GT-R R34 azul",
+        "autor": "@edokov95",
+        "enlace": "https://unsplash.com/photos/O0dW9FWqbx8",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -1527,31 +1516,24 @@
     "fotos": [
       {
         "archivo": "img/coches/toyota-supra-a80/1",
-        "alt": "Toyota Supra A80 blanco en un aparcamiento bajo una autopista elevada",
+        "alt": "Toyota Supra A80 blanco aparcado bajo una autopista",
         "autor": "@shoham_avisrur",
         "enlace": "https://unsplash.com/photos/HyaieqrCyQ4",
-        "color": "Blanco",
-        "hex": "#EDEDEA"
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/toyota-supra-a80/2",
-        "alt": "Parte trasera de un Toyota Supra A80 blanco con su gran alerón",
+        "alt": "Detalle de la zaga y la matrícula japonesa del Toyota Supra A80",
         "autor": "@shoham_avisrur",
-        "enlace": "https://unsplash.com/photos/CXtL7FmCGqs"
+        "enlace": "https://unsplash.com/photos/bfl5SU55Q_A",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/toyota-supra-a80/3",
-        "alt": "Toyota Supra A80 negro circulando por una carretera",
-        "autor": "@shotbynate",
-        "enlace": "https://unsplash.com/photos/dbltuPsfd_A",
-        "color": "Negro",
-        "hex": "#141414"
-      },
-      {
-        "archivo": "img/coches/toyota-supra-a80/4",
-        "alt": "Toyota Supra A80 negro visto desde atrás con las luces encendidas",
-        "autor": "@felgenfront",
-        "enlace": "https://unsplash.com/photos/e8o1EP1GeZY"
+        "alt": "Vista trasera del Toyota Supra A80 blanco con su alerón",
+        "autor": "@shoham_avisrur",
+        "enlace": "https://unsplash.com/photos/CXtL7FmCGqs",
+        "banco": "Unsplash"
       }
     ]
   },
@@ -1602,236 +1584,24 @@
     "fotos": [
       {
         "archivo": "img/coches/mazda-rx-7-fd/1",
-        "alt": "Mazda RX-7 FD rojo aparcado frente a un edificio",
-        "autor": "@olezhanjudi",
-        "enlace": "https://unsplash.com/photos/PCC7Qjo1bug",
-        "color": "Rojo",
-        "hex": "#A3161C"
+        "alt": "Mazda RX-7 FD azul con los faros escamoteables abiertos",
+        "autor": "@shoham_avisrur",
+        "enlace": "https://unsplash.com/photos/3LsEGYLCdFs",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mazda-rx-7-fd/2",
-        "alt": "Mazda RX-7 FD naranja expuesto en un museo",
-        "autor": "@kubs",
-        "enlace": "https://unsplash.com/photos/XEwLSMsoeAQ",
-        "color": "Naranja",
-        "hex": "#F26B1D"
+        "alt": "Frontal del Mazda RX-7 FD azul con los faros abiertos",
+        "autor": "@shoham_avisrur",
+        "enlace": "https://unsplash.com/photos/2WdnaGXyGzY",
+        "banco": "Unsplash"
       },
       {
         "archivo": "img/coches/mazda-rx-7-fd/3",
-        "alt": "Mazda RX-7 FD blanco con el capó de fibra de carbono",
-        "autor": "@andru_ak",
-        "enlace": "https://unsplash.com/photos/MecOVOWcM54",
-        "color": "Blanco",
-        "hex": "#E9ECEE"
-      }
-    ]
-  },
-  {
-    "id": "honda-nsx-na1",
-    "marca": "Honda",
-    "modelo": "NSX (NA1)",
-    "tipo": "Superdeportivo",
-    "estado": "Clásico",
-    "anio": 1991,
-    "kilometros": 72300,
-    "precio": 119900,
-    "alquilerDia": 800,
-    "destacado": false,
-    "combustible": "Gasolina",
-    "motor": "V6 de 3,0 litros, atmosférico",
-    "potencia": 280,
-    "par": 294,
-    "aceleracion": 5.9,
-    "velocidadMaxima": 180,
-    "cambio": "Manual de 5 velocidades",
-    "traccion": "Trasera",
-    "peso": 1350,
-    "plazas": 2,
-    "lema": "El superdeportivo que se puede usar a diario.",
-    "resumen": "El primer coche de serie con carrocería de aluminio, afinado con la ayuda de Ayrton Senna y tan cómodo como un turismo.",
-    "historia": [
-      {
-        "titulo": "Todo de aluminio",
-        "texto": "El NSX fue el primer coche de serie con chasis y carrocería de aluminio. Pesa unos 1350 kg, mucho menos que sus rivales italianos de la época."
-      },
-      {
-        "titulo": "Los consejos de Senna",
-        "texto": "Ayrton Senna, entonces piloto de McLaren-Honda, probó los prototipos en el circuito de Suzuka y pidió un chasis más rígido. Honda le hizo caso antes de empezar a fabricarlo."
-      },
-      {
-        "titulo": "Un V6 con VTEC",
-        "texto": "Su motor de 3,0 litros sin turbo gira hasta las 8000 rpm gracias al sistema VTEC, que cambia el funcionamiento de las válvulas a altas vueltas."
-      }
-    ],
-    "equipamiento": [
-      "Chasis y carrocería de aluminio",
-      "Motor central",
-      "Control de tracción",
-      "Frenos con ABS",
-      "Volante a la derecha (unidad japonesa)"
-    ],
-    "fotos": [
-      {
-        "archivo": "img/coches/honda-nsx-na1/1",
-        "alt": "Honda NSX rojo aparcado sobre el césped",
-        "autor": "@tristansosteric",
-        "enlace": "https://unsplash.com/photos/rHPxvVdaE-g",
-        "color": "Rojo",
-        "hex": "#C62A1E"
-      },
-      {
-        "archivo": "img/coches/honda-nsx-na1/2",
-        "alt": "Honda NSX granate circulando por una pista",
-        "autor": "@jonathanrds",
-        "enlace": "https://unsplash.com/photos/nr47u1jmPPE",
-        "color": "Granate",
-        "hex": "#7A1F22"
-      },
-      {
-        "archivo": "img/coches/honda-nsx-na1/3",
-        "alt": "Honda NSX plateado en un aparcamiento",
+        "alt": "Vista trasera del Mazda RX-7 FD azul en un aparcamiento",
         "autor": "@shoham_avisrur",
-        "enlace": "https://unsplash.com/photos/uk2XCmleXzM",
-        "color": "Plata",
-        "hex": "#B5B8BA"
-      }
-    ]
-  },
-  {
-    "id": "mitsubishi-lancer-evolution-vi",
-    "marca": "Mitsubishi",
-    "modelo": "Lancer Evolution VI GSR",
-    "tipo": "Berlina",
-    "estado": "Clásico",
-    "anio": 1999,
-    "kilometros": 66500,
-    "precio": 69900,
-    "alquilerDia": 450,
-    "destacado": false,
-    "combustible": "Gasolina",
-    "motor": "Cuatro cilindros de 2,0 litros, turbo",
-    "potencia": 280,
-    "par": 373,
-    "aceleracion": 4.9,
-    "velocidadMaxima": 180,
-    "cambio": "Manual de 5 velocidades",
-    "traccion": "Total",
-    "peso": 1360,
-    "plazas": 5,
-    "lema": "Un coche de rally con matrícula.",
-    "resumen": "La berlina con la que Tommi Mäkinen dominó el Mundial de Rally: tracción total, control activo de guiñada y 280 CV.",
-    "historia": [
-      {
-        "titulo": "Cuatro títulos seguidos",
-        "texto": "Tommi Mäkinen ganó con Mitsubishi el Campeonato del Mundo de Rally cuatro años seguidos, de 1996 a 1999. El Evo VI es la versión de calle del coche que corría en aquellas pruebas."
-      },
-      {
-        "titulo": "Control activo de guiñada",
-        "texto": "El sistema AYC reparte la fuerza entre las dos ruedas traseras para ayudar al coche a girar. Con él, el Evo entra en las curvas con una agilidad impropia de una berlina de cinco plazas."
-      },
-      {
-        "titulo": "Turbo y tracción total",
-        "texto": "Su cuatro cilindros de 2,0 litros con turbo y su tracción total lo llevan de 0 a 100 km/h en 4,9 s, tanto sobre asfalto como sobre tierra."
-      }
-    ],
-    "equipamiento": [
-      "Control activo de guiñada AYC",
-      "Frenos Brembo",
-      "Asientos deportivos Recaro",
-      "Volante Momo",
-      "Volante a la derecha (unidad japonesa)"
-    ],
-    "fotos": [
-      {
-        "archivo": "img/coches/mitsubishi-lancer-evolution-vi/1",
-        "alt": "Frontal de un Mitsubishi Lancer Evolution VI blanco con matrícula japonesa",
-        "autor": "@faliven",
-        "enlace": "https://unsplash.com/photos/Cgyg-0wXUmA",
-        "color": "Blanco",
-        "hex": "#ECECEC"
-      },
-      {
-        "archivo": "img/coches/mitsubishi-lancer-evolution-vi/2",
-        "alt": "Mitsubishi Lancer Evolution VI blanco aparcado junto a unos árboles",
-        "autor": "@_c13",
-        "enlace": "https://unsplash.com/photos/31rINPM6eWg"
-      },
-      {
-        "archivo": "img/coches/mitsubishi-lancer-evolution-vi/3",
-        "alt": "Mitsubishi Lancer Evolution VI azul en una concentración de coches",
-        "autor": "@luxunderscore",
-        "enlace": "https://unsplash.com/photos/lCtpTPnwn54",
-        "color": "Azul",
-        "hex": "#24317A"
-      }
-    ]
-  },
-  {
-    "id": "nissan-300zx-twin-turbo",
-    "marca": "Nissan",
-    "modelo": "300ZX Twin Turbo (Z32)",
-    "tipo": "Deportivo",
-    "estado": "Clásico",
-    "anio": 1993,
-    "kilometros": 88600,
-    "precio": 44900,
-    "alquilerDia": 350,
-    "destacado": false,
-    "combustible": "Gasolina",
-    "motor": "V6 de 3,0 litros, biturbo",
-    "potencia": 280,
-    "par": 388,
-    "aceleracion": 5.9,
-    "velocidadMaxima": 180,
-    "cambio": "Manual de 5 velocidades",
-    "traccion": "Trasera",
-    "peso": 1580,
-    "plazas": 4,
-    "lema": "Diseñado con ayuda de un superordenador.",
-    "resumen": "El Z más ambicioso de Nissan: V6 biturbo, dirección a las cuatro ruedas y un diseño que todavía parece moderno.",
-    "historia": [
-      {
-        "titulo": "Diseñado con un superordenador",
-        "texto": "Fue uno de los primeros coches diseñados con ayuda de un superordenador Cray. Nissan lo usó para calcular la rigidez del chasis y la aerodinámica de esta carrocería tan baja y ancha."
-      },
-      {
-        "titulo": "Las ruedas traseras también giran",
-        "texto": "El sistema Super HICAS gira ligeramente las ruedas traseras para dar más estabilidad en las curvas rápidas, una tecnología muy avanzada para un coche de 1989."
-      },
-      {
-        "titulo": "Techo en T",
-        "texto": "Esta unidad es la versión de cuatro plazas con techo en T: los dos paneles de cristal se quitan en un momento y se guardan en el maletero."
-      }
-    ],
-    "equipamiento": [
-      "Dirección a las cuatro ruedas Super HICAS",
-      "Techo en T con paneles de cristal desmontables",
-      "Climatizador automático",
-      "Faros de proyector",
-      "Volante a la derecha (unidad japonesa)"
-    ],
-    "fotos": [
-      {
-        "archivo": "img/coches/nissan-300zx-twin-turbo/1",
-        "alt": "Nissan 300ZX blanco en una concentración de coches clásicos",
-        "autor": "@dgrclens",
-        "enlace": "https://unsplash.com/photos/6fvwoFVpKpQ",
-        "color": "Blanco",
-        "hex": "#E3E6E6"
-      },
-      {
-        "archivo": "img/coches/nissan-300zx-twin-turbo/2",
-        "alt": "Nissan 300ZX gris visto desde arriba en una calle",
-        "autor": "@neptune279",
-        "enlace": "https://unsplash.com/photos/I_nniWLyNDU",
-        "color": "Gris",
-        "hex": "#7A766E"
-      },
-      {
-        "archivo": "img/coches/nissan-300zx-twin-turbo/3",
-        "alt": "Detalle del piloto trasero de un Nissan 300ZX con el rótulo Twin Turbo",
-        "autor": "@tomasmantegazza_",
-        "enlace": "https://unsplash.com/photos/1Uo3a_VYMsY"
+        "enlace": "https://unsplash.com/photos/eqfZ-Vz8q4o",
+        "banco": "Unsplash"
       }
     ]
   }

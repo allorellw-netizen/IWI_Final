@@ -17,7 +17,7 @@
    10. Tarjeta de noticia (se genera desde noticias.json con js/datos.js)
    11. Formularios (campos, pastillas y deslizadores)
    12. Catálogo (filtros y resultados)
-   13. Ficha de coche (galería, colores, cifras, historia y reserva)
+   13. Ficha de coche (galería, cifras, historia y reserva)
    14. Comparador (cara a cara con barras)
    15. Novedades y página de noticia
    16. Nosotros, contacto y textos legales
@@ -760,7 +760,7 @@ code {
   animation: latido 0.45s ease-out;
 }
 
-/* Icono de llave del botón "Alquilar un coche": solo se ve entre 992 y 1199 px */
+/* Icono de llave del botón "Alquilar un coche": solo se ve entre 992 y 1039 px */
 .boton-alquilar__icono {
   display: none;
   width: 1.25rem;
@@ -824,10 +824,11 @@ code {
   }
 }
 
-/* De 992 a 1199 px el corazón no cabía junto al menú: "Alquilar un coche"
+/* De 992 a 1039 px el corazón no cabe junto al menú: "Alquilar un coche"
    se queda solo con la llave (su aria-label dice qué es).
-   Se prefiere esto a pasar el menú a dos filas. */
-@media (min-width: 992px) and (max-width: 1199.98px) {
+   Se prefiere esto a pasar el menú a dos filas. Desde 1040 px ya cabe el
+   texto, con los huecos más apretados de la regla de 992 a 1199 px. */
+@media (min-width: 992px) and (max-width: 1039.98px) {
   .navegacion__pie .boton-alquilar {
     width: 46px;
     padding: 0;
@@ -842,6 +843,13 @@ code {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+/* De 1040 a 1099 px, con el texto, "Inicio" quedaba a 10 px del logo:
+   se acerca un poco el corazón a los enlaces para ganar aire */
+@media (min-width: 1040px) and (max-width: 1099.98px) {
+  .navegacion {
+    gap: 0.75rem;
   }
 }
 
@@ -2154,8 +2162,8 @@ textarea.campo {
 }
 
 /* Mobile-first: en el móvil las miniaturas no se muestran. La foto grande ya
-   tiene flechas y el contador ("1 / 4"), y el selector de color también
-   cambia la foto: las miniaturas solo repetían las mismas fotos en pequeño.
+   tiene flechas y el contador ("1 / 4"): las miniaturas solo repetían las
+   mismas fotos en pequeño.
    Desde 768 px (tablet y escritorio), sí. */
 .galeria__miniaturas {
   display: none;
@@ -2235,59 +2243,6 @@ textarea.campo {
   .ficha__alquiler {
     margin: -1rem 0 1.75rem;
   }
-}
-
-/* Selector de color: círculos con el color de cada foto */
-.selector-color {
-  margin: 0 0 1.75rem;
-  padding: 0;
-  border: 0;
-}
-.selector-color__titulo {
-  float: none;
-  margin-bottom: 0.75rem;
-  font-size: var(--t-pequeno);
-  font-weight: 600;
-  color: var(--gris);
-}
-.selector-color__titulo span {
-  color: var(--tinta);
-}
-.selector-color__muestras {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-}
-.muestra {
-  position: relative;
-  display: block;
-}
-/* El botón de opción real, invisible y encima del círculo (igual que las pastillas) */
-.muestra input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.muestra__circulo {
-  display: block;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  /* Borde interior suave: así el blanco y el plata se distinguen del fondo */
-  box-shadow: inset 0 0 0 1px rgba(18, 20, 26, 0.18);
-  transition: box-shadow 0.25s var(--curva);
-}
-/* Marcado: un anillo de tinta separado del círculo */
-.muestra input:checked + .muestra__circulo {
-  box-shadow: inset 0 0 0 1px rgba(18, 20, 26, 0.18), 0 0 0 3px var(--papel), 0 0 0 5px var(--tinta);
-}
-.muestra input:focus-visible + .muestra__circulo {
-  outline: 3px solid var(--naranja);
-  outline-offset: 7px;
 }
 
 .ficha__acciones {
@@ -2430,6 +2385,12 @@ textarea.campo {
   }
   .relato__bloque:nth-child(even) .relato__foto {
     order: 2;
+  }
+  /* Capítulo sin foto (coches con solo 2 fotos, ver js/coche.js): el texto
+     ocupa todo el ancho, también si el bloque es par */
+  .relato__bloque--sin-foto,
+  .relato__bloque--sin-foto:nth-child(even) {
+    grid-template-columns: 1fr;
   }
 }
 
