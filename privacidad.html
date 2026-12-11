@@ -64,7 +64,18 @@
             <a href="tel:+34915764320">+34 915 76 43 20</a><br>
             Calle de Jorge Juan, 47, Madrid
           </p>
-          <a class="boton boton--principal" href="contacto.html?motivo=alquiler">Alquilar un coche</a>
+          <!-- Favoritos (js/favoritos.js pone el corazón y el número). En escritorio solo
+               se ve el icono: el nombre lo da aria-label. Sin JavaScript no se muestra. -->
+          <a class="enlace-favoritos" href="catalogo.html?favoritos=1" aria-label="Favoritos: ningún coche">
+            <span class="enlace-favoritos__texto">Favoritos</span>
+            <span class="enlace-favoritos__numero cifra" hidden>0</span>
+          </a>
+          <!-- Entre 992 y 1199 px solo se ve la llave, para que el menú quepa en una fila:
+               aria-label le da nombre también entonces -->
+          <a class="boton boton--principal boton-alquilar" href="contacto.html?motivo=alquiler" aria-label="Alquilar un coche">
+            <svg class="boton-alquilar__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="16" r="4.5"/><path d="M11.2 12.8 20 4m-3.5 3.5 2.5 2.5M14 10l2 2"/></svg>
+            <span class="boton-alquilar__texto">Alquilar un coche</span>
+          </a>
         </div>
       </nav>
     </div>
@@ -118,7 +129,9 @@
           <p>Puedes pedirnos el acceso, la rectificación o la supresión de tus datos, la limitación de su tratamiento, oponerte a él o solicitar su portabilidad. Para ello, escríbenos a <a href="mailto:hola@noctuaautomoviles.es">hola@noctuaautomoviles.es</a>. Si crees que no hemos atendido bien tu petición, puedes presentar una reclamación ante la <a href="https://www.aepd.es/" target="_blank" rel="noopener">Agencia Española de Protección de Datos<span class="visually-hidden"> (se abre en otra pestaña)</span></a>.</p>
 
           <h2 id="cookies">8. Cookies</h2>
-          <p>Esta web no usa cookies, ni propias ni de terceros, y tampoco guarda ninguna otra información en tu navegador. No tiene herramientas de estadísticas ni de publicidad, y la tipografía y las bibliotecas se sirven desde la propia web, sin pasar por otros servidores. Por eso no te mostramos ningún aviso de cookies.</p>
+          <p>Esta web no usa cookies, ni propias ni de terceros. No tiene herramientas de estadísticas ni de publicidad, y la tipografía y las bibliotecas se sirven desde la propia web, sin pasar por otros servidores.</p>
+          <p>Lo único que puede guardar en tu navegador son tus favoritos. Si marcas un coche con el corazón, la web guarda en el almacenamiento local de tu navegador (localStorage) solo los identificadores de esos coches, por ejemplo «porsche-911-gt3». No son datos personales y no se envían a ningún sitio: se quedan en tu dispositivo para que la lista siga ahí cuando vuelvas. Se borran al quitar los favoritos o al limpiar los datos del navegador.</p>
+          <p>Por eso no te mostramos ningún aviso de cookies: los favoritos solo se guardan cuando tú lo pides, al pulsar el corazón.</p>
           <p>Algunos enlaces llevan a otras webs (Unsplash, OpenStreetMap o redes sociales), que tienen sus propias políticas de privacidad y de cookies.</p>
 
           <p class="legal__relacionado">Consulta también el <a href="aviso-legal.html">aviso legal</a>.</p>
@@ -240,6 +253,7 @@
   <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
   <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
   <script src="js/datos.js"></script>
+  <script src="js/favoritos.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

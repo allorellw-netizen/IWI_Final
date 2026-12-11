@@ -22,6 +22,15 @@ $(function () {
   };
   const MAXIMO_DIAS = 30; // duración máxima de un alquiler
 
+  /* Las funciones de fechas locales están en js/datos.js, porque también las
+     usa el formulario del taller (Servicios). Aquí les damos un nombre corto.
+     Van arriba, antes de cargar los datos: si los coches ya estaban cargados
+     (p. ej. los pidió antes js/favoritos.js), .done() se ejecuta en el acto,
+     y una constante declarada más abajo aún no existiría. */
+  const fechaIso = NoctuaDatos.fechaIso;   // Date → "2026-12-10" (hora local, no UTC)
+  const aFecha = NoctuaDatos.aFecha;       // "2026-12-10" → Date
+  const sumarDias = NoctuaDatos.sumarDias; // "2026-12-10" + 3 → "2026-12-13"
+
   // Los 6 datos de la ficha técnica que se ven en el móvil sin desplegarla
   const DATOS_PRINCIPALES = ['Motor', 'Potencia', 'Par máximo', 'De 0 a 100 km/h', 'Velocidad máxima', 'Cambio'];
   const EQUIPAMIENTO_VISIBLE = 3; // elementos del equipamiento que se ven sin desplegar
@@ -90,7 +99,9 @@ $(function () {
     $('#coche-precio').text(NoctuaDatos.formatearPrecio(coche.precio));
     $('#coche-alquiler').text(NoctuaDatos.formatearPrecio(coche.alquilerDia));
     $('#coche-resumen').text(coche.resumen);
-    $('#enlace-comparar').attr('href', 'comparador.html?coches=' + encodeURIComponent(coche.id));
+    $('#enlace-comparar').attr('href', 'comparador.html?coches=' + encodeURIComponent(coche.id))
+      // El corazón de favoritos, al lado (js/favoritos.js; si no hay localStorage no se añade nada)
+      .after(NoctuaFavoritos.crearBoton(coche, 'boton-favorito--ficha'));
 
     // "Financiación: desde 3879 €/mes", con la entrada y el plazo por defecto de la calculadora
     const condiciones = NoctuaDatos.FINANCIACION;
@@ -308,12 +319,6 @@ $(function () {
 
 
   /* 6. ALQUILER POR DÍAS ----------------------------------------------------- */
-
-  /* Las funciones de fechas locales están en js/datos.js, porque también las
-     usa el formulario del taller (Servicios). Aquí les damos un nombre corto. */
-  const fechaIso = NoctuaDatos.fechaIso;   // Date → "2026-12-10" (hora local, no UTC)
-  const aFecha = NoctuaDatos.aFecha;       // "2026-12-10" → Date
-  const sumarDias = NoctuaDatos.sumarDias; // "2026-12-10" + 3 → "2026-12-13"
 
   /* Días de alquiler entre la recogida y la devolución (del 10 al 13 = 3 días).
      Se redondea porque, con el cambio de hora, un día puede durar 23 o 25 horas. */

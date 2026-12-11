@@ -176,6 +176,14 @@ const NoctuaDatos = (function () {
       .append($('<span>', { class: 'tarjeta-coche__etiqueta' }).text(coche.tipo))
       .appendTo($cuerpo);
 
+    /* Corazón de favoritos (js/favoritos.js). Va al final de la tarjeta y
+       FUERA del enlace: un botón dentro de un enlace no es HTML válido, y al
+       pulsarlo se abriría la ficha. El CSS lo coloca encima de la foto.
+       typeof: la guía de estilo usa este archivo sin cargar favoritos.js. */
+    if (typeof NoctuaFavoritos !== 'undefined') {
+      $tarjeta.append(NoctuaFavoritos.crearBoton(coche));
+    }
+
     return $tarjeta;
   }
 
@@ -329,17 +337,20 @@ const NoctuaDatos = (function () {
       .append($('<p>').text(resena.texto))
       .appendTo($tarjeta);
 
-    $('<figcaption>', { class: 'tarjeta-resena__autor' })
+    const $autor = $('<figcaption>', { class: 'tarjeta-resena__autor' })
       .append($('<strong>').text(resena.nombre))
       .append($('<span>').text(resena.ciudad + ' · ')
         .append($('<time>', { datetime: resena.fecha }).text(formatearFecha(resena.fecha))))
       .appendTo($tarjeta);
 
+    /* El enlace al coche va DENTRO del figcaption, al final: en un <figure>,
+       el figcaption tiene que ser el primer o el último hijo. Detrás de él,
+       el HTML no sería válido (lo detectó el validador con la página ya montada). */
     const coche = $.grep(coches || [], function (otro) { return otro.id === resena.coche; })[0];
     if (coche) {
       $('<a>', { class: 'enlace-linea tarjeta-resena__coche', href: BASE + 'coche.html?id=' + coche.id })
         .text('Ver el ' + coche.marca + ' ' + coche.modelo)
-        .appendTo($tarjeta);
+        .appendTo($autor);
     }
     return $tarjeta;
   }

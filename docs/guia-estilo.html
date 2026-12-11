@@ -63,6 +63,7 @@
               <span class="tarjeta-coche__precio cifra">229 000 €</span>
             </div>
           </div>
+          <button type="button" class="boton-favorito" aria-pressed="false" aria-label="Añadir el Porsche 911 GT3 a favoritos"><svg class="corazon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3 15 3 9.2C3 6.3 5.2 4.2 7.8 4.2c1.8 0 3.3 1 4.2 2.5.9-1.5 2.4-2.5 4.2-2.5 2.6 0 4.8 2.1 4.8 5 0 5.8-9 11.3-9 11.3z"/></svg></button>
         </article>
       </div>
     </div>
@@ -73,6 +74,16 @@
       <div class="col-12 col-md-6 col-lg-4" id="guia-estrellas"></div>
       <div class="col-12 col-md-6 col-lg-4" id="guia-tarjeta-resena"></div>
     </div>
+
+    <h2>Favoritos</h2>
+    <p>Corazón de favoritos: sin guardar, guardado (relleno naranja) y la versión de la ficha, junto a «Comparar con otro». Es un <code>&lt;button&gt;</code> con <code>aria-pressed</code> de 44 × 44 px (52 en la ficha) y al guardar late una vez. Lo crea <code>NoctuaFavoritos.crearBoton</code> (<code>js/favoritos.js</code>); aquí es un ejemplo fijo y no guarda nada.</p>
+    <div class="d-flex flex-wrap gap-3 align-items-center p-4" style="background:var(--niebla);border-radius:var(--radio)">
+      <button type="button" class="boton-favorito position-static" aria-pressed="false" aria-label="Añadir el Porsche 911 GT3 a favoritos"><svg class="corazon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3 15 3 9.2C3 6.3 5.2 4.2 7.8 4.2c1.8 0 3.3 1 4.2 2.5.9-1.5 2.4-2.5 4.2-2.5 2.6 0 4.8 2.1 4.8 5 0 5.8-9 11.3-9 11.3z"/></svg></button>
+      <button type="button" class="boton-favorito position-static" aria-pressed="true" aria-label="Quitar el Porsche 911 GT3 de favoritos"><svg class="corazon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3 15 3 9.2C3 6.3 5.2 4.2 7.8 4.2c1.8 0 3.3 1 4.2 2.5.9-1.5 2.4-2.5 4.2-2.5 2.6 0 4.8 2.1 4.8 5 0 5.8-9 11.3-9 11.3z"/></svg></button>
+      <a class="boton boton--contorno" href="#">Comparar con otro</a>
+      <button type="button" class="boton-favorito boton-favorito--ficha" aria-pressed="true" aria-label="Quitar el Porsche 911 GT3 de favoritos"><svg class="corazon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3 15 3 9.2C3 6.3 5.2 4.2 7.8 4.2c1.8 0 3.3 1 4.2 2.5.9-1.5 2.4-2.5 4.2-2.5 2.6 0 4.8 2.1 4.8 5 0 5.8-9 11.3-9 11.3z"/></svg></button>
+    </div>
+    <p class="mt-3">En la cabecera, el mismo corazón con el número de coches guardados en una burbuja naranja; entre 992 y 1199 px, el botón «Alquilar un coche» se queda solo con su llave para que el menú quepa en una fila.</p>
 
     <h2>Servicios</h2>
     <p>Índice de apartados, tarjeta de servicio del inicio, resultado de la calculadora (en tinta) y código de descuento del taller asociado.</p>

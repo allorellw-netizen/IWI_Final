@@ -9,10 +9,11 @@
     3. Base
     4. Utilidades propias
     5. Botones y enlaces
-    6. Cabecera y menú de navegación
+    6. Cabecera y menú de navegación (con el enlace de favoritos)
     7. Portada (hero) a pantalla completa
     8. Secciones de la página de inicio
     9. Tarjeta de coche (se genera desde coches.json con js/datos.js)
+    9 bis. Corazón de favoritos (tarjetas y ficha)
    10. Tarjeta de noticia (se genera desde noticias.json con js/datos.js)
    11. Formularios (campos, pastillas y deslizadores)
    12. Catálogo (filtros y resultados)
@@ -690,6 +691,160 @@ code {
   }
 }
 
+/* Enlace de favoritos (corazón y número de coches guardados, ver js/favoritos.js).
+   Sin JavaScript no hay favoritos: solo se muestra con la clase .js.
+   En el menú móvil se lee "Favoritos" con el número al lado; en escritorio
+   queda solo el corazón (44 × 44 px) con el número en una burbuja. */
+.enlace-favoritos {
+  display: none;
+}
+.js .enlace-favoritos {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: flex-start; /* en el menú móvil no se estira a todo el ancho */
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* El corazón (también el de las tarjetas): solo contorno; se rellena cuando
+   hay favoritos (cabecera) o el coche está guardado (tarjeta, en naranja) */
+.corazon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: fill 0.25s var(--curva), transform 0.3s var(--curva);
+}
+/* En la cabecera, con favoritos, el corazón se rellena del color del texto
+   (tinta o blanco): si fuera naranja, se fundiría con la burbuja del número */
+.enlace-favoritos .corazon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.enlace-favoritos--lleno .corazon {
+  fill: currentColor;
+}
+
+.enlace-favoritos__numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radio-pildora);
+  background: var(--naranja);
+  color: var(--tinta);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* "Latido" al añadir un favorito: el corazón (o el número) crece y vuelve.
+   Solo transform; con movimiento reducido la regla del apartado 22 lo anula. */
+@keyframes latido {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.3); }
+  60%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.latido .corazon,
+.enlace-favoritos__numero.latido {
+  animation: latido 0.45s ease-out;
+}
+
+/* Icono de llave del botón "Alquilar un coche": solo se ve entre 992 y 1199 px */
+.boton-alquilar__icono {
+  display: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@media (min-width: 992px) {
+  /* color: inherit, porque el blanco translúcido del pie es solo para el menú móvil */
+  .navegacion__pie {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    color: inherit;
+  }
+  /* .navegacion__pie a:not(.boton) lo pinta de blanco para el menú móvil:
+     en escritorio toma el color de la cabecera (blanco sobre la foto, tinta
+     sobre la cabecera sólida) */
+  .js .navegacion__pie .enlace-favoritos {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: inherit;
+  }
+  /* El texto se oculta a la vista; el nombre lo da el aria-label del enlace */
+  .enlace-favoritos__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .enlace-favoritos__numero {
+    position: absolute;
+    top: 1px;
+    right: -3px;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    font-size: 0.7rem;
+  }
+  .enlace-favoritos:hover .corazon {
+    transform: scale(1.12);
+  }
+}
+
+/* De 1200 a 1399 px el contenedor aún no ha llegado a su ancho máximo y,
+   con el corazón, "Inicio" quedaba pegado al logo a 1200 px. Basta con
+   acercar un poco los enlaces; el botón conserva su texto. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .navegacion {
+    gap: 1.75rem;
+  }
+  .navegacion__lista {
+    gap: 1.5rem;
+  }
+}
+
+/* De 992 a 1199 px el corazón no cabía junto al menú: "Alquilar un coche"
+   se queda solo con la llave (su aria-label dice qué es).
+   Se prefiere esto a pasar el menú a dos filas. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .navegacion__pie .boton-alquilar {
+    width: 46px;
+    padding: 0;
+  }
+  .boton-alquilar__icono {
+    display: block;
+  }
+  .boton-alquilar__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 
 /* 7. PORTADA (HERO) ========================================================
    Foto a pantalla completa con el titular abajo, sobre el asfalto.       */
@@ -1196,6 +1351,73 @@ code {
 .tarjeta-coche:has(.tarjeta-coche__enlace:focus-visible) {
   outline: 3px solid var(--naranja);
   outline-offset: 4px;
+}
+
+
+/* 9 bis. CORAZÓN DE FAVORITOS ==============================================
+   Botón que crea NoctuaFavoritos.crearBoton (js/favoritos.js). En la tarjeta
+   va encima de la foto, en la esquina superior derecha. No está dentro del
+   enlace de la tarjeta: es su hermano, y z-index lo pone por encima de la
+   capa transparente (::after) que hace clicable toda la tarjeta. */
+.boton-favorito {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--tinta);
+  box-shadow: 0 2px 8px rgba(18, 20, 26, 0.18);
+  cursor: pointer;
+  transition: transform 0.3s var(--curva), background-color 0.3s var(--curva), color 0.3s var(--curva);
+}
+.boton-favorito[aria-pressed="true"] .corazon {
+  fill: var(--naranja);
+}
+@media (hover: hover) {
+  .boton-favorito:hover {
+    transform: scale(1.08);
+  }
+}
+.boton-favorito:active {
+  transform: scale(0.94);
+}
+.boton-favorito:focus-visible {
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* En la tarjeta compacta del móvil (foto a la izquierda), el corazón pasa a
+   la esquina de la foto: a la derecha taparía el nombre del coche */
+@media (max-width: 767.98px) {
+  .tarjeta-coche--fila .boton-favorito {
+    top: 0.375rem;
+    right: auto;
+    left: 0.375rem;
+  }
+}
+
+/* En la ficha, junto a "Comparar con otro": redondo, con contorno y del alto
+   de los botones (52 px) */
+.boton-favorito--ficha {
+  position: static;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid var(--tinta);
+  background: transparent;
+  box-shadow: none;
+}
+.boton-favorito--ficha:hover,
+.boton-favorito--ficha:focus-visible {
+  background: var(--tinta);
+  color: var(--blanco);
 }
 
 
@@ -3399,10 +3621,11 @@ textarea.campo {
   color: var(--tinta);
   font-size: 1rem;
 }
-.tarjeta-resena__coche {
+.tarjeta-resena__coche,
+.tarjeta-resena__coche:hover {
   align-self: flex-start;
   margin-top: 0.5rem;
-  font-size: var(--t-pequeno);
+  color: var(--tinta); /* está dentro del autor (gris), pero el enlace va en tinta */
 }
 
 

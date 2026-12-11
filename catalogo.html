@@ -64,7 +64,18 @@
             <a href="tel:+34915764320">+34 915 76 43 20</a><br>
             Calle de Jorge Juan, 47, Madrid
           </p>
-          <a class="boton boton--principal" href="contacto.html?motivo=alquiler">Alquilar un coche</a>
+          <!-- Favoritos (js/favoritos.js pone el corazón y el número). En escritorio solo
+               se ve el icono: el nombre lo da aria-label. Sin JavaScript no se muestra. -->
+          <a class="enlace-favoritos" href="catalogo.html?favoritos=1" aria-label="Favoritos: ningún coche">
+            <span class="enlace-favoritos__texto">Favoritos</span>
+            <span class="enlace-favoritos__numero cifra" hidden>0</span>
+          </a>
+          <!-- Entre 992 y 1199 px solo se ve la llave, para que el menú quepa en una fila:
+               aria-label le da nombre también entonces -->
+          <a class="boton boton--principal boton-alquilar" href="contacto.html?motivo=alquiler" aria-label="Alquilar un coche">
+            <svg class="boton-alquilar__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="16" r="4.5"/><path d="M11.2 12.8 20 4m-3.5 3.5 2.5 2.5M14 10l2 2"/></svg>
+            <span class="boton-alquilar__texto">Alquilar un coche</span>
+          </a>
         </div>
       </nav>
     </div>
@@ -107,6 +118,15 @@
                     <label class="filtro__titulo" for="buscar">Buscar</label>
                     <input class="form-control campo" type="search" id="buscar" name="q" placeholder="Marca o modelo, p. ej. 911" autocomplete="off">
                   </div>
+
+                  <!-- Solo los coches guardados con el corazón (js/favoritos.js). Empieza
+                       oculto: js/catalogo.js lo muestra si el navegador deja guardarlos -->
+                  <fieldset class="filtro" id="filtro-favoritos" hidden>
+                    <legend class="filtro__titulo">Favoritos</legend>
+                    <div class="pastillas">
+                      <label class="pastilla"><input type="checkbox" name="favoritos" value="1"><span>Solo favoritos</span></label>
+                    </div>
+                  </fieldset>
 
                   <!-- Las opciones de marca y tipo se crean con jQuery a partir de coches.json -->
                   <fieldset class="filtro">
@@ -201,6 +221,13 @@
                 <button class="boton boton--principal js-borrar-filtros" type="button">Borrar filtros</button>
                 <a class="boton boton--contorno" href="contacto.html">Pídenos un coche</a>
               </div>
+            </div>
+
+            <!-- Aviso cuando se pide "Solo favoritos" y todavía no hay ninguno -->
+            <div class="catalogo__vacio" id="sin-favoritos" hidden>
+              <p class="catalogo__vacio-titulo">Todavía no has guardado ningún coche.</p>
+              <p class="texto-secundario">Pulsa el corazón de cualquier coche para guardarlo en tus favoritos. Los verás aquí y en el corazón del menú, aunque cierres la web y vuelvas otro día.</p>
+              <button class="boton boton--principal js-borrar-filtros" type="button">Ver todos los coches</button>
             </div>
 
             <!-- Botón "Filtros" de móvil y tablet (d-lg-none). Va al final de la columna con
@@ -332,6 +359,7 @@
   <script src="vendor/jquery-3.7.1/jquery.min.js"></script>
   <script src="vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
   <script src="js/datos.js"></script>
+  <script src="js/favoritos.js"></script>
   <script src="js/main.js"></script>
   <!-- JavaScript propio del catálogo -->
   <script src="js/catalogo.js"></script>

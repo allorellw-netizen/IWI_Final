@@ -7,6 +7,8 @@
      se puede recargar o compartir el enlace y el catálogo sale igual filtrado
    - En móvil y tablet: buscador fuera del panel, tarjeta compacta y
      botón "Ver más" (los coches aparecen de 6 en 6)
+   - Filtro "Solo favoritos" (catalogo.html?favoritos=1), con los coches
+     guardados con el corazón (NoctuaFavoritos, en js/favoritos.js)
    Los datos los carga NoctuaDatos (js/datos.js) y las animaciones al hacer
    scroll las gestiona NoctuaAnimaciones (js/main.js).
    ========================================================================== */
@@ -25,6 +27,8 @@ $(function () {
   const $resultados = $('#resultados');
   const $contador = $('#contador');
   const $sinResultados = $('#sin-resultados');
+  const $sinFavoritos = $('#sin-favoritos');
+  const $soloFavoritos = $formulario.find('[name="favoritos"]');
 
   let coches = [];          // los datos del JSON
   let visibles = [];        // los coches que cumplen los filtros, ya ordenados
@@ -126,6 +130,7 @@ $(function () {
   function leerFiltros() {
     return {
       texto: $.trim($buscar.val()),
+      favoritos: $soloFavoritos.is(':checked'),
       // .map().get() convierte las casillas marcadas en un array con sus valores
       marcas: $formulario.find('[name="marca"]:checked').map(function () { return this.value; }).get(),
       tipos: $formulario.find('[name="tipo"]:checked').map(function () { return this.value; }).get(),
@@ -138,6 +143,10 @@ $(function () {
 
   // ¿Cumple un coche todos los filtros?
   function cumple(coche, filtros) {
+    // "Solo favoritos": el coche tiene que estar en la lista guardada
+    if (filtros.favoritos && !NoctuaFavoritos.es(coche.id)) {
+      return false;
+    }
     // Búsqueda: cada palabra escrita debe aparecer en la marca, el modelo o el tipo
     if (filtros.texto) {
       const enQueBuscar = normalizar(coche.marca + ' ' + coche.modelo + ' ' + coche.tipo);
@@ -180,6 +189,7 @@ $(function () {
   // Cuántos grupos de filtros están en uso (para el número del botón "Filtros" en el móvil)
   function contarFiltrosActivos(filtros) {
     return [
+      filtros.favoritos,
       filtros.texto !== '',
       filtros.marcas.length > 0,
       filtros.tipos.length > 0,
@@ -215,7 +225,12 @@ $(function () {
     // El contador dice siempre el total, aunque con "Ver más" se enseñen menos.
     const total = visibles.length;
     $contador.text(total === coches.length ? textoCoches(total) : total + ' de ' + textoCoches(coches.length));
-    $sinResultados.prop('hidden', total > 0);
+    /* Si se piden los favoritos y no hay ninguno, el aviso explica cómo
+       guardarlos; si los hay pero otros filtros los ocultan, sale el aviso
+       de siempre ("Ningún coche cumple estos filtros"). */
+    const sinNingunFavorito = filtros.favoritos && NoctuaFavoritos.total() === 0;
+    $sinFavoritos.prop('hidden', !sinNingunFavorito);
+    $sinResultados.prop('hidden', total > 0 || sinNingunFavorito);
     $('#ver-resultados').text(total === 0 ? 'Ningún coche con estos filtros' : 'Ver ' + textoCoches(total));
 
     const activos = contarFiltrosActivos(filtros);
@@ -266,6 +281,7 @@ $(function () {
      un paso al historial (el botón "Atrás" sigue llevando a la página anterior). */
   function actualizarDireccion(filtros) {
     const parametros = new URLSearchParams();
+    if (filtros.favoritos) { parametros.set('favoritos', '1'); }
     if (filtros.texto) { parametros.set('q', filtros.texto); }
     $.each(filtros.marcas, function (i, marca) { parametros.append('marca', marca); });
     $.each(filtros.tipos, function (i, tipo) { parametros.append('tipo', tipo); });
@@ -287,6 +303,8 @@ $(function () {
     const parametros = new URLSearchParams(window.location.search);
 
     $buscadores.val(parametros.get('q') || '');
+    // Sin localStorage no hay favoritos: ?favoritos=1 no se tiene en cuenta
+    $soloFavoritos.prop('checked', NoctuaFavoritos.disponible && parametros.get('favoritos') === '1');
 
     /* Para marcar las casillas comparamos con .filter() en vez de construir un
        selector con el valor de la URL: así ningún texto de la URL se interpreta
@@ -322,7 +340,7 @@ $(function () {
   // Deja todos los filtros como al principio
   function borrarFiltros() {
     $buscadores.val('');
-    $formulario.find('[name="marca"], [name="tipo"]').prop('checked', false);
+    $formulario.find('[name="favoritos"], [name="marca"], [name="tipo"]').prop('checked', false);
     $formulario.find('[name="estado"][value=""]').prop('checked', true);
     $precio.val(limites.precioMax);
     $potencia.val(limites.potenciaMin);
@@ -348,8 +366,24 @@ $(function () {
 
     // Delegación de eventos: un solo manejador en el formulario para todas las casillas,
     // también las que se han creado con jQuery después de cargar la página
-    $formulario.on('change', '[name="marca"], [name="tipo"], [name="estado"]', function () {
+    $formulario.on('change', '[name="favoritos"], [name="marca"], [name="tipo"], [name="estado"]', function () {
       filtrar('nuevas');
+    });
+
+    /* La lista de favoritos ha cambiado (un corazón de esta página o de
+       otra pestaña). Con "Solo favoritos" marcado hay que volver a filtrar:
+       el coche que se acaba de quitar desaparece. Si el foco estaba en su
+       corazón, se quedaría en un elemento oculto: lo pasamos al contador,
+       que además anuncia cuántos coches quedan. */
+    $(document).on('noctua:favoritos', function () {
+      if (!$soloFavoritos.is(':checked')) {
+        return;
+      }
+      const $foco = $(document.activeElement);
+      filtrar('nuevas');
+      if ($foco.closest('[hidden]').length) {
+        $contador.attr('tabindex', '-1').trigger('focus');
+      }
     });
 
     // Los deslizadores avisan mientras se arrastran ('input'), no solo al soltar
@@ -382,6 +416,8 @@ $(function () {
   NoctuaDatos.coches()
     .done(function (datos) {
       coches = datos;
+      // El filtro de favoritos solo se enseña si el navegador deja guardarlos
+      $('#filtro-favoritos').prop('hidden', !NoctuaFavoritos.disponible);
       prepararFiltros();
       leerDireccion();
       actualizarValores();

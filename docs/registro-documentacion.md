@@ -113,7 +113,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Barras de 5 a 1 estrellas con `transform: scaleX()` | Como en el comparador: jQuery pone la proporción (8 de 12 = 0,67) en la variable `--proporcion` y el CSS la usa en `scaleX()`, con `transform-origin` a la izquierda. Empiezan en 0 y crecen al entrar en la pantalla, una detrás de otra. El número de cada barra lleva oculto "opiniones" para el lector de pantalla ("5 estrellas: 8 opiniones"). |
 | Filtro de opiniones por servicio | Botones de opción con forma de pastilla, los mismos de Novedades (Todas, Compra, Alquiler y Taller). Las tarjetas se crean una sola vez y se ocultan con el atributo `hidden`, como en el catálogo, y las que quedan entran con la animación corta `.entrando`. El contador (`role="status"`) dice "5 de 12 opiniones". |
 | El carrusel no cuenta las tarjetas ocultas | En Nosotros las opiniones van en un carrusel en móvil y tablet y se filtran con `hidden`. `NoctuaCarrusel` contaba también las ocultas, que no ocupan sitio, así que el paso de una tarjeta a otra salía mal. Ahora usa `.not("[hidden]")`. Al filtrar, la fila vuelve al principio y se lanza un evento `scroll` para que el indicador ("1 / 4") se recalcule. |
-| La tarjeta de reseña es un `<figure>` | La cita va en un `<blockquote>` y quién la dice en un `<figcaption>`: es la forma semántica de una cita con autor. Si el coche de la reseña ya no está en `coches.json`, la tarjeta sale sin enlace a la ficha (así no se rompe al quitar coches). |
+| La tarjeta de reseña es un `<figure>` | La cita va en un `<blockquote>` y quién la dice en un `<figcaption>`: es la forma semántica de una cita con autor. Si el coche de la reseña ya no está en `coches.json`, la tarjeta sale sin enlace a la ficha (así no se rompe al quitar coches). El enlace "Ver el…" va dentro del `<figcaption>`, al final: en un `<figure>` el `figcaption` tiene que ser el primer o el último hijo, y al principio iba detrás (lo detectó el validador al revisar el HTML ya montado por jQuery, en el bloque 4). |
 | Línea temporal "Nuestra historia, año a año" en una `<ol>` | Los hitos tienen un orden, así que son una lista ordenada; cada fecha va en `<time datetime="2012">` (o `2026-10` para un mes). Siete hitos de 2012 a diciembre de 2026, con los datos que ya da la web: los tres fundadores, el antiguo taller de la calle de Jorge Juan, la revisión de 150 puntos, el Cars & Coffee y las rutas por la sierra, la exposición para veinte coches, la entrega a domicilio y el alquiler por días (octubre de 2026, como las noticias) y los clásicos japoneses (diciembre de 2026), con "más de 1350 coches entregados", la cifra de Nosotros. |
 | La línea se dibuja con el scroll (`js/nosotros.js`) | Un "lápiz" imaginario está al 70 % de la altura de la ventana. En cada fotograma con scroll (`requestAnimationFrame`, como la cabecera), jQuery calcula progreso = (posición del lápiz − principio del carril) ÷ alto del carril, con `$(window).scrollTop()`, `$(window).height()` y `.offset()`; lo limita entre 0 y 1 y lo aplica con `transform: scaleY(progreso)`. Un hito se enciende (`.hito--activo`) cuando su punto queda por encima del lápiz, y se apaga si se vuelve a subir: la línea y los hitos siempre coinciden. |
 | El carril va del primer punto al último | Lo mide el JS al cargar, al cambiar el tamaño de la ventana y cuando termina de cargar la tipografía (cambia el alto de los textos). Así la línea no sigue por debajo del último hito. |
@@ -129,8 +129,19 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Taller asociado ficticio: Taller Mochuelo | El nombre se buscó antes en internet y no aparece ningún taller así (se descartó "Cárabo", otra rapaz nocturna, porque Carabo es un prototipo famoso de Alfa Romeo). El mochuelo es otra rapaz nocturna, de la familia de la lechuza del logo. Dirección de ejemplo en Madrid (calle de Áncora, 31) y un recuadro "Empresa ficticia" como el del aviso legal. |
 | Regla `data-validar="matricula"` en `js/formularios.js` | Formato español actual: 4 cifras y 3 consonantes, sin vocales, Ñ ni Q (`/^\d{4}[ -]?[BCDFGHJKLMNPRSTVWXYZ]{3}$/`), con espacio, guion o nada entre ellas. Se pasa a mayúsculas antes de comprobarla, así que "1234-bcd" vale. En la confirmación se escribe como "1234 BCD". |
 | Código NOCTUA10 con `validarExtra` | Regla propia de la página: el código es opcional, pero si se escribe tiene que ser NOCTUA10, sin distinguir mayúsculas. Si es correcto, la confirmación añade "Descuento del 10 % aplicado". |
-| Fechas locales compartidas | `fechaIso`, `aFecha` y `sumarDias` pasaron de `js/coche.js` a `js/datos.js`, porque el formulario del taller también las necesita (cita de mañana a 60 días). La ficha las usa igual que antes. |
+| Fechas locales compartidas | `fechaIso`, `aFecha` y `sumarDias` pasaron de `js/coche.js` a `js/datos.js`, porque el formulario del taller también las necesita (cita de mañana a 60 días). La ficha las usa igual que antes. En `js/coche.js` sus nombres cortos (`const sumarDias = NoctuaDatos.sumarDias`…) van arriba, antes de cargar los coches: si los datos ya estaban cargados, `.done()` se ejecuta al momento y una constante declarada más abajo todavía no existiría (Firefox dio el error "can't access lexical declaration 'sumarDias' before initialization" cuando `js/favoritos.js` empezó a pedir los coches antes). |
 | Contacto y privacidad | En Contacto no hay motivo nuevo: solo el enlace "¿Mantenimiento? Pide cita en nuestro taller asociado" a `servicios.html#taller`, bajo el botón del mapa. La política de privacidad dice qué datos pide el formulario del taller, para qué, y que esos datos se envían a Taller Mochuelo (también ficticio) para dar la cita. |
+| Favoritos en `localStorage` | La lista se guarda en el navegador con la clave `noctua-favoritos`, como texto JSON con los ids de los coches (`["porsche-911-gt3","mazda-rx-7-fd"]`): `localStorage` solo guarda textos, así que se escribe con `JSON.stringify` y se lee con `JSON.parse`. Se eligió `localStorage` porque la web no tiene servidor ni usuarios; porque, a diferencia de `sessionStorage`, no se borra al cerrar la pestaña, y porque, a diferencia de una cookie, no viaja al servidor con cada petición ni caduca sola. Solo se guardan ids, nunca datos personales. Si la lista se queda vacía, se borra la clave: no queda nada en el navegador. |
+| `js/favoritos.js` y el objeto `NoctuaFavoritos` | Archivo propio, cargado en las 12 páginas después de `datos.js`, porque lo usan varias piezas: la tarjeta de coche, la ficha, la cabecera y el catálogo. Ofrece `disponible`, `es(id)`, `total()`, `cambiar(id)` y `crearBoton(coche)`. Cada vez que la lista cambia, repinta los corazones y el contador y lanza el evento `noctua:favoritos` en `document`; el catálogo lo escucha para volver a filtrar. Un solo manejador delegado (`$(document).on('click', '.boton-favorito', …)`) atiende todos los corazones, también los creados después con los datos. |
+| `try/catch` alrededor de `localStorage` | Con las cookies bloqueadas o en algunos modos privados, solo leer `localStorage` ya lanza un error. Al cargar se prueba a escribir y borrar un valor; si falla, `disponible` es `false`: no se crean corazones, se oculta el enlace de la cabecera y el filtro "Solo favoritos", `?favoritos=1` no se tiene en cuenta y el resto de la web funciona igual. Si un valor guardado está roto (no es JSON o no es un array), se trata como lista vacía; los ids repetidos se quitan. |
+| Ids que ya no existen | Si un coche desaparece de `coches.json` (por ejemplo, porque se ha vendido), su id se quita de la lista al cargar cualquier página (`limpiar`), para que el contador y el catálogo digan lo mismo. Los coches solo se piden si hay favoritos. |
+| Botón corazón | Un `<button type="button">` con `aria-pressed` ("pulsado" o no) y un `aria-label` que dice qué hará: "Añadir el Porsche 911 GT3 a favoritos" o "Quitar el Porsche 911 GT3 de favoritos". Mide 44 × 44 px (52 en la ficha). En la tarjeta va encima de la foto, arriba a la derecha (a la izquierda en la tarjeta compacta del móvil, donde a la derecha taparía el nombre). No está dentro del enlace de la tarjeta (un botón dentro de un enlace no es HTML válido y abriría la ficha): es su hermano y `z-index: 2` lo pone por encima de la capa `::after` que hace clicable toda la tarjeta. Al guardar, el corazón "late" una vez (`@keyframes latido`, solo `transform: scale`); con "reducir movimiento" no se anima. Guardado, se rellena de naranja. |
+| Corazón en la ficha | Junto a "Comparar con otro", redondo y con contorno, de la altura de los botones (52 px). Lo crea `coche.js` con la misma función. Las tarjetas de "También te puede gustar", los destacados del inicio y la tarjeta de la noticia lo tienen porque salen de `crearTarjetaCoche`. |
+| Contador en la cabecera | Un enlace a `catalogo.html?favoritos=1` al lado de "Alquilar un coche", en las 12 páginas. En escritorio es solo el corazón (44 × 44 px) con el número en una burbuja naranja; su nombre lo da `aria-label="Favoritos: 3 coches"` ("1 coche", "ningún coche"), que se actualiza con cada cambio. Con favoritos, el corazón se rellena del color del texto (tinta o blanco) y no de naranja, porque se fundía con la burbuja. En el menú móvil se lee "Favoritos" con el número. El corazón lo añade el JS, así que sin JavaScript el enlace no se muestra (clase `.js`). |
+| Menú con el corazón | De 992 a 1199 px no cabía: "Alquilar un coche" se queda solo con un icono de llave y `aria-label="Alquilar un coche"` (con texto cabría desde unos 1040 px, pero se aplicó a toda la franja, como se pidió). De 1200 a 1399 px el contenedor aún es fluido y a 1200 px "Inicio" quedaba pegado al logo: solo en esa franja se acercan los enlaces (de 1,9 a 1,5rem) y el hueco antes del corazón (de 2,25 a 1,75rem). Desde 1400 px, todo como antes. El menú queda siempre en una fila: hueco con el logo de 82 px a 992 px, 40 px a 1200 px y 106 px a 1440 px. |
+| Filtro "Solo favoritos" en el catálogo | Una pastilla más del formulario de filtros, la primera. Se combina con la marca, el tipo, el estado, el precio, la potencia, la búsqueda y el orden; se guarda en la dirección (`?favoritos=1`), cuenta en el número del botón "Filtros" del móvil, "Borrar filtros" la quita y "Ver más" funciona igual (de 6 en 6). Si no hay favoritos, un aviso explica cómo guardarlos ("Pulsa el corazón de cualquier coche…") con el botón "Ver todos los coches"; si los hay pero otro filtro los oculta, sale el aviso de siempre. Si se quita un coche con el filtro puesto, desaparece de la lista y el foco pasa al contador, que anuncia cuántos quedan. |
+| Pestañas sincronizadas | Cuando una pestaña cambia `localStorage`, el navegador lanza el evento `storage` en las demás pestañas de la web, y estas repintan sus corazones y su contador. En WebKit (Safari) con `file://` se vio en las pruebas que una pestaña deja de recibir ese evento cuando ha cambiado de página; por eso, al volver a una pestaña (`visibilitychange`), se relee la lista. También al volver con "Atrás" desde la caché del navegador (`pageshow`). |
+| Privacidad: favoritos | La sección de cookies ya no dice que la web no guarda nada en el navegador: explica que, si marcas un favorito, se guardan en `localStorage` solo los ids de esos coches, sin datos personales y sin enviarlos a ningún sitio, y que se borran al quitar los favoritos o al limpiar los datos del navegador. No se muestra aviso de cookies porque solo se guardan cuando el usuario lo pide, al pulsar el corazón. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -218,6 +229,9 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Calculadora de financiación (`#financiacion`) | Servicios | Propia (jQuery). | Coche, entrada y plazo; muestra la cuota mensual, la entrada, el importe financiado y el total, con el formato de la RAE, y la nota "Cálculo orientativo, sin valor contractual. Proyecto académico.". El botón "Pedir esta financiación" abre Contacto con el coche elegido. |
 | Cita en el taller asociado (`#taller`) | Servicios | Propio; validación de `js/formularios.js`. | Nombre, teléfono, correo, coche (desde el JSON, o "Otro coche"), matrícula, día (de mañana a 60 días), servicio (mantenimiento, frenos, neumáticos o preparación de la ITV), código de descuento opcional y privacidad. Al enviarlo, una confirmación personalizada recibe el foco. |
 | Nuestros servicios | Inicio | Propia. | Cuatro tarjetas (financiación, alquiler, recompra y taller asociado) que llevan a su apartado; toda la tarjeta es un enlace, como la de coche. En móvil y tablet, carrusel. La entrega a domicilio no tiene tarjeta porque ya es el paso 03 de "Cómo trabajamos". |
+| Corazón de favoritos | Catálogo, Inicio, ficha y noticia | Propio (SVG y `js/favoritos.js`). | Botón de 44 × 44 px encima de la foto de cada tarjeta de coche y junto a "Comparar con otro" en la ficha. Al pulsarlo se guarda o se quita el coche, late una vez y se actualizan el contador y los demás corazones de ese coche, también en otras pestañas. No abre la ficha. |
+| Contador de favoritos | Todas (cabecera) | Propio (`js/favoritos.js`). | Corazón con el número de coches guardados al lado de "Alquilar un coche"; en el menú móvil, "Favoritos" y el número. Lleva al catálogo con "Solo favoritos". Oculto si el navegador no deja usar `localStorage`. |
+| Filtro "Solo favoritos" | Catálogo | Propio (`js/catalogo.js`). | Deja solo los coches guardados y se combina con los demás filtros y la búsqueda. Si no hay ninguno, explica cómo añadirlos. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js`, `data/noticias.js` y `data/resenas.js` a partir de los JSON. |
 
 ## 4. Recursos de terceros y licencias
@@ -583,10 +597,58 @@ del catálogo y de una ficha ("km" ya no se parte).
   Contacto, el motivo "Alquilar un coche" sin coche da "Elige el coche que quieres alquilar.". Validador del
   W3C: 0 errores. axe-core: 0 problemas. Sin errores en la consola.
 
+## 6 terdecies. Pruebas de la tanda de diciembre de 2026 (opiniones, línea temporal, Servicios y favoritos)
+
+- **Cómo:** pruebas automáticas con Playwright en Chromium (motor de Chrome y Edge), Firefox y WebKit (motor de
+  Safari), cada una con doble clic (`file://`) y con servidor local (`http://`), al terminar cada bloque y otra vez
+  al final; capturas a 360, 768, 1024 y 1440 px revisadas a ojo; validador html-validate sobre los archivos y
+  sobre el HTML ya montado por jQuery.
+- **Opiniones:** media "4,6" (55 estrellas ÷ 12 opiniones = 4,58), barras 8/3/1/0/0, filtros (Compra 5,
+  Alquiler 4, Taller 3, Todas 12), contador, enlaces a los coches, tres destacadas en el inicio y estrellas ya
+  encendidas con "reducir movimiento".
+- **Línea temporal:** 7 hitos con su `datetime`; la línea casi vacía al cargar, a medias en mitad de la sección
+  (4 hitos encendidos) y completa al pasarla; el carril va de punto a punto (menos de 2 px de error); con
+  "reducir movimiento", entera desde el principio.
+- **Servicios:** el caso a mano del 911 GT3 (3879 €/mes, total 281 720 €), el plazo con las flechas del teclado,
+  el RX-7 sin entrada a 96 meses comparado con un cálculo aparte y un `?coche=` falso ignorado. Matrículas
+  válidas (`1234 BCD`, `1234-bcd`, `1234BCD`) e inválidas (`1234 ABC`, `1234 BCQ`, `123 BCD`, `1234 BÑD`,
+  `12345 BCD`); NOCTUA10 aplicado, PROMO5 rechazado y sin código, sin descuento.
+- **Favoritos:** el corazón no abre la ficha; `aria-pressed` y `aria-label` cambian; se guarda
+  `["porsche-911-gt3"]`; el contador dice "Favoritos: 1 coche" y "3 coches"; siguen al recargar, al cambiar de
+  página y al cerrar el navegador y volver a abrirlo (Chromium, Firefox y WebKit, también con `file://`);
+  "Solo favoritos" con la marca, con la búsqueda, en la dirección, con "Ver más" (8 favoritos a 360 px: 6 y
+  "Ver 2 más") y con "Borrar filtros"; quitar uno con el filtro puesto lo saca de la lista y lleva el foco al
+  contador; aviso cuando no hay ninguno; ids inexistentes y repetidos limpiados; un valor roto cuenta como
+  lista vacía; otra pestaña se actualiza sola; con `localStorage` bloqueado no hay corazones ni filtro, se ven
+  los 26 coches y no hay errores; con "reducir movimiento", sin latido.
+- **Cabecera:** el menú en una fila de 992 a 1440 px, con el corazón de 44 × 44 px junto al botón de alquilar
+  (solo con la llave de 992 a 1199 px). Con el teclado, en Chrome y Firefox: tras "Contacto" van el corazón y
+  "Alquilar un coche", con el foco visible; Intro en el corazón abre el catálogo con "Solo favoritos"; en el
+  menú móvil se llega a "Favoritos" y Escape lo cierra. Tab pasa del enlace de cada tarjeta a su corazón, y
+  Espacio lo marca.
+- **Prueba final:** las 12 páginas (y el catálogo con `?favoritos=1`) a 360, 768, 1024 y 1440 px, en los tres
+  navegadores y los dos modos (312 cargas), bajando hasta el final para que carguen las fotos diferidas: sin
+  errores en la consola, sin scroll horizontal, sin fotos rotas, con la línea "Proyecto académico – Ingeniería
+  Web I, UAX" en el pie y el contador correcto. Las pruebas de cada bloque se repitieron al final: todo correcto.
+- **HTML:** los 12 archivos y la guía de estilo, sin errores (html-validate); el HTML montado por jQuery en 6
+  páginas, también.
+- **Errores encontrados y corregidos:** el enlace de la tarjeta de reseña iba detrás del `figcaption` (HTML no
+  válido) y, en Firefox, la ficha fallaba si los coches ya estaban cargados al empezar `coche.js` (ver la tabla
+  del apartado 1). En WebKit con `file://`, una pestaña que ha cambiado de página no recibe el evento `storage`:
+  se añadió el plan B de `visibilitychange`.
+- **Pendiente de comprobar a mano:** el validador del W3C (https://validator.w3.org/nu/) y Safari en un Mac o
+  un iPhone: que el corazón guarda y el contador cambia con doble clic y con servidor; que Tab llega al corazón
+  de la cabecera con Opción + Tab (Safari se salta los enlaces con Tab salvo que se active "Resaltar cada
+  elemento con Tab"); que al volver a otra pestaña se actualiza; la burbuja del número sobre la foto del
+  inicio, y el menú móvil, que en pantallas de menos de unos 860 px de alto se desplaza (ya lo hacía con 7
+  enlaces en pantallas de 780 px).
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
 - Control de versiones: Git y GitHub; publicación con GitHub Pages.
+- Pruebas automáticas: Playwright (Chromium, Firefox y WebKit, el motor de Safari) y el validador html-validate,
+  instalados en una carpeta temporal fuera del proyecto: no forman parte de la web ni del ZIP.
 - Asistente de IA (Claude) para planificar, proponer código y revisar; todo el código se ha revisado y entendido antes de incluirlo.
 
 ## 8. Fuentes de los datos de los coches
