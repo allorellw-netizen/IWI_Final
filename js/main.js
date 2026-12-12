@@ -1,7 +1,6 @@
 /* ==========================================================================
    Noctua Automóviles · JavaScript común a todas las páginas (jQuery)
-   - Cabecera que se vuelve sólida al hacer scroll (y, con ella, el color
-     de la barra de estado de Safari 26 en el iPhone)
+   - Cabecera que se vuelve sólida al hacer scroll
    - Menú móvil (abrir, cerrar, tecla Escape)
    - Marcar en el menú la página actual
    - Año actual en el pie
@@ -363,38 +362,7 @@ $(function () {
   function actualizarCabecera() {
     // toggleClass(clase, condición): añade la clase si es true y la quita si es false
     $cabecera.toggleClass('cabecera--solida', siempreSolida || $ventana.scrollTop() > 40);
-    actualizarBarraEstado();
     esperandoFotograma = false;
-  }
-
-  /* BARRA DE ESTADO DE SAFARI 26 (iPhone)
-     La franja invisible .barra-estado (ver el CSS, apartado 6) da el color de
-     la barra de estado: clara si la cabecera es sólida (blanca) y tinta si es
-     transparente sobre la portada o si el menú móvil (en tinta) está abierto.
-     Safari no siempre se da cuenta de que ha cambiado un background-color.
-     Lo que sí le hace volver a mirar el color es que cambie el content de
-     <meta name="theme-color">: se le añade "fe" durante un fotograma y luego
-     se le devuelve su valor. Para Chrome en Android, que sí usa ese color,
-     "#12141Afe" es casi el mismo (tinta con un 99,6 % de opacidad) y solo
-     dura un fotograma: no se nota. Solo se hace cuando el color cambia. */
-  const $barraEstado = $('.barra-estado');
-  const metaColor = document.querySelector('meta[name="theme-color"]');
-  const colorTema = metaColor ? metaColor.getAttribute('content') : '';
-
-  function actualizarBarraEstado() {
-    const clara = $cabecera.hasClass('cabecera--solida') && !$body.hasClass('menu-abierto');
-    if (!$barraEstado.length || $barraEstado.hasClass('barra-estado--clara') === clara) {
-      return; // no hay franja o ya tiene ese color
-    }
-    $barraEstado.toggleClass('barra-estado--clara', clara);
-    if (metaColor) {
-      window.requestAnimationFrame(function () {
-        metaColor.setAttribute('content', colorTema + 'fe');
-        window.requestAnimationFrame(function () {
-          metaColor.setAttribute('content', colorTema);
-        });
-      });
-    }
   }
 
   $ventana.on('scroll', function () {
@@ -416,7 +384,6 @@ $(function () {
 
   function abrirMenu() {
     $body.addClass('menu-abierto');
-    actualizarBarraEstado(); // con el menú en tinta, la barra de estado también
     $botonMenu.attr({ 'aria-expanded': 'true', 'aria-label': 'Cerrar el menú' });
     // Llevamos el foco al primer enlace para poder seguir con el teclado
     $enlacesMenu.first().trigger('focus');
@@ -424,7 +391,6 @@ $(function () {
 
   function cerrarMenu() {
     $body.removeClass('menu-abierto');
-    actualizarBarraEstado();
     $botonMenu.attr({ 'aria-expanded': 'false', 'aria-label': 'Abrir el menú' });
   }
 
