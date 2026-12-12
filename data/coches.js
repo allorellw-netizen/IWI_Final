@@ -1607,5 +1607,80 @@ window.NOCTUA_DATOS.coches = [
         "banco": "Unsplash"
       }
     ]
+  },
+  {
+    "id": "honda-nsx-na1",
+    "marca": "Honda",
+    "modelo": "NSX (NA1)",
+    "tipo": "Superdeportivo",
+    "estado": "Clásico",
+    "anio": 1991,
+    "kilometros": 98400,
+    "precio": 104900,
+    "alquilerDia": 700,
+    "destacado": false,
+    "combustible": "Gasolina",
+    "motor": "V6 de 3,0 litros VTEC, atmosférico",
+    "potencia": 274,
+    "par": 285,
+    "aceleracion": 5.9,
+    "velocidadMaxima": 270,
+    "cambio": "Manual de 5 velocidades",
+    "traccion": "Trasera",
+    "peso": 1365,
+    "plazas": 2,
+    "lema": "El superdeportivo que se puede usar a diario.",
+    "resumen": "El primer coche de serie con carrocería de aluminio, afinado con la ayuda de Ayrton Senna y tan cómodo como un turismo.",
+    "historia": [
+      {
+        "titulo": "Todo de aluminio",
+        "texto": "El NSX fue el primer coche de serie con chasis y carrocería de aluminio. Pesa unos 1365 kg, mucho menos que sus rivales italianos de la época, y su V6 con VTEC gira hasta las 8000 rpm."
+      },
+      {
+        "titulo": "Los consejos de Senna",
+        "texto": "Ayrton Senna, entonces piloto de McLaren-Honda, probó los prototipos en el circuito de Suzuka y pidió un chasis más rígido. Honda le hizo caso antes de empezar a fabricarlo."
+      },
+      {
+        "titulo": "De Canadá a Madrid",
+        "texto": "En Norteamérica, Honda vendía el NSX con su marca de lujo, Acura. Esta unidad llegó desde Canadá: lleva el emblema de Acura y el volante a la izquierda, y no tiene el limitador de 180 km/h de los coches japoneses. Está matriculada en España y revisada en nuestro taller."
+      }
+    ],
+    "equipamiento": [
+      "Chasis y carrocería de aluminio",
+      "Motor central",
+      "Control de tracción",
+      "Frenos con ABS",
+      "Emblema de Acura (unidad canadiense)"
+    ],
+    "fotos": [
+      {
+        "archivo": "img/coches/honda-nsx-na1/1",
+        "alt": "Honda NSX negro, con el emblema de Acura, en una carretera entre árboles",
+        "autor": "Bradley De Melo",
+        "enlace": "https://www.pexels.com/es-es/foto/27083454/",
+        "banco": "Pexels"
+      },
+      {
+        "archivo": "img/coches/honda-nsx-na1/2",
+        "alt": "Honda NSX negro aparcado sobre el césped de un parque",
+        "autor": "Bradley De Melo",
+        "enlace": "https://www.pexels.com/es-es/foto/26936242/",
+        "banco": "Pexels"
+      },
+      {
+        "archivo": "img/coches/honda-nsx-na1/3",
+        "alt": "Lateral del Honda NSX negro en una curva de la carretera",
+        "autor": "Bradley De Melo",
+        "enlace": "https://www.pexels.com/es-es/foto/27083452/",
+        "banco": "Pexels"
+      },
+      {
+        "archivo": "img/coches/honda-nsx-na1/4",
+        "alt": "Vista trasera del Honda NSX negro con su piloto de lado a lado",
+        "autor": "Bradley De Melo",
+        "enlace": "https://www.pexels.com/es-es/foto/27083455/",
+        "banco": "Pexels"
+      }
+    ]
   }
 ];

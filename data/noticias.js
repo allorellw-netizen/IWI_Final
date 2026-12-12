@@ -6,8 +6,8 @@ window.NOCTUA_DATOS.noticias = [
     "id": "llegan-clasicos-japoneses",
     "fecha": "2026-12-05",
     "categoria": "Llegadas",
-    "titulo": "Llegan a Noctua tres clásicos japoneses de los años noventa",
-    "resumen": "Skyline GT-R, Supra y RX-7: tres deportivos traídos de Japón que ya puedes ver, comprar o alquilar.",
+    "titulo": "Llegan a Noctua cuatro clásicos japoneses de los años noventa",
+    "resumen": "Skyline GT-R, Supra, RX-7 y NSX: cuatro deportivos japoneses que ya puedes ver, comprar o alquilar.",
     "autor": "Diego Sanz",
     "imagen": {
       "archivo": "img/noticias/llegan-clasicos-japoneses",
@@ -18,8 +18,8 @@ window.NOCTUA_DATOS.noticias = [
     },
     "cocheRelacionado": "nissan-skyline-gt-r-r34",
     "contenido": [
-      "Nuestra exposición de la calle de Jorge Juan estrena una sección nueva: los clásicos japoneses. Hemos traído de Japón tres deportivos de los años noventa, la época en la que Nissan, Toyota y Mazda construyeron algunos de los coches más queridos por los aficionados: el Skyline GT-R (R34), el Supra RZ (A80) y el RX-7 Type RS (FD).",
-      "Todos comparten una curiosidad: en su ficha anuncian 280 CV. Los fabricantes japoneses tenían entonces un pacto para no declarar más potencia, aunque muchos de estos motores rendían bastante más. Cada unidad conserva su volante a la derecha, está matriculada en España y ha pasado una revisión completa en nuestro taller.",
+      "Nuestra exposición de la calle de Jorge Juan estrena una sección nueva: los clásicos japoneses. Son cuatro deportivos de los años noventa, la época en la que Nissan, Toyota, Mazda y Honda construyeron algunos de los coches más queridos por los aficionados: el Skyline GT-R (R34), el Supra RZ (A80), el RX-7 Type RS (FD) y el NSX (NA1).",
+      "Los tres primeros los hemos traído de Japón y conservan su volante a la derecha. En su ficha anuncian 280 CV: los fabricantes japoneses tenían entonces un pacto para no declarar más potencia, aunque muchos de estos motores rendían bastante más. El NSX llega desde Canadá, donde Honda lo vendía con su marca Acura, y tiene el volante a la izquierda. Todos están matriculados en España y han pasado una revisión completa en nuestro taller.",
       "Los encontrarás en el catálogo con el nuevo filtro «Clásico». Y si quieres saber qué se siente al volante de un Skyline GT-R antes de decidirte, también puedes alquilarlo por días."
     ]
   },

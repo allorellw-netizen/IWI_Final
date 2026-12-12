@@ -162,6 +162,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `viewport-fit=cover` en las 12 páginas y en la guía de estilo (diciembre de 2026) | Sin él, `env(safe-area-inset-*)` vale 0 en el iPhone, así que los `env(safe-area-inset-bottom)` que ya había en el CSS (barra "Alquilar", "Volver arriba" y pie) no hacían nada; además, según la segunda fuente de la fila anterior, sin él Safari 26 pinta una franja sólida (del color del `body`, claro) debajo de la página en vez de dejar que la foto llegue hasta abajo. Con él, la página llega a los bordes de la pantalla, también por detrás de la muesca en horizontal, así que se revisó todo lo que toca un borde: `--margen-lateral` es ahora `max(clamp(…), env(safe-area-inset-left), env(safe-area-inset-right))`, y como todo el contenido usa esa variable (también el relleno de `.container-xxl`, el menú móvil, los carruseles, la fila de marcas, la barra "Alquilar" y "Volver arriba"), con eso basta. Aparte, el panel de filtros del catálogo (pegado a la derecha, arriba y abajo) y "Saltar al contenido" usan `env()` directamente, y el menú móvil deja sitio abajo a la barra de inicio. Si la web se abre desde la pantalla de inicio del iPhone como app web, ocupa también la zona de la hora: `--altura-cabecera` suma `env(safe-area-inset-top)` y la cabecera baja su contenido otro tanto. En el navegador, en Android y en el ordenador todos esos `env()` valen 0 y nada cambia. |
 | Portada a toda la pantalla también en el móvil (diciembre de 2026) | Antes medía `calc(100svh - 3rem)` en el móvil, para que asomara la sección siguiente; en el iPhone dejaba abajo un hueco claro de una décima parte de la pantalla, más o menos, que parecía un fallo. Ahora mide `100lvh` (con `100vh` de respaldo) en todos los anchos, y se quitó la regla de 768 px, que ya no hacía falta. Se valoró `100dvh`, pero al cargar vale lo mismo que `100svh` (el alto con las barras del navegador desplegadas): la portada acabaría encima de la barra flotante de Safari 26 y, a través de ella, se vería la sección siguiente. `100lvh` es el alto con las barras recogidas, así que la foto llega hasta abajo del todo, y no cambia al desplazarse (`100dvh` sí: en Chrome para Android la página daría un salto al esconderse la barra de la dirección). Para que el titular y los botones no queden debajo de las barras, el relleno de abajo suma `env(safe-area-inset-bottom)` (la barra de inicio) y `100lvh - 100svh` (lo que ocupan las barras desplegadas); en el ordenador las tres unidades miden lo mismo y el relleno no cambia. |
 | Mover el mapa con el dedo (diciembre de 2026) | Antes el mapa de Contacto solo se arrastraba con el ratón: con el dedo se movía la página, y en el iPhone parecía roto. Ahora un dedo lo arrastra y dos lo acercan o lo alejan, con los mismos eventos de puntero que el ratón (`pointerType` "touch" y "pen" además de "mouse") y el mismo umbral de 4 px para distinguir un toque de un arrastre. `touch-action: none` en el visor y en los blips evita que el navegador desplace la página (o haga su propio zoom) mientras el dedo está sobre el mapa. La página se sigue desplazando tocando fuera del mapa, que en el móvil mide 420 px de alto. Teclado, botones y leyenda no cambian. Detalles en el apartado 9. |
+| El Honda NSX vuelve, con fotos de una sola sesión | El NSX (NA1) se había quitado porque sus fotos eran de tres autores distintos. Se buscó en Unsplash y en Pexels una sesión completa de un NSX de primera generación sin modificar: la única es la de Bradley De Melo en Pexels (11 fotos del mismo coche negro, hechas el 30 de junio de 2024 en Toronto con la misma cámara). Se descartaron un Honda Prelude que aparecía como NSX, una pareja de NSX de colores distintos, un NSX con kit de carrocería ancha que parece una imagen de videojuego y otro con un turbo añadido. Las 11 fotos son verticales (4000 × 6000), así que se eligieron 4 que enseñan el coche desde todos los lados (tres cuartos delantero en la carretera y en el césped, lateral y trasera) y se recortaron a 3:2 eligiendo a mano la altura del corte para que el coche quede entero. El coche de las fotos es un Acura NSX canadiense (emblema de Acura, matrícula de Ontario y volante a la izquierda): Acura es la marca con la que Honda lo vendía en Norteamérica. Para que la ficha diga la verdad de lo que se ve, la unidad es canadiense y no japonesa: lleva las cifras de la versión norteamericana (274 CV, 285 Nm, 1365 kg y 270 km/h, sin el limitador de 180 km/h), el tercer capítulo de la historia lo explica y el equipamiento dice "Emblema de Acura (unidad canadiense)". La noticia de los clásicos pasa a hablar de cuatro coches y explica que el NSX llega de Canadá. En el inicio se volvió a añadir Honda a la fila de marcas. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -197,7 +198,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Pie de página | Todas | Propio, con la rejilla de Bootstrap. | Llamada a alquilar un coche, dirección, horario, contacto, redes, enlaces legales y la línea "Proyecto académico". El año se escribe con jQuery. |
 | Botones | Todas | Propios. | Forma de píldora, mínimo 52 px de alto (táctil). Tres variantes: naranja, contorno oscuro y contorno blanco (sobre fotos). Se reducen un poco al pulsar. |
 | Guía de estilo (`docs/guia-estilo.html`) | Interna | Propia. | Muestra colores, tipografías y componentes. No forma parte de la navegación. |
-| Datos de los coches (`data/coches.json`) | Catálogo, ficha, comparador, inicio | Propios. Veintitrés modelos reales (tres de ellos, clásicos japoneses) con datos técnicos aproximados de las webs oficiales de las marcas y de prensa del motor (ver apartado 8). Precios de venta, precios de alquiler y kilómetros orientativos. | Cada coche tiene identificador (para la URL `coche.html?id=…`), marca, modelo, tipo, estado, año, kilómetros, precio, precio del alquiler por día (`alquilerDia`), datos técnicos, textos, equipamiento y fotos. Cada foto lleva su archivo, su texto alternativo, su autor, el enlace a la original y su banco (`banco`: "Unsplash" o "Pexels"). |
+| Datos de los coches (`data/coches.json`) | Catálogo, ficha, comparador, inicio | Propios. Veinticuatro modelos reales (cuatro de ellos, clásicos japoneses) con datos técnicos aproximados de las webs oficiales de las marcas y de prensa del motor (ver apartado 8). Precios de venta, precios de alquiler y kilómetros orientativos. | Cada coche tiene identificador (para la URL `coche.html?id=…`), marca, modelo, tipo, estado, año, kilómetros, precio, precio del alquiler por día (`alquilerDia`), datos técnicos, textos, equipamiento y fotos. Cada foto lleva su archivo, su texto alternativo, su autor, el enlace a la original y su banco (`banco`: "Unsplash" o "Pexels"). |
 | Noticias (`data/noticias.json`) | Inicio, novedades, noticia | Propias (concesionario ficticio). | Nueve noticias con fecha, categoría (Llegadas, Eventos, Entregas, Servicios), autor del equipo, foto, coche relacionado y tres párrafos. Cada una se abrirá en `noticia.html?id=…`. |
 | Cargador de datos (`js/datos.js`) | Todas las que usan datos | Propio (jQuery). | Ver apartado 2. También da formato a números, precios y fechas, y crea las fotos y las tarjetas de coche. |
 | Tarjeta de coche | Inicio, catálogo | Propia, generada con jQuery desde el JSON. | Foto, marca y estado, modelo, potencia, 0-100 km/h, velocidad punta, precio y tipo. Toda la tarjeta es un enlace a la ficha. Con ratón, se eleva y la foto se acerca; con teclado, se marca con un borde naranja. |
@@ -215,7 +216,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Filtros de marca, tipo y estado | Catálogo | Propios; las opciones de marca y tipo se crean desde el JSON. | Pastillas que se pueden marcar varias a la vez (marca y tipo) o una sola (estado: Todos, Nuevo, Seminuevo o Clásico). Sin ninguna marcada, no filtran. |
 | Deslizadores de precio y potencia | Catálogo | Propios (`input type="range"`). | "Precio máximo" y "Potencia mínima", con el valor escrito al lado según la RAE ("Hasta 200 000 €", "Desde 700 CV"). Filtran mientras se arrastran. |
 | Ordenación | Catálogo | Propia. | Destacados primero (por defecto), precio de menor a mayor o de mayor a menor, más potentes o más recientes. Al cambiar el orden, las tarjetas entran de nuevo con una animación corta. |
-| Contador de resultados | Catálogo | Propio. | "23 coches" o "7 de 23 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
+| Contador de resultados | Catálogo | Propio. | "24 coches" o "7 de 24 coches". Con `role="status"`, los lectores de pantalla lo anuncian al filtrar. |
 | Aviso de "ningún coche" | Catálogo | Propio. | Aparece si ningún coche cumple los filtros, con un botón para borrarlos y otro para pedirnos un coche (contacto). |
 | Panel de filtros en móvil y tablet | Catálogo | Offcanvas de Bootstrap 5.3 con estilos propios. | El botón "Filtros" (con el número de filtros activos) abre el panel desde la derecha. Abajo, "Ver 7 coches" lo cierra y muestra los resultados. También se cierra con la X, con Escape o tocando fuera. |
 | Formularios (`.campo`, `.pastilla`, `.deslizador`) | Catálogo y Contacto | Propios, sobre las clases de formulario de Bootstrap. | Campos y desplegables en forma de píldora de 52 px de alto con halo naranja al escribir; pastillas de 44 px; deslizadores con zona táctil de 44 px. |
@@ -356,6 +357,10 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | `img/coches/mazda-rx-7-fd/1-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/3LsEGYLCdFs |
 | `img/coches/mazda-rx-7-fd/2-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/2WdnaGXyGzY |
 | `img/coches/mazda-rx-7-fd/3-*.webp` | @shoham_avisrur | Unsplash | https://unsplash.com/photos/eqfZ-Vz8q4o |
+| `img/coches/honda-nsx-na1/1-*.webp` | Bradley De Melo | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/27083454/ |
+| `img/coches/honda-nsx-na1/2-*.webp` | Bradley De Melo | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/26936242/ |
+| `img/coches/honda-nsx-na1/3-*.webp` | Bradley De Melo | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/27083452/ |
+| `img/coches/honda-nsx-na1/4-*.webp` | Bradley De Melo | Pexels (licencia Pexels, uso libre) | https://www.pexels.com/es-es/foto/27083455/ |
 | `img/noticias/llegan-clasicos-japoneses-*.webp` | @madeditz1980 | Unsplash | https://unsplash.com/photos/OBYQ-8AnqDI |
 | `img/noticias/llega-ferrari-296-gtb-verde-*.webp` | @nurlanisazade | Unsplash | https://unsplash.com/photos/NdD6o3LPTYY |
 | `img/noticias/entrega-porsche-911-gt3-verde-*.webp` | @rm_reins | Unsplash | https://unsplash.com/photos/KGXraiX_Ih8 |
@@ -867,6 +872,27 @@ Con un iPhone con iOS 26 y Safari, abriendo la web publicada en GitHub Pages (y,
 Si la barra de estado siguiera clara en el inicio, lo siguiente que habría que probar es que la franja sea visible
 (`visibility: visible`) pero quede debajo de la portada (`z-index: -1`): así seguiría sin verse.
 
+## 6 septdecies. Pruebas del Honda NSX recuperado (diciembre de 2026)
+
+- **Cómo:** una prueba automática propia del NSX en Chrome, Edge, Firefox y WebKit, con doble clic (`file://`) y
+  con servidor local; la carga de las 11 páginas a 360, 768, 1024 y 1440 px; el validador del W3C (el inicio y el
+  HTML después del JavaScript de la ficha, la noticia, el catálogo de clásicos y el inicio, a 360 y 1440 px); la
+  auditoría de accesibilidad con axe-core en esas mismas páginas, y una revisión a ojo de la ficha y de los
+  recortes de las fotos.
+- **Qué se comprobó (todo correcto):** el catálogo dice "24 coches" y tiene Honda en el filtro de marca; "Clásico"
+  deja 4 coches con el NSX; su tarjeta dice "Honda · Clásico, 98 400 km", 274 CV y 104 900 €. Honda, en la fila
+  de marcas del inicio, abre el catálogo solo con el NSX. La ficha tiene el título "Honda NSX (NA1)", el
+  antetítulo "Honda · Clásico · Superdeportivo", 4 fotos sin ninguna rota, el crédito "Foto: Bradley De Melo en
+  Pexels", ningún resto del selector de color, el capítulo "De Canadá a Madrid" y, como coches parecidos, los
+  otros tres clásicos. El comparador tiene 24 coches en 14 grupos y propone un clásico como rival del NSX. La
+  noticia se titula "Llegan a Noctua cuatro clásicos japoneses de los años noventa" y nombra el NSX y Canadá.
+  Validador del W3C: 0 errores. axe-core: 0 problemas. Sin errores en la consola, sin scroll horizontal y sin
+  fotos rotas en ninguna página.
+- **Aviso de la prueba de carga:** cuenta como "sin mostrar" los elementos animados que no llegan a verse. Desde
+  la adaptación a móvil eso es normal: las tarjetas que esconde "Ver más" en el catálogo y las de los carruseles
+  que no se deslizan. Se comprobó comparando con la web publicada: salen los mismos números en todas las páginas,
+  salvo una tarjeta más en el catálogo (el NSX, detrás de "Ver más").
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
@@ -917,11 +943,18 @@ aproximado.
 - Mazda RX-7 Type RS (FD), de enero de 1999 a octubre de 2000: 280 CV, 314 Nm (32,0 kgm), 1280 kg, 4 plazas y
   cambio manual de 5 velocidades (https://221616.com/catalog/mazda/rx7/199710_200304/2500970/ y
   https://gazoo.com/catalog/maker/MAZDA/RX7/199710/2500970/); 0-100 km/h en unos 5,3 s según la prensa.
+- Honda NSX (NA1), versión norteamericana (vendida como Acura NSX) con cambio manual: 270 hp SAE (274 CV),
+  210 lb-ft (285 Nm) y 3010 lb (1365 kg), dossier de prensa de Acura de 1991 y ficha de Edmunds
+  (https://acuranews.com/en-US/releases/1991-acura-nsx-introduction y
+  https://www.edmunds.com/acura/nsx/1991/st-18968/features-specs); 0-100 km/h en 5,9 s y 270 km/h
+  (https://www.auto-data.net/en/acura-nsx-i-coupe-3.0-i-v6-24v-274hp-1096). No es una unidad japonesa, así que
+  no lleva el limitador de 180 km/h.
 
 En diciembre de 2026 se quitaron de la web el Honda NSX (NA1), el Mitsubishi Lancer Evolution VI GSR y el Nissan
-300ZX Twin Turbo (Z32), así que sus fuentes ya no se citan aquí.
+300ZX Twin Turbo (Z32), así que las fuentes de los dos últimos ya no se citan aquí. El NSX volvió el 13 de diciembre
+con fotos de una sola sesión y con los datos de la unidad canadiense de las fotos (arriba).
 
-Los precios de los clásicos se estimaron según lo que se pide por unidades parecidas importadas de Japón, y el
+Los precios de los clásicos se estimaron según lo que se pide por unidades parecidas importadas de Japón (o de Canadá, el NSX), y el
 alquiler por día sigue la misma regla que en el resto del catálogo (alrededor del 4 al 7 por mil del precio,
 redondeado a 50 €).
 
