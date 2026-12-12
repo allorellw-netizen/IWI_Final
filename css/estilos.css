@@ -427,60 +427,27 @@ code {
   transition: color 0.4s var(--curva);
 }
 
-/* FRANJA PARA LA BARRA DE ESTADO DE SAFARI 26 (iPhone)
-   Safari 26 ya no tiñe la barra de estado (la hora y la batería) con
-   <meta name="theme-color">. Toma el background-color de un elemento
-   position: fixed pegado arriba (a 4 px o menos del borde), de al menos el
-   80 % del ancho y de más de 4 px de alto (mejor 11 px o más); si no hay
-   ninguno, el fondo del body. No mira los pseudoelementos, así que no ve
-   el fondo de la cabecera (va en ::before y la cabecera es transparente):
-   por eso la barra salía clara, con el fondo del body, encima de la foto.
-   Esta franja cumple esas condiciones y no se ve nunca:
-   - visibility: hidden (Safari la mira igualmente) y pointer-events: none
-     (no tapa ningún clic); en el HTML lleva aria-hidden="true";
-   - va antes de la cabecera en el HTML y con un z-index mayor, para que
-     Safari la encuentre a ella primero.
-   Color: tinta mientras la cabecera es transparente sobre la portada (a
-   juego con la parte de arriba de la foto) y blanco, el de la cabecera,
-   cuando es sólida. Las páginas con data-siempre-solida la llevan ya clara
-   en el HTML; en el inicio la cambia js/main.js junto con la cabecera.
-   Chrome, Firefox y Safari en el ordenador no le hacen caso. */
-.barra-estado {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 1001;
-  height: 12px;
-  background-color: var(--tinta);
-  visibility: hidden;
-  pointer-events: none;
-}
-.barra-estado--clara {
-  background-color: var(--blanco);
-}
-
-/* Fondo de la cabecera en un pseudoelemento. Motivo: si el desenfoque
-   (backdrop-filter) estuviera en la propia cabecera, el menú móvil, que es
-   position: fixed y está dentro de ella, quedaría encerrado en sus 76 px. */
+/* Fondo de la cabecera, opaco: blanco cuando es sólida y tinta con el menú
+   móvil abierto. Va en un pseudoelemento, y no en la propia cabecera, por
+   dos motivos:
+   - el paso de transparente a blanco al bajar desde la portada es un
+     fundido de opacity, que el navegador anima sin volver a pintar;
+   - en el móvil tiene que quedar entre los hijos de la cabecera: por
+     encima del panel del menú (que está dentro de ella) y por debajo del
+     logo y de la X. El fondo de la propia cabecera iría siempre detrás de
+     todos sus hijos, y los enlaces del menú se verían cruzados con el logo
+     al deslizarlo (ver la regla de 991,98 px, más abajo).
+   Sin transparencia no hace falta desenfoque (backdrop-filter): no se ve
+   nada de lo que pasa por debajo. */
 .cabecera::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: var(--blanco);
   box-shadow: 0 1px 0 var(--niebla);
   opacity: 0;
-  transition: opacity 0.4s var(--curva);
-}
-
-/* Desenfoque del fondo solo si el navegador lo admite (Safari necesita -webkit-) */
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .cabecera::before {
-    background-color: rgba(255, 255, 255, 0.9);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
-    backdrop-filter: saturate(1.6) blur(16px);
-  }
+  transition: opacity 0.4s var(--curva), background-color 0.4s var(--curva);
 }
 
 .cabecera--solida {
@@ -569,6 +536,13 @@ code {
 .menu-abierto .cabecera {
   color: var(--blanco);
 }
+/* La barra de la cabecera, también tinta y opaca, como el panel: si el menú
+   no cabe en la pantalla y se desliza, los enlaces pasan por debajo de ella */
+.menu-abierto .cabecera::before {
+  background-color: var(--tinta);
+  box-shadow: none;
+  opacity: 1;
+}
 .menu-abierto .cabecera .marca__logo--claro {
   display: block !important;
 }
@@ -580,7 +554,7 @@ code {
 .navegacion {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 0; /* por debajo del fondo de la cabecera (ver la regla siguiente) */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -640,6 +614,17 @@ code {
 }
 .navegacion__pie a:not(.boton) {
   color: var(--blanco);
+}
+
+/* MÓVIL Y TABLET: capas de la cabecera, de abajo arriba: el panel del menú
+   (0), el fondo de la barra (1) y el logo y la X (2). Así, con el menú
+   abierto, los enlaces que se deslizan hacia arriba se esconden por debajo
+   de la barra, que es tinta y opaca. En escritorio no: el menú está en
+   línea, sin z-index, y el fondo tiene que quedar detrás de él (-1). */
+@media (max-width: 991.98px) {
+  .cabecera::before {
+    z-index: 1;
+  }
 }
 
 /* ESCRITORIO (≥ 992 px): el menú deja de ser un panel y se coloca en línea */
@@ -906,30 +891,41 @@ code {
   display: flex;          /* el contenido se estira a todo el alto (align-items: stretch) */
   /* Toda la pantalla, en el móvil y en el ordenador.
      - 100lvh es el alto más grande de la ventana: el que queda con las
-       barras del navegador recogidas. Así la foto llega hasta abajo del todo,
-       también detrás de la barra flotante de Safari 26 en el iPhone. Con
-       100svh (el alto con las barras desplegadas) o 100dvh (que al cargar
-       vale lo mismo) la portada acababa encima de esa barra y, a través de
-       ella, se veía la sección siguiente: un hueco claro abajo.
-     - 100lvh no cambia al desplazarse (100dvh sí), así que en Chrome para
-       Android la página no da un salto cuando se esconde la barra de la
-       dirección.
-     - 100vh: respaldo para los navegadores que no conocen lvh.
-     En el ordenador las tres unidades miden lo mismo. */
+       barras del navegador recogidas. No cambia al desplazarse (100dvh sí),
+       así que en Chrome para Android la página no da un salto cuando se
+       esconde la barra de la dirección.
+     - --alto-pantalla: el alto de la pantalla entera del iPhone, que pone el
+       script del head de index.html. En Safari 26 la barra de abajo (atrás,
+       dirección y pestañas) flota encima de la página, y 100lvh, 100svh y
+       100dvh acaban donde empieza esa barra (probado en un iPhone 13): por
+       detrás de ella y por debajo se veía la sección siguiente. Con
+       --alto-pantalla la foto llega hasta el borde de abajo de la pantalla.
+       Si no existe (en todo lo demás), vale 0px y gana 100lvh.
+     - 100vh: respaldo para los navegadores que no conocen lvh (las
+       reglas con lvh van en el @supports de debajo: con var(), una línea
+       que el navegador no entiende no se salta, sino que deja la propiedad
+       sin valor, y el respaldo no serviría).
+     En el ordenador todas miden lo mismo. */
   min-height: 100vh;
-  min-height: 100lvh;
   /* Abajo, el titular y los botones no pueden quedar debajo de las barras
-     del navegador. Se suben:
-     - env(safe-area-inset-bottom): la barra de inicio del iPhone (0 en el
-       resto; necesita viewport-fit=cover en la etiqueta viewport);
-     - 100lvh - 100svh: lo que ocupan las barras del navegador desplegadas,
-       la parte de la portada que puede quedar tapada al cargar la página
-       (0 en el ordenador). La primera línea es el respaldo sin lvh. */
+     del navegador: suben lo mismo que crece la portada por debajo de la
+     parte visible al cargar (100svh, el alto con las barras desplegadas).
+     Y como mínimo, env(safe-area-inset-bottom), la barra de inicio del
+     iPhone (necesita viewport-fit=cover en la etiqueta viewport). Es un
+     max() y no una suma porque esa diferencia ya incluye la barra de inicio.
+     En el ordenador las dos cosas valen 0 y el relleno no cambia. Esta
+     línea es el respaldo sin lvh ni svh; la buena está en el @supports. */
   padding-block: calc(var(--altura-cabecera) + clamp(1.5rem, 1rem + 2vw, 3rem)) calc(clamp(1.75rem, 1rem + 2.5vw, 3.5rem) + env(safe-area-inset-bottom));
-  padding-bottom: calc(clamp(1.75rem, 1rem + 2.5vw, 3.5rem) + env(safe-area-inset-bottom) + (100lvh - 100svh));
   overflow: hidden;
   background: var(--tinta);
   color: var(--blanco);
+}
+@supports (min-height: 100lvh) {
+  .portada {
+    --alto-portada: max(100lvh, var(--alto-pantalla, 0px));
+    min-height: var(--alto-portada);
+    padding-bottom: calc(clamp(1.75rem, 1rem + 2.5vw, 3.5rem) + max(env(safe-area-inset-bottom), var(--alto-portada) - 100svh));
+  }
 }
 
 /* La foto ocupa todo el fondo (object-fit: cover recorta sin deformar) */

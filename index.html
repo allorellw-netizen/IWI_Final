@@ -11,10 +11,7 @@
 
   <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
   <meta name="color-scheme" content="only light">
-  <!-- Color de la barra del navegador en móviles (Chrome en Android). Safari 26
-       ya no lo usa para teñir sus barras: mira la franja .barra-estado (ver el
-       CSS, apartado 6). js/main.js cambia este valor un instante para que
-       Safari vuelva a mirar el color. -->
+  <!-- Color de la barra del navegador en móviles -->
   <meta name="theme-color" content="#12141A">
 
   <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
@@ -31,14 +28,35 @@
        se animan al hacer scroll si existe esta clase: sin JavaScript, todo se ve.
        Va en el head para que se aplique antes de pintar la página (sin parpadeos). -->
   <script>document.documentElement.classList.add('js');</script>
+
+  <!-- Alto de la pantalla del iPhone para la portada (ver el CSS, apartado 7).
+       En Safari 26 la barra de abajo flota encima de la página y 100lvh mide
+       lo mismo que 100svh: acaba donde empieza la barra. screen.height es el
+       alto de la pantalla entera y no cambia con las barras. Solo en el iPhone
+       en vertical: -webkit-touch-callout solo existe en iOS, el lado corto de
+       la pantalla de un iPad mide más de 600 px y screen.height no gira con el
+       iPhone. En el resto, la variable no existe y la portada mide 100lvh.
+       Va en el head para que la portada tenga su alto antes de pintarse. -->
+  <script>
+    (function () {
+      function medirPantalla() {
+        var raiz = document.documentElement;
+        var iphone = window.CSS && CSS.supports('-webkit-touch-callout', 'none') &&
+          Math.min(screen.width, screen.height) < 600;
+        if (iphone && window.matchMedia('(orientation: portrait)').matches) {
+          raiz.style.setProperty('--alto-pantalla', Math.max(screen.width, screen.height) + 'px');
+        } else {
+          raiz.style.removeProperty('--alto-pantalla');
+        }
+      }
+      medirPantalla();
+      window.addEventListener('resize', medirPantalla); // al girar el móvil
+    })();
+  </script>
 </head>
 <body>
   <!-- Accesibilidad: permite saltar el menú con el teclado -->
   <a class="saltar" href="#contenido">Saltar al contenido</a>
-
-  <!-- Franja invisible para Safari 26 en el iPhone: su color es el de la barra de
-       estado (la hora y la batería). Ver el CSS, apartado 6, y js/main.js. -->
-  <div class="barra-estado" aria-hidden="true"></div>
 
   <!-- ============ CABECERA (igual en todas las páginas) ============ -->
   <header class="cabecera">
