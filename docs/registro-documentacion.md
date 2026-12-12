@@ -94,7 +94,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Reglas propias también en campos opcionales vacíos | `formularios.js` daba por bueno cualquier campo opcional vacío sin llamar a `validarExtra`, así que la regla del coche nunca se cumplía. Ahora un campo opcional vacío también pasa por la regla de la página. Lo detectó la prueba automática. |
 | Contador de caracteres del mensaje | "Te quedan 940 caracteres." bajo el mensaje, enlazado con `aria-describedby` para que el lector de pantalla lo lea; cuando quedan menos de 100, se resalta en naranja. El máximo (1000) sale del atributo `maxlength` del HTML. |
 | Contacto con el coche y el motivo ya elegidos | `contacto.html?coche=ferrari-roma&motivo=alquiler`. Todos los botones "Alquilar un coche" de la web llevan `?motivo=alquiler`. Los valores se comparan con `.filter()`: si no existen en el desplegable, se ignoran. |
-| Sin mapa incrustado | Un `<iframe>` de mapas carga cookies y peticiones a otro servidor, y la política de privacidad dice que la web no usa ninguna. En su lugar, "Cómo llegar" da el metro y el aparcamiento, y un botón abre la dirección en OpenStreetMap. El enlace "Cómo llegar" del pie lleva directamente a esa parte (`contacto.html#como-llegar`), sin que la cabecera fija la tape (`scroll-margin-top`). |
+| Sin mapa incrustado | Un `<iframe>` de mapas carga cookies y peticiones a otro servidor, y la política de privacidad dice que la web no usa ninguna. En su lugar, "Cómo llegar" da el metro y el aparcamiento. El enlace "Cómo llegar" del pie lleva directamente a esa parte (`contacto.html#como-llegar`), sin que la cabecera fija la tape (`scroll-margin-top`). Desde diciembre de 2026, debajo hay un mapa dibujado por nosotros, que tampoco hace ninguna petición (ver apartado 9), y el botón a OpenStreetMap ("Cómo llegar") está bajo el mapa. |
 | Aviso legal y privacidad | Textos propios y breves, con los apartados que pide la LSSI-CE (datos del titular) y el RGPD (responsable, finalidad, base legal, plazos, destinatarios y derechos). Un recuadro al principio deja claro que la empresa es ficticia y que los formularios no envían datos. Se enlazan entre sí y desde el pie y la casilla de privacidad. |
 | Revisión final con el validador del W3C (fase 9) | Las 11 páginas y las 2 internas pasan el validador de HTML sin errores ni avisos. Se validó también el HTML que crea jQuery (la página después de ejecutarse el JavaScript), no solo el archivo. Se corrigieron tres cosas: el `<source>` móvil de la portada necesitaba `sizes` y el ancho de la foto (`900w`); las cabeceras del comparador eran `<article>` vacíos hasta que llegan los datos (ahora `<div>`), y jQuery escribía `novalidate="true"` en los formularios, que no es válido (ahora `.prop('noValidate', true)`, que pone el atributo bien). |
 | `@container` se mantiene aunque el validador de CSS lo marque | El validador de CSS del W3C da 2 errores, los dos en la consulta de contenedor: todavía no reconoce `@container` ni la propiedad `container`. Es CSS válido (especificación CSS Containment Module Level 3 del propio W3C) y funciona en Chrome, Edge, Firefox y Safari desde 2023. Es la herramienta correcta para este caso (ver la decisión de la fase 4), así que se deja y se explica aquí. Los otros 19 mensajes son avisos: variables CSS que el validador no comprueba y prefijos de navegador. |
@@ -130,7 +130,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Regla `data-validar="matricula"` en `js/formularios.js` | Formato español actual: 4 cifras y 3 consonantes, sin vocales, Ñ ni Q (`/^\d{4}[ -]?[BCDFGHJKLMNPRSTVWXYZ]{3}$/`), con espacio, guion o nada entre ellas. Se pasa a mayúsculas antes de comprobarla, así que "1234-bcd" vale. En la confirmación se escribe como "1234 BCD". |
 | Código NOCTUA10 con `validarExtra` | Regla propia de la página: el código es opcional, pero si se escribe tiene que ser NOCTUA10, sin distinguir mayúsculas. Si es correcto, la confirmación añade "Descuento del 10 % aplicado". |
 | Fechas locales compartidas | `fechaIso`, `aFecha` y `sumarDias` pasaron de `js/coche.js` a `js/datos.js`, porque el formulario del taller también las necesita (cita de mañana a 60 días). La ficha las usa igual que antes. En `js/coche.js` sus nombres cortos (`const sumarDias = NoctuaDatos.sumarDias`…) van arriba, antes de cargar los coches: si los datos ya estaban cargados, `.done()` se ejecuta al momento y una constante declarada más abajo todavía no existiría (Firefox dio el error "can't access lexical declaration 'sumarDias' before initialization" cuando `js/favoritos.js` empezó a pedir los coches antes). |
-| Contacto y privacidad | En Contacto no hay motivo nuevo: solo el enlace "¿Mantenimiento? Pide cita en nuestro taller asociado" a `servicios.html#taller`, bajo el botón del mapa. La política de privacidad dice qué datos pide el formulario del taller, para qué, y que esos datos se envían a Taller Mochuelo (también ficticio) para dar la cita. |
+| Contacto y privacidad | En Contacto no hay motivo nuevo: solo el enlace "¿Mantenimiento? Pide cita en nuestro taller asociado" a `servicios.html#taller`, bajo el enlace "Ver el mapa del barrio" (antes, bajo el botón "Ver en el mapa"). La política de privacidad dice qué datos pide el formulario del taller, para qué, y que esos datos se envían a Taller Mochuelo (también ficticio) para dar la cita. |
 | Favoritos en `localStorage` | La lista se guarda en el navegador con la clave `noctua-favoritos`, como texto JSON con los ids de los coches (`["porsche-911-gt3","mazda-rx-7-fd"]`): `localStorage` solo guarda textos, así que se escribe con `JSON.stringify` y se lee con `JSON.parse`. Se eligió `localStorage` porque la web no tiene servidor ni usuarios; porque, a diferencia de `sessionStorage`, no se borra al cerrar la pestaña, y porque, a diferencia de una cookie, no viaja al servidor con cada petición ni caduca sola. Solo se guardan ids, nunca datos personales. Si la lista se queda vacía, se borra la clave: no queda nada en el navegador. |
 | `js/favoritos.js` y el objeto `NoctuaFavoritos` | Archivo propio, cargado en las 12 páginas después de `datos.js`, porque lo usan varias piezas: la tarjeta de coche, la ficha, la cabecera y el catálogo. Ofrece `disponible`, `es(id)`, `total()`, `cambiar(id)` y `crearBoton(coche)`. Cada vez que la lista cambia, repinta los corazones y el contador y lanza el evento `noctua:favoritos` en `document`; el catálogo lo escucha para volver a filtrar. Un solo manejador delegado (`$(document).on('click', '.boton-favorito', …)`) atiende todos los corazones, también los creados después con los datos. |
 | `try/catch` alrededor de `localStorage` | Con las cookies bloqueadas o en algunos modos privados, solo leer `localStorage` ya lanza un error. Al cargar se prueba a escribir y borrar un valor; si falla, `disponible` es `false`: no se crean corazones, se oculta el enlace de la cabecera y el filtro "Solo favoritos", `?favoritos=1` no se tiene en cuenta y el resto de la web funciona igual. Si un valor guardado está roto (no es JSON o no es un array), se trata como lista vacía; los ids repetidos se quitan. |
@@ -151,6 +151,11 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Taycan Turbo S Cross Turismo | Las fotos nuevas del Taycan son de un Cross Turismo (la versión familiar, con la insignia "Turbo S"), así que el coche pasa a ser un Taycan Turbo S Cross Turismo, de tipo "Familiar" como el RS 6 Avant, con los datos de la web de Porsche España (ver apartado 8). Se conserva el id `porsche-taycan-turbo-s` para no romper enlaces ni favoritos guardados. El precio pasa a 219 500 € (219 441 € redondeado, como los demás) y el alquiler, de 850 a 900 € al día, para seguir la regla del 4 al 7 por mil del precio. Se reescribieron el resumen y el tercer capítulo de la historia (ahora habla del techo, el maletero y la altura libre de un familiar), sin datos técnicos nuevos. La reseña de Sofía L. dice "el Taycan" y se deja así. |
 | Favoritos de coches quitados | Si un favorito guardado es de un coche que ya no existe (por ejemplo, uno de los tres clásicos quitados), no se cuenta ni se pinta: el número de la cabecera espera a que lleguen los coches, se descartan los ids que no están en `coches.json` y la lista limpia se guarda en `localStorage`. Si los datos no cargan, se pinta la lista tal como está. Una lista que llega de otra pestaña (evento `storage`) también se limpia. |
 | La llave, solo hasta 1039 px | "Alquilar un coche" se queda solo con la llave de 992 a 1039 px; desde 1040 px vuelve el texto, sin pasar el menú a dos filas. A 1040 px, con el texto, "Inicio" quedaba a 10 px del logo, así que de 1040 a 1099 px el hueco entre los enlaces y el corazón baja de 1,25 a 0,75rem. Medido en Chromium, Firefox y WebKit, en el inicio y el catálogo: una sola fila en todos los anchos; hueco con el logo de 126 px a 1039 px (solo llave), 18 px a 1040 px, 37 px a 1060 px, 73 px a 1099 px y 66 px a 1100 px. |
+| Mapa propio del barrio (diciembre de 2026) | Ver el apartado 9: de dónde salen los datos, cómo se genera el SVG y cómo funcionan el zoom, el arrastre, la leyenda y los blips. |
+| Descripción de la ficha con punto | La meta description se montaba como `nombre + ': ' + resumen` y salía mayúscula después de los dos puntos ("Ferrari Roma: Un…"). Ahora va un punto: "Ferrari Roma. Un cupé…". No se pasa la primera letra a minúscula porque algún resumen empieza por un nombre propio ("Aston Martin lo llama…" quedaría "aston Martin"). |
+| "Cupé" y no "coupé" | Es la forma española que recoge el Diccionario de la lengua española. Se cambió en las tres apariciones de `coches.json` (Aston Martin DB12, BMW M4 y Ferrari Roma) y en una línea de este registro. |
+| "Dulce vida a la italiana" | El primer capítulo del Ferrari Roma se titulaba "La dolce vita": es una expresión italiana, que debería ir en cursiva, y el JSON no permite cursiva. Se cambió por un título en español que encaja con su texto (los gran turismo que se paseaban por Roma en los años sesenta). |
+| Fuera la fuente Archivo en `.woff2` | `fonts/archivo-variable.woff2` no lo cargaba ninguna página ni el CSS (se buscó "archivo-variable" en toda la web). El logo sigue usando la forma de esa fuente, pero convertida a trazados dentro del SVG, así que no necesita el archivo. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -224,7 +229,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Nosotros (`nosotros.html`) | Nosotros | Propia; foto de Unsplash (la misma de la noticia de la concentración, ver apartado 6). | Historia del concesionario con foto, la línea temporal, cifras en tinta, el equipo y las opiniones de clientes. Las animaciones y los contadores salen de `js/main.js`; la línea temporal y las opiniones, de `js/nosotros.js`. |
 | Cifras de Nosotros | Nosotros | Propias (`NoctuaAnimaciones.contar` en `js/main.js`). | 14 años, 1350 coches, 150 puntos y 62 %, que suben desde 0 al entrar en la pantalla (en 2 columnas en móvil y 4 en escritorio). |
 | Equipo | Nosotros | Propio. | Cuatro tarjetas (1 columna en móvil, 2 en tablet y 4 en escritorio) con iniciales, nombre, cargo y una frase. |
-| Contacto (`contacto.html`) | Contacto | Propia; JS en `js/formularios.js` y `js/contacto.js`; coches de `coches.json`. | Formulario a la izquierda y datos a la derecha (debajo en móvil): dirección, teléfono, correo, horario y cómo llegar, con un botón a OpenStreetMap. |
+| Contacto (`contacto.html`) | Contacto | Propia; JS en `js/formularios.js`, `js/contacto.js` y `js/mapa.js`; coches de `coches.json`. | Formulario a la izquierda y datos a la derecha (debajo en móvil): dirección, teléfono, correo, horario y cómo llegar. Debajo, a todo el ancho, el mapa del barrio con el botón "Cómo llegar" a OpenStreetMap. |
 | Formulario de contacto | Contacto | Propio (jQuery). | Nombre, correo, teléfono (opcional), motivo, coche (agrupado por marca, creado desde el JSON), mensaje con contador y casilla de privacidad. Errores junto a cada campo y resumen arriba ("Revisa los 5 campos marcados."), con el foco en el primero. Al enviarlo, una confirmación personalizada ("¡Gracias, Lucía! Hemos recibido tu solicitud para probar el Ferrari Roma…") sustituye al formulario y recibe el foco. |
 | Aviso legal (`aviso-legal.html`) y Privacidad y cookies (`privacidad.html`) | Legales | Textos propios. | Columna de lectura estrecha con apartados numerados, el recuadro "Proyecto académico" y la fecha de la última actualización. Se abren desde el pie de todas las páginas. |
 | Página 404 (`404.html`) | Error | Propia. | "Esta página se ha salido de la carretera.", con botones al catálogo y al inicio. Se abre si el coche o la noticia no existen y la muestra GitHub Pages para cualquier dirección inexistente. |
@@ -241,6 +246,9 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Contador de favoritos | Todas (cabecera) | Propio (`js/favoritos.js`). | Corazón con el número de coches guardados al lado de "Alquilar un coche"; en el menú móvil, "Favoritos" y el número. Lleva al catálogo con "Solo favoritos". Oculto si el navegador no deja usar `localStorage`. |
 | Filtro "Solo favoritos" | Catálogo | Propio (`js/catalogo.js`). | Deja solo los coches guardados y se combina con los demás filtros y la búsqueda. Si no hay ninguno, explica cómo añadirlos. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js`, `data/noticias.js` y `data/resenas.js` a partir de los JSON. |
+| Mapa del barrio (`#mapa-barrio`) | Contacto | Propio: dibujo generado con `tools/generar-mapa.js` a partir de datos de OpenStreetMap (ODbL) y JS en `js/mapa.js`. | SVG de unos 60 KB dentro de la página: manzanas, calles (las grandes, más anchas), el Retiro y su estanque, rótulos girados en el sentido de cada calle, blip de Noctua, siete estaciones de metro y la ruta a pie desde Velázquez y Príncipe de Vergara. Zoom, "Centrar en Noctua", arrastre con el ratón, flechas (teclado y botones), leyenda que apaga capas y tarjeta de cada blip. Brújula, escala y marco de radar. Atribución de OpenStreetMap debajo. |
+| Blips y leyenda del mapa | Contacto y guía de estilo | Propios (`js/mapa.js` y CSS). | Blip de Noctua: círculo naranja de 44 px con la lechuza del logo en blanco y un anillo que late. Blip de metro: una "M" en un círculo claro y sus líneas en una píldora oscura. Leyenda: tres botones con `aria-pressed` (Noctua, Metro y Ruta). |
+| Generador del mapa (`tools/generar-mapa.js`) | Herramienta | Propio (Node.js, sin dependencias). | Descarga los datos de OSM (`--descargar`) o lee los guardados en `tools/datos-mapa/`, los proyecta a metros, calcula las manzanas y las rutas, y escribe el SVG en `contacto.html`. |
 
 ## 4. Recursos de terceros y licencias
 
@@ -250,6 +258,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | jQuery 3.7.1 | https://jquery.com/ (descargado del registro npm) | MIT |
 | Fuente Plus Jakarta Sans | Google Fonts (https://fonts.google.com/specimen/Plus+Jakarta+Sans), descargada en `fonts/` | SIL Open Font License 1.1 |
 | Fuente Archivo (solo en el logo, convertida a trazados) | Google Fonts (https://fonts.google.com/specimen/Archivo) | SIL Open Font License 1.1 |
+| Datos del mapa del barrio (calles, parques, agua y metro) | OpenStreetMap (https://www.openstreetmap.org/), descargados con la Overpass API y guardados en `tools/datos-mapa/`. Atribución bajo el mapa y en el aviso legal: "Datos del mapa © colaboradores de OpenStreetMap", con enlace a https://www.openstreetmap.org/copyright | Open Database License (ODbL) 1.0 |
 
 ## 5. Identidad visual
 
@@ -361,7 +370,7 @@ primera foto de cada coche es la de la tarjeta y la foto grande de la ficha. El 
 Maserati MC20 tienen solo 2 fotos, porque no había más de la misma sesión. Avisos sobre algunas fotos: las del Taycan
 son de un Cross Turismo (por eso cambió el modelo, ver apartado 1); en la del Bentley no se ve si es la versión Speed
 (el texto alternativo dice "Continental GT"); el autor de las del MC20 las titula "MC20 Cielo" (el descapotable, con
-el techo puesto, igual a simple vista que el coupé); en la primera del Ferrari Roma se ve el cartel de Ferrari de un
+el techo puesto, igual a simple vista que el cupé); en la primera del Ferrari Roma se ve el cartel de Ferrari de un
 concesionario de la marca, y dos fotos del G 63 son de noche en una gasolinera (se ve el logo de TotalEnergies).
 
 Las noticias conservan las fotos que tenían, copiadas a `img/noticias/<id-de-la-noticia>-*.webp` (antes apuntaban a
@@ -689,6 +698,39 @@ del catálogo y de una ficha ("km" ya no se parte).
   tres veces cada una, sin ningún error.
 - **Pendiente de revisar a mano:** Safari en un Mac o un iPhone, y el validador del W3C.
 
+## 6 quindecies. Pruebas del mapa del barrio y de los retoques de texto (diciembre de 2026)
+
+- **Cómo:** pruebas automáticas con Playwright en Chromium, Firefox y WebKit, con doble clic (`file://`) y con
+  servidor local (`http://`), a 360, 768, 1024 y 1440 px (990 comprobaciones en Contacto), capturas revisadas a
+  ojo en los tres navegadores y una carga sin JavaScript.
+- **Mapa (todo correcto en las 24 combinaciones):** 420, 470 y 520 px de alto; Noctua en el centro al abrir, con
+  las dos estaciones con ruta a la vista; "+" multiplica el zoom por 1,5 sin mover el centro; "−" llega al zoom
+  mínimo (el dibujo llena el marco); el arrastre con el ratón mueve el mapa exactamente lo que se mueve el ratón;
+  "Centrar en Noctua" vuelve al principio; con el foco en el mapa, cada flecha mueve 90 px sin desplazar la
+  página, y "+" y "−" acercan y alejan; los botones de dirección mueven el mapa; cada botón de la leyenda cambia
+  su `aria-pressed` y oculta y vuelve a mostrar su capa; la tarjeta de Noctua trae dirección, horario y el enlace
+  a OpenStreetMap, recibe el foco y se cierra con Escape (el foco vuelve al blip); las de Velázquez ("Línea 4")
+  y Príncipe de Vergara ("Líneas 2 y 9") dicen "3 minutos andando" y marcan su blip con `aria-expanded`; un
+  puntero táctil no arrastra el mapa (`touch-action: auto`: el dedo mueve la página).
+- **Sin peticiones:** ninguna petición a otro servidor al cargar la página, y ninguna nueva al usar el mapa
+  (zoom, arrastre, leyenda y tarjetas). Sin errores en la consola y sin scroll horizontal.
+- **Movimiento reducido:** en los tres navegadores, sin transición (el zoom es inmediato) y el anillo de
+  Noctua no late.
+- **Sin JavaScript:** se ve el mapa fijo, centrado en Noctua, con la ruta y blips sencillos; no hay botones ni
+  escala (no servirían).
+- **Enlace "Cómo llegar":** abre las indicaciones de OpenStreetMap con el destino ya escrito ("47, Calle de
+  Jorge Juan, … 28001").
+- **Resto de la web:** las 12 páginas (la ficha del Ferrari Roma y una noticia incluidas) a 360, 768, 1024 y
+  1440 px, en los tres navegadores y los dos modos (288 cargas), bajando hasta el final: sin errores, sin
+  peticiones fallidas ni 404 y sin scroll horizontal. La ficha del Roma tiene la descripción "Ferrari Roma. Un
+  cupé…", el capítulo "Dulce vida a la italiana" y ninguna "coupé" ni "dolce vita".
+- **HTML:** html-validate da en `contacto.html` los mismos avisos que antes (los teléfonos con espacios
+  normales) y en la guía de estilo, solo estilos en línea, como antes (15 en vez de 8, por las seis muestras de
+  color del mapa, escritas igual que las de la paleta); el HTML montado por jQuery, con una
+  tarjeta abierta, no tiene ningún error (solo los avisos de estilo de siempre y los `transform` que pone el JS).
+- **Pendiente de revisar a mano:** Safari en un iPhone (el dedo debe mover la página, no el mapa) y un lector
+  de pantalla real con la tarjeta de los blips.
+
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
@@ -749,3 +791,115 @@ redondeado a 50 €).
 
 Los precios son orientativos: los de los coches nuevos parten del precio de catálogo en España, y los de
 los seminuevos se han estimado según su año y kilometraje. El concesionario es ficticio.
+
+## 9. Mapa del barrio (Contacto)
+
+Un mapa dibujado por nosotros en "Cómo llegar", con la personalidad del mapa de un videojuego de mundo abierto
+(fondo oscuro, calles claras, puntos que laten, ruta de GPS y marco de radar), pero con un diseño propio: la
+paleta de Noctua, la tipografía de la web y la lechuza del logo. No se ha copiado ningún icono, tipografía ni
+color de ningún juego. Va a todo el ancho del contenedor, debajo del formulario y de los datos de contacto: 420
+px de alto en el móvil, 470 en tablet y 520 en escritorio.
+
+### De dónde salen los datos
+
+- **OpenStreetMap** (© colaboradores de OpenStreetMap, licencia ODbL 1.0). Descargados el 12 de diciembre de
+  2026 con la Overpass API. La consulta está en `consultaOverpass` (`tools/generar-mapa.js`) y pide, en un
+  recuadro de unos 1,7 × 2,6 km: las calles y caminos (`highway`), los parques y jardines (`leisure=park` y
+  `garden`), el agua (`natural=water`), el edificio de Jorge Juan, 47, las estaciones y bocas de metro
+  (`railway=station` y `subway_entrance`), sus zonas de parada (`public_transport=stop_area`) y las líneas
+  (`route=subway`).
+- **Plan B:** la primera vez, los servidores de Overpass estaban saturados (respondían "502" y "504"). Por eso el
+  script, si Overpass no responde, pide lo mismo a la API principal de OSM (`map.json`, en 4 × 4 recuadros,
+  porque cada petición admite como mucho 50 000 puntos) y las relaciones de parques y agua enteras
+  (`relation/…/full.json`), y filtra el resultado igual. La descarga buena fue la de Overpass.
+- **Guardados** en `tools/datos-mapa/osm-barrio-salamanca.json` (unos 980 KB, 11 662 elementos, uno por
+  línea), con la fecha, la fuente y el recuadro. Con ellos el mapa se regenera sin internet. Se quitan las
+  aceras y los pasos de cebra dibujados aparte (se anda por el eje de la calle), los carriles bici y las
+  etiquetas que el mapa no usa.
+- **Comprobado en OSM:** Calle de Jorge Juan, 47 es el edificio `way 298205548`, en la acera de los impares,
+  entre Castelló y Príncipe de Vergara (40,42372, −3,68081). Al abrir las indicaciones de OpenStreetMap con esas
+  coordenadas, OSM escribe como destino "47, Calle de Jorge Juan, … 28001". Velázquez es de la línea 4 y
+  Príncipe de Vergara, de las líneas 2 y 9 (zonas de parada "Velázquez", "Príncipe de Vergara L2" y "L9", y las
+  líneas que paran en ellas), como ya decía la web. El mapa enseña también otras cinco estaciones a menos de 900
+  m andando: Goya (2 y 4), Serrano (4), Ibiza (9), Retiro (2) y Núñez de Balboa (5 y 9).
+
+### Cómo se genera (`node tools/generar-mapa.js`)
+
+Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los datos.
+
+1. **Proyección.** Las coordenadas (grados) se pasan a metros con una proyección equirrectangular local:
+   cuántos metros mide un grado de latitud y uno de longitud a la latitud de Noctua (fórmulas del elipsoide
+   WGS 84). En 2 km, la curvatura de la Tierra no se nota. 1 unidad del SVG = 1 metro; el mapa mide 1477 ×
+   2399 m, con Noctua en el centro.
+2. **Recorte y simplificación.** Las líneas se recortan al recuadro (Liang-Barsky) y los polígonos también
+   (Sutherland-Hodgman). Después, Douglas-Peucker quita los puntos que se separan menos de 0,8 m de la recta (una
+   calle recta con 40 puntos se queda en 2) y todo se redondea al metro. En el atributo `d` de los trazados,
+   cada punto se escribe relativo al anterior ("l6 33" en vez de "L1240 600"). Resultado: unos 60 KB.
+3. **Manzanas.** OSM no dibuja las manzanas: son los huecos que dejan las calles. Se calculan como las caras del
+   grafo de calles: cada tramo de calle es una arista; se cierra el borde del recuadro; los tramos que se cruzan
+   sin compartir un punto se parten en el cruce; se quitan los callejones sin salida, y desde cada arista se
+   avanza girando siempre hacia el mismo lado hasta volver al principio. Cada vuelta es una manzana (335); la
+   cara de fuera gira al revés y se descarta.
+4. **Calles.** Cuatro tipos: las grandes (Serrano, Velázquez, Príncipe de Vergara, Goya y Alcalá, 15 m de
+   ancho en el mapa), las demás principales (11 m), las normales (7,5 m) y las peatonales (5 m). Debajo de cada
+   una, un borde en tinta algo más ancho hace de acera y separa la calle de las manzanas. Las calles en túnel no
+   se dibujan, y los caminos solo dentro de los parques.
+5. **Rutas a pie.** Algoritmo de Dijkstra sobre todas las calles y caminos, desde el punto de Jorge Juan que
+   está frente a la puerta. Para cada estación se prueba cada boca de metro y se queda la más cercana andando.
+   Minutos = metros ÷ 80, redondeados (como mínimo, 1): Príncipe de Vergara, 214 m (3 minutos, desde la boca
+   "Alcalá"), y Velázquez, 270 m (3 minutos, desde la boca de Goya esquina a Castelló). La boca "Alcalá" está
+   sobre la escalera que baja al vestíbulo, que solo enlaza con pasillos subterráneos: por eso la ruta solo se
+   engancha a tramos a los que se llega desde la puerta.
+6. **Rótulos.** En el punto medio entre dos cruces seguidos (así no caen encima de otra calle), girados en el
+   sentido de la calle y nunca boca abajo. Primero las calles grandes y Jorge Juan; una misma calle no se repite
+   a menos de 450 m y dos rótulos no quedan a menos de 70 m.
+7. **Escritura.** El SVG se escribe en `contacto.html` entre `<!-- mapa:inicio -->` y `<!-- mapa:fin -->`, con
+   `role="img"`, `<title>` y `<desc>`. La descripción la escribe el script con los minutos calculados. Va dentro
+   de la página, y no en un archivo aparte, para que funcione con doble clic (`file://`).
+
+### Cómo funciona en la página (`js/mapa.js`)
+
+- **Una sola fórmula:** pantalla = metros × zoom + desplazamiento. El zoom son píxeles por metro y el
+  desplazamiento (x, y), dónde cae la esquina del mapa. Al arrancar, el `viewBox` del SVG se iguala al tamaño del
+  marco en píxeles, y el grupo del dibujo (`.mapa__mundo`) recibe `transform: translate(x, y) scale(zoom)`. El
+  navegador mueve y escala el dibujo sin recalcular la página.
+- **Rótulos y blips no se escalan** (las letras serían gigantes o diminutas): se colocan con un `translate` en el
+  punto que da la misma fórmula. Todos llevan la misma transición (0,45 s, la curva de la web), así que van
+  pegados al dibujo mientras se mueve. La ruta tiene siempre el mismo grosor en la pantalla
+  (`vector-effect: non-scaling-stroke`). Con el mapa alejado, solo se ven los rótulos principales.
+- **Zoom:** "+" y "−" multiplican o dividen el zoom por 1,5 sin mover el centro de la vista. El mínimo es el que
+  hace que el dibujo llene el marco y el máximo, 4 px por metro. El desplazamiento se limita para que nunca se
+  vea fuera del dibujo. Al abrir y con "Centrar en Noctua", Noctua queda en el centro y las dos estaciones con
+  ruta, a la vista.
+- **Mover el mapa:** arrastrando con el ratón (eventos de puntero, solo si `pointerType` es "mouse", con
+  `setPointerCapture`), con las flechas del teclado cuando el mapa tiene el foco (90 px cada vez; "+" y "−"
+  también acercan y alejan) y con cuatro botones de dirección. En las pantallas táctiles el mapa no captura el
+  dedo (`touch-action` normal): la página se desplaza como siempre y el mapa se mueve con los botones. Los
+  botones también sirven a quien no puede arrastrar (pauta WCAG 2.5.7).
+- **Leyenda:** tres botones con `aria-pressed` (Noctua, Metro y Ruta). Cada uno pone o quita una clase en el
+  mapa, y el CSS oculta esa capa con `visibility: hidden` (así sus botones también salen del orden del
+  tabulador).
+- **Blips y tarjetas:** son botones HTML encima del dibujo, no elementos del SVG: el SVG es una imagen
+  (`role="img"`) y lo que hay dentro no se puede usar con el teclado ni lo anuncia el lector de pantalla. Se
+  abren al pulsar (no al pasar el ratón). La tarjeta es un diálogo no modal: recibe el foco, se cierra con
+  Escape, con su botón o con un clic en el mapa, y el foco vuelve al blip. Si se llega con el tabulador a un
+  blip que está fuera de la vista, el mapa se centra en él.
+- **Escala y brújula:** la escala mide 100 m y cambia a 50, 200 o 500 m si con el zoom quedaría muy corta o muy
+  larga. El norte está siempre arriba.
+- **Movimiento reducido:** sin transiciones (el mapa salta directamente) y el anillo de Noctua se queda quieto.
+- **Sin JavaScript:** se ve el mapa fijo, centrado en Noctua, con la ruta y blips sencillos; los botones y la
+  escala no aparecen. El texto de "Cómo llegar" sigue siendo la alternativa al mapa.
+- **Sin peticiones:** no hay teselas, ni Leaflet, ni llamadas a internet al abrir la página o al usar el mapa.
+
+### Decisiones tomadas al hacerlo (para revisar)
+
+- La zona tiene a Noctua en el centro, así que es un poco más ancha que de Serrano a Príncipe de Vergara (llega
+  hasta Conde de Peñalver) y baja hasta el Estanque Grande del Retiro.
+- Se muestran siete estaciones (las que están a menos de 900 m andando), pero solo se dibuja la ruta desde las
+  dos que cita la web. Las demás tienen su tarjeta con los minutos.
+- El botón "Ver en el mapa" de la columna de datos pasa a ser el enlace "Ver el mapa del barrio", que baja al
+  mapa; el botón a OpenStreetMap está ahora bajo el mapa, con el nombre "Cómo llegar". Abre las indicaciones de
+  OSM con Noctua como destino (falta escribir el punto de partida), en lugar de la búsqueda de antes.
+- En el móvil, el mapa no se mueve con dos dedos: no se puede probar bien sin un teléfono real y es fácil
+  romper el desplazamiento de la página. Se mueve con los botones de dirección.
+- El aviso legal cita también los datos de OpenStreetMap (apartado de propiedad intelectual).

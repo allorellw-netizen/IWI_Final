@@ -740,7 +740,7 @@ window.NOCTUA_DATOS.coches = [
       },
       {
         "titulo": "Un V8 de 680 CV",
-        "texto": "Su V8 biturbo de 4,0 litros entrega 680 CV y 800 Nm, y lleva a este coupé de cuatro plazas hasta los 325 km/h."
+        "texto": "Su V8 biturbo de 4,0 litros entrega 680 CV y 800 Nm, y lleva a este cupé de cuatro plazas hasta los 325 km/h."
       },
       {
         "titulo": "Hecho a mano en Gaydon",
@@ -875,7 +875,7 @@ window.NOCTUA_DATOS.coches = [
     "peso": 1725,
     "plazas": 4,
     "lema": "El deportivo de cada día.",
-    "resumen": "Seis cilindros en línea, 530 CV y cuatro plazas: el coupé de BMW M para disfrutar a diario.",
+    "resumen": "Seis cilindros en línea, 530 CV y cuatro plazas: el cupé de BMW M para disfrutar a diario.",
     "historia": [
       {
         "titulo": "Seis en línea",
@@ -1297,10 +1297,10 @@ window.NOCTUA_DATOS.coches = [
     "peso": 1570,
     "plazas": 4,
     "lema": "La elegancia de los años sesenta.",
-    "resumen": "Un coupé de líneas limpias inspirado en la Roma de los años sesenta, con dos plazas traseras y un V8 biturbo de 620 CV.",
+    "resumen": "Un cupé de líneas limpias inspirado en la Roma de los años sesenta, con dos plazas traseras y un V8 biturbo de 620 CV.",
     "historia": [
       {
-        "titulo": "La dolce vita",
+        "titulo": "Dulce vida a la italiana",
         "texto": "Su diseño recuerda a los gran turismo que se paseaban por Roma en los años sesenta: elegante y sin alerones ni tomas de aire a la vista."
       },
       {

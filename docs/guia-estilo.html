@@ -14,6 +14,10 @@
   <style>
     .muestra { height: 96px; border: 1px solid var(--niebla); border-radius: var(--radio); }
     .guia h2 { margin: 4rem 0 1.5rem; }
+    /* Caja para enseñar un blip del mapa: .blip se coloca en el punto (left, top) */
+    .guia-blip { position: relative; width: 96px; height: 72px; }
+    .guia-blip .blip { left: 32%; top: 50%; }
+    .guia-blip .blip--noctua { left: 50%; }
   </style>
 </head>
 <body>
@@ -112,6 +116,42 @@
       <div class="col-12 col-md-6 col-lg-4">
         <p class="codigo-descuento"><span class="cifra">NOCTUA10</span></p>
       </div>
+    </div>
+
+    <h2>Mapa del barrio</h2>
+    <p>Mapa propio de Contacto, con datos de OpenStreetMap y estética de mapa de videojuego, pero con los colores de Noctua. Los blips son botones: al pulsarlos abren una tarjeta. El de Noctua es naranja, con la lechuza del logo en blanco y un anillo que late (quieto con «reducir movimiento»); los del metro llevan una M y sus líneas. La leyenda enciende y apaga cada capa con <code>aria-pressed</code>. Los crea <code>js/mapa.js</code>; aquí son ejemplos fijos.</p>
+    <div class="d-flex flex-wrap gap-4 align-items-center p-4 seccion--tinta" style="border-radius:var(--radio)">
+      <!-- Cada blip, dentro de una caja (.guia-blip, en el <style> de arriba) -->
+      <div class="guia-blip">
+        <div class="blip blip--noctua">
+          <button type="button" class="blip__boton" aria-label="Noctua Automóviles" aria-expanded="false"><svg class="blip__lechuza" viewBox="2 7 60 50" aria-hidden="true" focusable="false"><path d="M4 9C15 21 24 24 32 31 40 24 49 21 60 9M29.5 50l2.5 5.5 2.5-5.5"/><circle cx="19" cy="38" r="10.5"/><circle cx="45" cy="38" r="10.5"/></svg></button>
+        </div>
+      </div>
+      <div class="guia-blip">
+        <div class="blip blip--metro">
+          <button type="button" class="blip__boton" aria-label="Metro Velázquez, línea 4" aria-expanded="false"><span class="blip__m" aria-hidden="true">M</span><span class="blip__lineas" aria-hidden="true">4</span></button>
+        </div>
+      </div>
+      <div class="guia-blip">
+        <div class="blip blip--metro">
+          <button type="button" class="blip__boton" aria-label="Metro Príncipe de Vergara, líneas 2 y 9" aria-expanded="true"><span class="blip__m" aria-hidden="true">M</span><span class="blip__lineas" aria-hidden="true">2 · 9</span></button>
+        </div>
+      </div>
+      <!-- Leyenda: la última capa, apagada -->
+      <div class="mapa__leyenda position-static" role="group" aria-label="Capas del mapa (ejemplo)">
+        <button type="button" class="mapa__capa" aria-pressed="true"><span class="mapa__muestra mapa__muestra--noctua" aria-hidden="true"></span>Noctua</button>
+        <button type="button" class="mapa__capa" aria-pressed="true"><span class="mapa__muestra mapa__muestra--metro" aria-hidden="true">M</span>Metro</button>
+        <button type="button" class="mapa__capa" aria-pressed="false"><span class="mapa__muestra mapa__muestra--ruta" aria-hidden="true"></span>Ruta</button>
+      </div>
+    </div>
+    <p class="mt-3">El tercer blip tiene su tarjeta abierta (<code>aria-expanded="true"</code>, anillo naranja) y la capa «Ruta» de la leyenda está apagada.</p>
+    <div class="row g-4">
+      <div class="col-6 col-md-3 col-lg-2"><div class="muestra" style="background:#12141A"></div><p class="mt-2 mb-0">Fondo <span class="texto-secundario">#12141A</span></p></div>
+      <div class="col-6 col-md-3 col-lg-2"><div class="muestra" style="background:#1E2129"></div><p class="mt-2 mb-0">Manzanas <span class="texto-secundario">#1E2129</span></p></div>
+      <div class="col-6 col-md-3 col-lg-2"><div class="muestra" style="background:#D9DCE1"></div><p class="mt-2 mb-0">Calles grandes <span class="texto-secundario">#D9DCE1</span></p></div>
+      <div class="col-6 col-md-3 col-lg-2"><div class="muestra" style="background:#9DA3AE"></div><p class="mt-2 mb-0">Calles <span class="texto-secundario">#9DA3AE</span></p></div>
+      <div class="col-6 col-md-3 col-lg-2"><div class="muestra" style="background:#22362B"></div><p class="mt-2 mb-0">Parque <span class="texto-secundario">#22362B</span></p></div>
+      <div class="col-6 col-md-3 col-lg-2"><div class="muestra" style="background:#1F3447"></div><p class="mt-2 mb-0">Agua <span class="texto-secundario">#1F3447</span></p></div>
     </div>
   </main>
   <script src="../vendor/jquery-3.7.1/jquery.min.js"></script>

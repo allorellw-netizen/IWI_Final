@@ -24,6 +24,7 @@
    16 bis. Línea temporal de Nosotros
    16 ter. Opiniones de clientes (estrellas, resumen y tarjetas)
    16 quater. Servicios (calculadora, taller asociado y tarjetas)
+   16 quinquies. Mapa del barrio (Contacto)
    17. Pie de página
    18. Carrusel deslizable (móvil y tablet)
    19. Plegables (acordeones y "Ver más")
@@ -3813,6 +3814,662 @@ textarea.campo {
 }
 
 
+/* 16 quinquies. MAPA DEL BARRIO (CONTACTO) ==================================
+   Mapa dibujado por nosotros con los datos de OpenStreetMap. El SVG lo
+   escribe tools/generar-mapa.js dentro de contacto.html y js/mapa.js le
+   añade el zoom, el arrastre, la leyenda y los blips.
+   Estética de mapa de videojuego de mundo abierto (fondo oscuro, calles
+   claras, puntos que laten, marco de radar), pero con la paleta de Noctua:
+   tinta, grises y el naranja solo para Noctua y la ruta.
+   El dibujo está en metros (1 unidad = 1 m): los grosores de las calles
+   del SVG son metros y crecen con el zoom. La ruta, los rótulos y los
+   blips no: tienen siempre el mismo tamaño en la pantalla. */
+
+.mapa-barrio {
+  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+  scroll-margin-top: calc(var(--altura-cabecera) + 1.5rem); /* "Ver el mapa del barrio": que la cabecera fija no tape el título */
+}
+.mapa-barrio__cabecera {
+  max-width: 46rem;
+  margin-bottom: 1.25rem;
+}
+
+/* El marco: 420 px de alto en el móvil, 470 en tablet y 520 en escritorio */
+.mapa {
+  --mapa-transicion: transform 0.45s var(--curva);
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: var(--blanco);
+  isolation: isolate; /* las capas del mapa no se mezclan con el resto de la página */
+}
+@media (min-width: 768px) {
+  .mapa {
+    height: 470px;
+  }
+}
+@media (min-width: 992px) {
+  .mapa {
+    height: 520px;
+  }
+}
+
+/* Marco de radar: cuatro esquinas en L, dibujadas con ocho degradados
+   (cada uno es una rayita de 22 × 2 px) y un oscurecido suave en los bordes */
+.mapa::before,
+.mapa::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.mapa::before {
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(18, 20, 26, 0.55) 100%);
+}
+.mapa::after {
+  --esquina: 22px;
+  --linea: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6));
+  inset: 8px;
+  z-index: 3;
+  background:
+    var(--linea) left top / var(--esquina) 2px no-repeat,
+    var(--linea) left top / 2px var(--esquina) no-repeat,
+    var(--linea) right top / var(--esquina) 2px no-repeat,
+    var(--linea) right top / 2px var(--esquina) no-repeat,
+    var(--linea) left bottom / var(--esquina) 2px no-repeat,
+    var(--linea) left bottom / 2px var(--esquina) no-repeat,
+    var(--linea) right bottom / var(--esquina) 2px no-repeat,
+    var(--linea) right bottom / 2px var(--esquina) no-repeat;
+}
+
+/* La zona del dibujo. touch-action no se toca: en las pantallas táctiles,
+   el dedo sigue moviendo la página (el mapa se mueve con los botones). */
+.mapa__visor {
+  position: absolute;
+  inset: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mapa--activo .mapa__visor {
+  cursor: grab;
+}
+.mapa--arrastrando .mapa__visor {
+  cursor: grabbing;
+}
+.mapa__visor:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: -3px;
+}
+.mapa__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Capas del dibujo (en metros) */
+.mapa__fondo {
+  fill: var(--tinta);
+}
+.mapa__manzanas {
+  fill: #1E2129; /* un poco más clara que la tinta */
+}
+.mapa__parques {
+  fill: #22362B; /* verde apagado */
+}
+.mapa__sendas {
+  fill: none;
+  stroke: #36513F;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mapa__agua {
+  fill: #1F3447; /* azul apagado */
+}
+.mapa__borde,
+.mapa__calle {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* El borde, en tinta y algo más ancho que la calle, separa la calle de las manzanas (como una acera) */
+.mapa__borde {
+  stroke: var(--tinta);
+}
+.mapa__borde--grande { stroke-width: 21; }
+.mapa__borde--media { stroke-width: 16; }
+.mapa__borde--normal { stroke-width: 12; }
+.mapa__borde--peatonal { stroke-width: 8; }
+.mapa__calle--grande { stroke: #D9DCE1; stroke-width: 15; }
+.mapa__calle--media { stroke: #BEC2CA; stroke-width: 11; }
+.mapa__calle--normal { stroke: #9DA3AE; stroke-width: 7.5; }
+.mapa__calle--peatonal { stroke: #6E7480; stroke-width: 5; }
+
+/* Ruta tipo GPS: trazo naranja grueso con borde oscuro. vector-effect hace
+   que el grosor sea siempre el mismo en la pantalla, con cualquier zoom. */
+.mapa__ruta,
+.mapa__ruta-borde {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.mapa__ruta-borde {
+  stroke: var(--tinta);
+  stroke-width: 10px;
+}
+.mapa__ruta {
+  stroke: var(--naranja);
+  stroke-width: 5.5px;
+}
+
+/* Rótulos de las calles: mayúsculas pequeñas y espaciadas, en el sentido de
+   la calle. El contorno en tinta (paint-order: stroke lo pinta debajo de
+   la letra) asegura el contraste encima de la calle clara: 18:1. */
+.rotulo {
+  font-family: var(--fuente-texto);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  fill: #E6E8EC;
+  stroke: var(--tinta);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.rotulo--principal {
+  font-size: 11px;
+  fill: var(--blanco);
+}
+.rotulo--parque {
+  fill: #A9C9B2;
+  letter-spacing: 0.24em;
+}
+/* Con el mapa alejado, solo se ven los rótulos principales (lo pone js/mapa.js) */
+.mapa--lejos .rotulo:not(.rotulo--principal) {
+  display: none;
+}
+
+/* Blips sencillos del SVG, solo sin JavaScript */
+.blip-fijo--noctua > circle:first-child {
+  fill: var(--naranja);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+/* La lechuza del logo, a escala 0,4: 4 unidades de trazo son 1,6 m */
+.blip-fijo--noctua g {
+  fill: none;
+  stroke: var(--blanco);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.blip-fijo--metro circle {
+  fill: var(--papel);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+.blip-fijo--metro text {
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  font-weight: 800;
+  fill: var(--tinta);
+  text-anchor: middle;
+}
+.mapa--activo .mapa__blips-fijos {
+  display: none;
+}
+
+/* Lo que se mueve con el mapa: mismo tiempo y misma curva para todo, así
+   los rótulos y los blips van pegados al dibujo durante la transición */
+.mapa--activo .mapa__mundo,
+.mapa--activo .rotulo,
+.blip {
+  transition: var(--mapa-transicion);
+}
+.mapa--sin-transicion .mapa__mundo,
+.mapa--sin-transicion .rotulo,
+.mapa--sin-transicion .blip,
+.mapa--sin-transicion .mapa__escala-barra {
+  transition: none;
+}
+
+/* BLIPS (botones HTML encima del mapa, los crea js/mapa.js). El contenedor
+   .blip mide 0 × 0 y se coloca con transform en el punto exacto; el botón
+   se centra en él. */
+.mapa__blips {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none; /* el arrastre pasa a través; los botones sí reciben clics */
+}
+.blip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.blip__boton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--blanco);
+  font-family: var(--fuente-texto);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.blip__boton:focus-visible {
+  outline: 3px solid var(--blanco);
+  outline-offset: 3px;
+}
+
+/* Noctua: círculo naranja con la lechuza en blanco y un anillo que late */
+.blip--noctua .blip__boton {
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--naranja);
+  box-shadow: 0 0 0 2px var(--tinta), 0 0 0 4px rgba(255, 255, 255, 0.9), 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.blip--noctua .blip__boton::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--naranja);
+  border-radius: 50%;
+  animation: blip-latido 2.4s var(--curva) infinite;
+}
+@keyframes blip-latido {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+.blip__lechuza {
+  width: 30px;
+  height: 26px;
+  fill: none;
+  stroke: var(--blanco);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Metro: una "M" en un círculo claro y las líneas en una píldora oscura.
+   El centro del círculo es el punto de la estación. */
+.blip--metro .blip__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 28px;
+  padding-right: 0.55rem;
+  transform: translate(-14px, -50%);
+  border-radius: var(--radio-pildora);
+  background: var(--tinta);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 4px 12px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+.blip__m {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.blip__lineas {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* El blip cuya tarjeta está abierta */
+.blip__boton[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px var(--tinta), 0 0 0 4px var(--naranja), 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* Capas apagadas desde la leyenda (visibility también las saca del orden del tabulador) */
+.mapa--sin-noctua .blip--noctua,
+.mapa--sin-metro .blip--metro,
+.mapa--sin-ruta .mapa__rutas {
+  visibility: hidden;
+}
+
+/* HUD: leyenda (arriba a la izquierda), zoom (arriba a la derecha),
+   flechas (abajo a la derecha), brújula y escala (abajo a la izquierda) */
+.mapa__leyenda,
+.mapa__controles,
+.mapa__flechas,
+.mapa__instrumentos {
+  position: absolute;
+  z-index: 4;
+}
+.mapa__leyenda {
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-width: calc(100% - 84px);
+}
+.mapa__capa,
+.mapa__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 20, 26, 0.85);
+  color: var(--blanco);
+  font-family: var(--fuente-texto);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.25s var(--curva), border-color 0.25s var(--curva), opacity 0.25s var(--curva);
+}
+.mapa__capa:hover,
+.mapa__boton:hover {
+  border-color: var(--naranja);
+}
+.mapa__capa:focus-visible,
+.mapa__boton:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 2px;
+}
+/* En el móvil, más compactos: las tres capas caben en una fila a 360 px */
+.mapa__capa {
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.35rem 0.6rem 0.35rem 0.5rem;
+  border-radius: var(--radio-pildora);
+  font-size: 0.75rem;
+}
+@media (min-width: 576px) {
+  .mapa__capa {
+    gap: 0.45rem;
+    min-height: 36px;
+    padding: 0.4rem 0.8rem 0.4rem 0.6rem;
+    font-size: 0.8125rem;
+  }
+}
+/* Capa apagada: más transparente y con la muestra vacía */
+.mapa__capa[aria-pressed="false"] {
+  opacity: 0.6;
+}
+.mapa__muestra {
+  display: inline-block;
+  flex-shrink: 0;
+}
+.mapa__muestra--noctua {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--naranja);
+}
+.mapa__muestra--metro {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+}
+.mapa__muestra--ruta {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--naranja);
+  box-shadow: 0 0 0 1.5px var(--tinta);
+}
+.mapa__capa[aria-pressed="false"] .mapa__muestra {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+  color: transparent;
+}
+
+.mapa__controles {
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+.mapa__boton {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+}
+.mapa__boton svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mapa__boton[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+/* "Centrar en Noctua": solo el icono en el móvil; desde tablet, también el texto */
+.mapa__boton--centrar {
+  gap: 0.45rem;
+}
+.mapa__boton-texto {
+  display: none;
+  font-size: 0.8125rem;
+}
+@media (min-width: 768px) {
+  .mapa__boton--centrar {
+    width: auto;
+    padding: 0 0.85rem 0 0.7rem;
+  }
+  .mapa__boton-texto {
+    display: inline;
+  }
+}
+
+/* Flechas: una cruz de 3 × 3 casillas (las esquinas y el centro, vacíos) */
+.mapa__flechas {
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-template-rows: repeat(3, 34px);
+  gap: 3px;
+}
+.mapa__flechas .mapa__boton {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+/* En el móvil, la tarjeta abierta taparía las flechas: se ocultan hasta cerrarla */
+@media (max-width: 575.98px) {
+  .mapa--con-tarjeta .mapa__flechas {
+    visibility: hidden;
+  }
+}
+.mapa__flechas [data-mover="norte"] { grid-area: 1 / 2; }
+.mapa__flechas [data-mover="oeste"] { grid-area: 2 / 1; }
+.mapa__flechas [data-mover="este"] { grid-area: 2 / 3; }
+.mapa__flechas [data-mover="sur"] { grid-area: 3 / 2; }
+
+/* Brújula y escala */
+.mapa__instrumentos {
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.mapa__brujula {
+  display: block;
+}
+.mapa__brujula-aro {
+  fill: rgba(18, 20, 26, 0.85);
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1.5;
+}
+.mapa__brujula-norte {
+  fill: var(--naranja);
+}
+.mapa__brujula-sur {
+  fill: #5E6470;
+}
+.mapa__brujula-letra {
+  font-family: var(--fuente-texto);
+  font-size: 7px;
+  font-weight: 800;
+  fill: var(--blanco);
+  text-anchor: middle;
+}
+/* La escala solo es correcta cuando js/mapa.js conoce el zoom: sin JavaScript no se muestra */
+.mapa__escala {
+  display: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 3px var(--tinta);
+}
+.mapa--activo .mapa__escala {
+  display: block;
+}
+.mapa__escala-barra {
+  display: block;
+  width: 100px;
+  height: 7px;
+  margin-bottom: 0.3rem;
+  border: 2px solid var(--blanco);
+  border-top: 0;
+  transition: width 0.45s var(--curva);
+}
+
+/* Tarjeta de un blip: arriba a la izquierda, bajo la leyenda */
+.mapa__tarjeta {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  z-index: 5;
+  width: min(320px, calc(100% - 88px));
+  padding: 1rem 1.1rem 1.1rem;
+  border-left: 3px solid var(--naranja);
+  border-radius: 12px;
+  background: rgba(18, 20, 26, 0.96);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.mapa__tarjeta:focus {
+  outline: none;
+}
+.mapa__tarjeta:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 2px;
+}
+.mapa__tarjeta-tipo {
+  margin: 0 0 0.15rem;
+  color: var(--naranja);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.mapa__tarjeta-titulo {
+  margin: 0 2rem 0.5rem 0;
+  color: var(--blanco);
+  font-size: 1.125rem;
+}
+.mapa__tarjeta p {
+  margin-bottom: 0.5rem;
+}
+.mapa__tarjeta-datos {
+  margin: 0 0 0.75rem;
+}
+.mapa__tarjeta-datos div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.4rem;
+}
+.mapa__tarjeta-datos dt {
+  font-weight: 600;
+  color: #B9BEC7;
+}
+.mapa__tarjeta-datos dd {
+  margin: 0;
+}
+.mapa__tarjeta a {
+  color: var(--naranja); /* 7,8:1 sobre la tinta */
+  font-weight: 700;
+}
+.mapa__tarjeta a:hover,
+.mapa__tarjeta a:focus-visible {
+  color: var(--blanco);
+}
+.mapa__cerrar {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--blanco);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.mapa__cerrar:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.mapa__cerrar:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 0;
+}
+
+/* Bajo el mapa: atribución de OpenStreetMap y botón "Cómo llegar" */
+.mapa-barrio__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: 1rem;
+}
+.mapa-barrio__atribucion {
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.mapa-barrio__atribucion a {
+  color: var(--tinta);
+}
+
+
 /* 17. PIE DE PÁGINA ========================================================
    Mobile-first: en el móvil, el pie ocupa como mucho una pantalla.
    - Siempre a la vista: la llamada a alquilar, el logo, "Llamar" y "Cómo
@@ -4321,6 +4978,20 @@ address {
   .linea-tiempo .hito__contenido {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* Mapa del barrio: el zoom y el desplazamiento son directos, sin transición,
+     y el anillo de Noctua no late: se queda quieto, un poco más grande que el blip */
+  .mapa .mapa__mundo,
+  .mapa .rotulo,
+  .mapa .blip,
+  .mapa .mapa__escala-barra {
+    transition: none !important;
+  }
+  .blip--noctua .blip__boton::before {
+    animation: none !important;
+    opacity: 0.6;
+    transform: scale(1.3);
   }
 
   *,

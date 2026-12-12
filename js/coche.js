@@ -84,9 +84,12 @@ $(function () {
     const nombre = coche.marca + ' ' + coche.modelo;
     const formatear = NoctuaDatos.formatearNumero;
 
-    // Título de la pestaña y descripción para buscadores, propios de cada coche
+    // Título de la pestaña y descripción para buscadores, propios de cada coche.
+    // Entre el nombre y el resumen va un punto, no dos puntos: el resumen empieza
+    // con mayúscula ("Ferrari Roma. Un cupé…"), y pasarla a minúscula estropearía
+    // los que empiezan por un nombre propio ("Aston Martin lo llama…").
     document.title = nombre + ' | Noctua Automóviles';
-    $('meta[name="description"]').attr('content', nombre + ': ' + coche.resumen);
+    $('meta[name="description"]').attr('content', nombre + '. ' + coche.resumen);
 
     $('#miga-coche').text(nombre);
     $('#coche-antetitulo').text(coche.marca + ' · ' + coche.estado + ' · ' + coche.tipo);
