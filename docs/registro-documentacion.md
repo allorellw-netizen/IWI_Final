@@ -89,7 +89,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | El coche de la noticia | Si la noticia tiene `cocheRelacionado`, se cargan también los coches y se muestra su tarjeta con `crearTarjetaCoche`, que enlaza a la ficha. Si no, la sección se queda oculta (`hidden`). |
 | Las páginas nuevas se generan a partir de `index.html` | Un script copia la cabecera, el menú y el pie, y cambia solo el título, la descripción, el contenido y los scripts propios. Así todas las páginas comparten exactamente la misma estructura. |
 | Contadores compartidos (`NoctuaAnimaciones.contar`, fase 8) | Los contadores animados de la ficha pasan a `js/main.js` para usarlos también en Nosotros. Un bloque con el atributo `data-contadores` cuenta solo, sin JavaScript propio de la página; la ficha lo llama después de recibir los datos del coche. Los números están escritos en el HTML (por si no hay JavaScript) y se ponen a 0 hasta que el bloque entra en la pantalla. |
-| El equipo con iniciales en lugar de fotos | Las personas del equipo son ficticias: poner fotos de personas reales haría creer que son ellas. Un círculo en tinta con las iniciales en naranja mantiene la identidad de la web. Son las mismas personas que firman las noticias. |
+| El equipo con iniciales en lugar de fotos | Las personas del equipo son ficticias: poner fotos de personas reales haría creer que son ellas. Un círculo en tinta con las iniciales en naranja mantiene la identidad de la web. Son seis: los dos fundadores (los autores del trabajo) y las cuatro personas que firman las noticias. |
 | El formulario de contacto reutiliza `js/formularios.js` | Es la misma validación que la del alquiler en la ficha (obligatorios, correo, teléfono, longitud mínima, casillas). Lo propio de Contacto va en `js/contacto.js` con la opción `validarExtra`: si el motivo es pedir información o alquilar un coche, hay que elegir el coche, y el error cambia según el motivo. |
 | Reglas propias también en campos opcionales vacíos | `formularios.js` daba por bueno cualquier campo opcional vacío sin llamar a `validarExtra`, así que la regla del coche nunca se cumplía. Ahora un campo opcional vacío también pasa por la regla de la página. Lo detectó la prueba automática. |
 | Contador de caracteres del mensaje | "Te quedan 940 caracteres." bajo el mensaje, enlazado con `aria-describedby` para que el lector de pantalla lo lea; cuando quedan menos de 100, se resalta en naranja. El máximo (1000) sale del atributo `maxlength` del HTML. |
@@ -114,7 +114,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Filtro de opiniones por servicio | Botones de opción con forma de pastilla, los mismos de Novedades (Todas, Compra, Alquiler y Taller). Las tarjetas se crean una sola vez y se ocultan con el atributo `hidden`, como en el catálogo, y las que quedan entran con la animación corta `.entrando`. El contador (`role="status"`) dice "5 de 12 opiniones". |
 | El carrusel no cuenta las tarjetas ocultas | En Nosotros las opiniones van en un carrusel en móvil y tablet y se filtran con `hidden`. `NoctuaCarrusel` contaba también las ocultas, que no ocupan sitio, así que el paso de una tarjeta a otra salía mal. Ahora usa `.not("[hidden]")`. Al filtrar, la fila vuelve al principio y se lanza un evento `scroll` para que el indicador ("1 / 4") se recalcule. |
 | La tarjeta de reseña es un `<figure>` | La cita va en un `<blockquote>` y quién la dice en un `<figcaption>`: es la forma semántica de una cita con autor. Si el coche de la reseña ya no está en `coches.json`, la tarjeta sale sin enlace a la ficha (así no se rompe al quitar coches). El enlace "Ver el…" va dentro del `<figcaption>`, al final: en un `<figure>` el `figcaption` tiene que ser el primer o el último hijo, y al principio iba detrás (lo detectó el validador al revisar el HTML ya montado por jQuery, en el bloque 4). |
-| Línea temporal "Nuestra historia, año a año" en una `<ol>` | Los hitos tienen un orden, así que son una lista ordenada; cada fecha va en `<time datetime="2012">` (o `2026-10` para un mes). Siete hitos de 2012 a diciembre de 2026, con los datos que ya da la web: los tres fundadores, el antiguo taller de la calle de Jorge Juan, la revisión de 150 puntos, el Cars & Coffee y las rutas por la sierra, la exposición para veinte coches, la entrega a domicilio y el alquiler por días (octubre de 2026, como las noticias) y los clásicos japoneses (diciembre de 2026), con "más de 1350 coches entregados", la cifra de Nosotros. |
+| Línea temporal "Nuestra historia, año a año" en una `<ol>` | Los hitos tienen un orden, así que son una lista ordenada; cada fecha va en `<time datetime="2012">` (o `2026-10` para un mes). Siete hitos de 2012 a diciembre de 2026, con los datos que ya da la web: los dos fundadores, el antiguo taller de la calle de Jorge Juan, la revisión de 150 puntos, el Cars & Coffee y las rutas por la sierra, la exposición para veinte coches, la entrega a domicilio y el alquiler por días (octubre de 2026, como las noticias) y los clásicos japoneses (diciembre de 2026), con "más de 1350 coches entregados", la cifra de Nosotros. |
 | La línea se dibuja con el scroll (`js/nosotros.js`) | Un "lápiz" imaginario está al 70 % de la altura de la ventana. En cada fotograma con scroll (`requestAnimationFrame`, como la cabecera), jQuery calcula progreso = (posición del lápiz − principio del carril) ÷ alto del carril, con `$(window).scrollTop()`, `$(window).height()` y `.offset()`; lo limita entre 0 y 1 y lo aplica con `transform: scaleY(progreso)`. Un hito se enciende (`.hito--activo`) cuando su punto queda por encima del lápiz, y se apaga si se vuelve a subir: la línea y los hitos siempre coinciden. |
 | El carril va del primer punto al último | Lo mide el JS al cargar, al cambiar el tamaño de la ventana y cuando termina de cargar la tipografía (cambia el alto de los textos). Así la línea no sigue por debajo del último hito. |
 | El punto se "rellena" con `scale` | El punto es un aro naranja; dentro, un círculo naranja (`::after`) pasa de `scale(0)` a `scale(1)`. Cambiar el color de fondo no sería `transform` ni `opacity`. El texto aparece subiendo un poco (`opacity` y `translateY`). |
@@ -156,6 +156,12 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | "Cupé" y no "coupé" | Es la forma española que recoge el Diccionario de la lengua española. Se cambió en las tres apariciones de `coches.json` (Aston Martin DB12, BMW M4 y Ferrari Roma) y en una línea de este registro. |
 | "Dulce vida a la italiana" | El primer capítulo del Ferrari Roma se titulaba "La dolce vita": es una expresión italiana, que debería ir en cursiva, y el JSON no permite cursiva. Se cambió por un título en español que encaja con su texto (los gran turismo que se paseaban por Roma en los años sesenta). |
 | Fuera la fuente Archivo en `.woff2` | `fonts/archivo-variable.woff2` no lo cargaba ninguna página ni el CSS (se buscó "archivo-variable" en toda la web). El logo sigue usando la forma de esa fuente, pero convertida a trazados dentro del SVG, así que no necesita el archivo. |
+| Los fundadores son los autores del trabajo (diciembre de 2026) | Noctua la fundan en 2012 Alejandro Huerta y Fernando Fernández, los autores del trabajo, y no "tres amigos" del equipo. Lucía Ferrer, Diego Sanz, Álvaro Méndez y Marta Ortiz pasan a ser empleados; como firman las noticias, `noticias.json` no cambia. La línea temporal dice cuándo llega cada uno: Diego en 2016, Álvaro en 2017, y Lucía y Marta en 2021. En 2017, "charlas con el equipo del taller" pasó a "charlas con los mecánicos del taller" para no repetir "equipo" en la misma frase. El equipo tiene dos tarjetas nuevas al principio y los demás ya no son "cofundadores". Con seis personas, en escritorio el equipo pasa de 4 columnas (desde 1200 px) a 3 (desde 992 px): dos filas de 3, en vez de una de 4 y otra de 2 con un hueco. En móvil y tablet sigue en el carrusel. Las reseñas no cambian: ninguna llama "fundador" a nadie, y todas son de 2025 o 2026, después de que llegue la persona que nombran. |
+| Barra de estado del iPhone con una franja invisible (diciembre de 2026) | En un iPhone 13 con Safari (iOS 26), la barra de estado (la hora y la batería) salía blanca encima de la foto del inicio. Safari 26 ya no usa `<meta name="theme-color">` para teñir sus barras: toma el `background-color` de un elemento `position: fixed` o `sticky` pegado arriba (a 4 px o menos del borde), de al menos el 80 % del ancho y de más de 4 px de alto (mejor 11 px o más); si no hay ninguno, el fondo del `body`. No mira los pseudoelementos, y nuestra cabecera pinta su fondo en `::before` y es transparente, así que Safari usaba el fondo claro del `body`. Solución: un `<div class="barra-estado" aria-hidden="true">` en las 12 páginas, justo antes de la cabecera: fijo, arriba, a todo el ancho, de 12 px de alto, con `visibility: hidden` (Safari lo mira igualmente; no se ve y no recibe el foco) y `pointer-events: none` (no tapa ningún toque). Tiene un `z-index` mayor que la cabecera y va antes en el HTML, para que Safari lo encuentre a él primero. En el inicio es tinta (`#12141A`, como la parte de arriba de la foto) mientras la cabecera es transparente, y blanco, el color de la cabecera, cuando es sólida; también es tinta con el menú móvil abierto, que es tinta. Las páginas con `data-siempre-solida` lo llevan blanco ya en el HTML. El color lo cambia `js/main.js` con el mismo código que la cabecera. Se eligió esto, y no cambiar el fondo de la propia cabecera, porque la cabecera es transparente a propósito sobre la foto. Fuentes (pruebas de otros desarrolladores; Apple no lo documenta): https://www.febbbi.com/en/article/safari-26-status-bar-tinting-how-it-actually-works y https://1ar.io/updates/safari-26-liquid-glass-web/ |
+| Aviso a Safari con el `theme-color` | Safari no siempre se da cuenta de que ha cambiado el `background-color` de la franja, pero sí vuelve a mirar el color cuando cambia el `content` de `<meta name="theme-color">` (según la primera fuente, el valor tiene que cambiar de verdad). Por eso, cada vez que la franja cambia de color (y solo entonces), `js/main.js` pone `#12141Afe` durante un fotograma y luego devuelve `#12141A`. El color del `theme-color` sigue siendo tinta: Chrome en Android, que sí lo usa para su barra, no cambia (`#12141Afe` es la misma tinta con un 99,6 % de opacidad, y solo durante un fotograma). Chrome, Firefox y los navegadores del ordenador no hacen caso de la franja. |
+| `viewport-fit=cover` en las 12 páginas y en la guía de estilo (diciembre de 2026) | Sin él, `env(safe-area-inset-*)` vale 0 en el iPhone, así que los `env(safe-area-inset-bottom)` que ya había en el CSS (barra "Alquilar", "Volver arriba" y pie) no hacían nada; además, según la segunda fuente de la fila anterior, sin él Safari 26 pinta una franja sólida (del color del `body`, claro) debajo de la página en vez de dejar que la foto llegue hasta abajo. Con él, la página llega a los bordes de la pantalla, también por detrás de la muesca en horizontal, así que se revisó todo lo que toca un borde: `--margen-lateral` es ahora `max(clamp(…), env(safe-area-inset-left), env(safe-area-inset-right))`, y como todo el contenido usa esa variable (también el relleno de `.container-xxl`, el menú móvil, los carruseles, la fila de marcas, la barra "Alquilar" y "Volver arriba"), con eso basta. Aparte, el panel de filtros del catálogo (pegado a la derecha, arriba y abajo) y "Saltar al contenido" usan `env()` directamente, y el menú móvil deja sitio abajo a la barra de inicio. Si la web se abre desde la pantalla de inicio del iPhone como app web, ocupa también la zona de la hora: `--altura-cabecera` suma `env(safe-area-inset-top)` y la cabecera baja su contenido otro tanto. En el navegador, en Android y en el ordenador todos esos `env()` valen 0 y nada cambia. |
+| Portada a toda la pantalla también en el móvil (diciembre de 2026) | Antes medía `calc(100svh - 3rem)` en el móvil, para que asomara la sección siguiente; en el iPhone dejaba abajo un hueco claro de una décima parte de la pantalla, más o menos, que parecía un fallo. Ahora mide `100lvh` (con `100vh` de respaldo) en todos los anchos, y se quitó la regla de 768 px, que ya no hacía falta. Se valoró `100dvh`, pero al cargar vale lo mismo que `100svh` (el alto con las barras del navegador desplegadas): la portada acabaría encima de la barra flotante de Safari 26 y, a través de ella, se vería la sección siguiente. `100lvh` es el alto con las barras recogidas, así que la foto llega hasta abajo del todo, y no cambia al desplazarse (`100dvh` sí: en Chrome para Android la página daría un salto al esconderse la barra de la dirección). Para que el titular y los botones no queden debajo de las barras, el relleno de abajo suma `env(safe-area-inset-bottom)` (la barra de inicio) y `100lvh - 100svh` (lo que ocupan las barras desplegadas); en el ordenador las tres unidades miden lo mismo y el relleno no cambia. |
+| Mover el mapa con el dedo (diciembre de 2026) | Antes el mapa de Contacto solo se arrastraba con el ratón: con el dedo se movía la página, y en el iPhone parecía roto. Ahora un dedo lo arrastra y dos lo acercan o lo alejan, con los mismos eventos de puntero que el ratón (`pointerType` "touch" y "pen" además de "mouse") y el mismo umbral de 4 px para distinguir un toque de un arrastre. `touch-action: none` en el visor y en los blips evita que el navegador desplace la página (o haga su propio zoom) mientras el dedo está sobre el mapa. La página se sigue desplazando tocando fuera del mapa, que en el móvil mide 420 px de alto. Teclado, botones y leyenda no cambian. Detalles en el apartado 9. |
 
 ## 2. Carga de datos: GitHub Pages frente a abrir el ZIP (file://)
 
@@ -184,6 +190,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Logo (emblema + logotipo) | Todas (cabecera y pie) | Diseño propio en SVG. Los textos están convertidos a trazados para que se vean igual sin la fuente. | Enlace a la página de inicio. |
 | Favicon | Todas | Diseño propio: versión simplificada del emblema (`favicon.svg`, `favicon.ico` 16/32/48 px y `apple-touch-icon.png` 180 px). | Icono de la pestaña y del acceso directo en móviles. |
 | Cabecera | Todas | Propia (HTML + CSS + jQuery). | Sobre la foto de portada es transparente con logo claro; al bajar 40 px se vuelve blanca, con desenfoque y logo oscuro. En páginas sin portada lleva `data-siempre-solida` y es blanca siempre. |
+| Franja de la barra de estado (`.barra-estado`) | Todas | Propia (HTML, CSS y `js/main.js`). | Invisible y sin efecto en el ordenador. En Safari 26 en el iPhone da el color de la barra de estado: tinta sobre la foto del inicio y blanco cuando la cabecera es blanca. |
 | Portada (hero) | Inicio | Propia; foto de Unsplash (ver apartado 6). | Foto a pantalla completa. Al cargar, la foto se aleja ligeramente y las dos líneas del titular suben desde una "ranura" (animación CSS con `@keyframes`). |
 | Menú de navegación | Todas | Propio. | En móvil y tablet: botón hamburguesa (48 px) que abre un panel a pantalla completa; se cierra con la X, con Escape o al elegir una opción. En escritorio: enlaces en fila con una línea naranja que aparece al pasar el ratón. La página actual se marca con `aria-current="page"`. |
 | Enlace "Saltar al contenido" | Todas | Propio (accesibilidad). | Aparece al pulsar Tab al entrar en la página. |
@@ -228,7 +235,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Página de una noticia (`noticia.html?id=…`) | Noticia | Propia; datos de `noticias.json` y `coches.json`; JS en `js/noticia.js`. | Migas de pan, categoría, título, entradilla, autor y fecha; foto a todo el ancho con su autor; texto en una columna estrecha; tarjeta del coche del que habla (si lo hay); enlaces a la noticia anterior y a la siguiente; y "Otras noticias" con las tres más recientes. En el menú se marca "Novedades". |
 | Nosotros (`nosotros.html`) | Nosotros | Propia; foto de Unsplash (la misma de la noticia de la concentración, ver apartado 6). | Historia del concesionario con foto, la línea temporal, cifras en tinta, el equipo y las opiniones de clientes. Las animaciones y los contadores salen de `js/main.js`; la línea temporal y las opiniones, de `js/nosotros.js`. |
 | Cifras de Nosotros | Nosotros | Propias (`NoctuaAnimaciones.contar` en `js/main.js`). | 14 años, 1350 coches, 150 puntos y 62 %, que suben desde 0 al entrar en la pantalla (en 2 columnas en móvil y 4 en escritorio). |
-| Equipo | Nosotros | Propio. | Cuatro tarjetas (1 columna en móvil, 2 en tablet y 4 en escritorio) con iniciales, nombre, cargo y una frase. |
+| Equipo | Nosotros | Propio. | Seis tarjetas (carrusel en móvil y tablet, y 3 columnas en escritorio) con iniciales, nombre, cargo y una frase. Las dos primeras son las de los fundadores. |
 | Contacto (`contacto.html`) | Contacto | Propia; JS en `js/formularios.js`, `js/contacto.js` y `js/mapa.js`; coches de `coches.json`. | Formulario a la izquierda y datos a la derecha (debajo en móvil): dirección, teléfono, correo, horario y cómo llegar. Debajo, a todo el ancho, el mapa del barrio con el botón "Cómo llegar" a OpenStreetMap. |
 | Formulario de contacto | Contacto | Propio (jQuery). | Nombre, correo, teléfono (opcional), motivo, coche (agrupado por marca, creado desde el JSON), mensaje con contador y casilla de privacidad. Errores junto a cada campo y resumen arriba ("Revisa los 5 campos marcados."), con el foco en el primero. Al enviarlo, una confirmación personalizada ("¡Gracias, Lucía! Hemos recibido tu solicitud para probar el Ferrari Roma…") sustituye al formulario y recibe el foco. |
 | Aviso legal (`aviso-legal.html`) y Privacidad y cookies (`privacidad.html`) | Legales | Textos propios. | Columna de lectura estrecha con apartados numerados, el recuadro "Proyecto académico" y la fecha de la última actualización. Se abren desde el pie de todas las páginas. |
@@ -246,7 +253,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Contador de favoritos | Todas (cabecera) | Propio (`js/favoritos.js`). | Corazón con el número de coches guardados al lado de "Alquilar un coche"; en el menú móvil, "Favoritos" y el número. Lleva al catálogo con "Solo favoritos". Oculto si el navegador no deja usar `localStorage`. |
 | Filtro "Solo favoritos" | Catálogo | Propio (`js/catalogo.js`). | Deja solo los coches guardados y se combina con los demás filtros y la búsqueda. Si no hay ninguno, explica cómo añadirlos. |
 | Generador de copias (`tools/generar-copias-js.js`) | Herramienta | Propio (Node.js). | Crea `data/coches.js`, `data/noticias.js` y `data/resenas.js` a partir de los JSON. |
-| Mapa del barrio (`#mapa-barrio`) | Contacto | Propio: dibujo generado con `tools/generar-mapa.js` a partir de datos de OpenStreetMap (ODbL) y JS en `js/mapa.js`. | SVG de unos 60 KB dentro de la página: manzanas, calles (las grandes, más anchas), el Retiro y su estanque, rótulos girados en el sentido de cada calle, blip de Noctua, siete estaciones de metro y la ruta a pie desde Velázquez y Príncipe de Vergara. Zoom, "Centrar en Noctua", arrastre con el ratón, flechas (teclado y botones), leyenda que apaga capas y tarjeta de cada blip. Brújula, escala y marco de radar. Atribución de OpenStreetMap debajo. |
+| Mapa del barrio (`#mapa-barrio`) | Contacto | Propio: dibujo generado con `tools/generar-mapa.js` a partir de datos de OpenStreetMap (ODbL) y JS en `js/mapa.js`. | SVG de unos 60 KB dentro de la página: manzanas, calles (las grandes, más anchas), el Retiro y su estanque, rótulos girados en el sentido de cada calle, blip de Noctua, siete estaciones de metro y la ruta a pie desde Velázquez y Príncipe de Vergara. Zoom (botones y pellizco con dos dedos), "Centrar en Noctua", arrastre con el ratón o con el dedo, flechas (teclado y botones), leyenda que apaga capas y tarjeta de cada blip. Brújula, escala y marco de radar. Atribución de OpenStreetMap debajo. |
 | Blips y leyenda del mapa | Contacto y guía de estilo | Propios (`js/mapa.js` y CSS). | Blip de Noctua: círculo naranja de 44 px con la lechuza del logo en blanco y un anillo que late. Blip de metro: una "M" en un círculo claro y sus líneas en una píldora oscura. Leyenda: tres botones con `aria-pressed` (Noctua, Metro y Ruta). |
 | Generador del mapa (`tools/generar-mapa.js`) | Herramienta | Propio (Node.js, sin dependencias). | Descarga los datos de OSM (`--descargar`) o lee los guardados en `tools/datos-mapa/`, los proyecta a metros, calcula las manzanas y las rutas, y escribe el SVG en `contacto.html`. |
 
@@ -560,10 +567,10 @@ bibliotecas nuevas.
 | **Novedades** | En el móvil, la primera noticia se ve grande y las demás como filas compactas (foto pequeña, categoría, fecha y título; sin el resumen). En escritorio, el reparto de columnas se calcula según el número de noticias para que la última fila nunca quede con una tarjeta sola (con 7: 2 + 2 + 3). | La página medía 7 pantallas en el móvil y ahora 3,5. |
 | **Nosotros** | El equipo en carrusel; las cifras siguen en rejilla de 2 × 2; la foto de la historia, más apaisada en el móvil (2:1). | Menos alto sin quitar nada. |
 | **Aviso legal y Privacidad** | En el móvil, cada apartado es un acordeón: se ven los títulos de un vistazo y se abre el que interesa. Lo monta `js/main.js`: envuelve los párrafos de cada apartado en un `<div>` y pone dentro del `<h2>` un botón con el mismo texto. Si la dirección apunta a un apartado (por ejemplo `privacidad.html#cookies`), se abre solo. | Se eligió el acordeón y no un índice porque reutiliza el mismo módulo que el pie (menos código que defender) y no hay que tocar los textos legales ya revisados. |
-| **Espacios** | Las variables `--espacio-seccion`, `--aire-encabezado` y `--aire-encabezado-abajo` son ahora mobile-first, con `clamp()`, y recuperan sus valores de siempre desde 992 px. La portada mide `100svh` menos 3rem en el móvil. | Menos aire vertical en pantallas pequeñas sin cambiar el escritorio. |
+| **Espacios** | Las variables `--espacio-seccion`, `--aire-encabezado` y `--aire-encabezado-abajo` son ahora mobile-first, con `clamp()`, y recuperan sus valores de siempre desde 992 px. La portada mide `100svh` menos 3rem en el móvil (desde diciembre de 2026, la pantalla entera: ver el apartado 1, "Portada a toda la pantalla también en el móvil"). | Menos aire vertical en pantallas pequeñas sin cambiar el escritorio. |
 | **Botón "Volver arriba"** (CSS apartado 20, `js/main.js` apartado 10) | Solo en móvil y tablet. Aparece tras bajar dos pantallas; 44 × 44 px con `aria-label`. Al pulsarlo, el foco pasa al logo. En la ficha se coloca encima de la barra "Alquilar". | Las páginas largas se recorren mejor. Oculto lleva `visibility: hidden`, así que tampoco se alcanza con el tabulador. |
 | Espacio que no se parte entre número y "km" (` `) | En `js/datos.js` y `js/coche.js`. | En las tarjetas estrechas, "km" se quedaba solo en otra línea. Es el único cambio que también se nota en escritorio (las tarjetas de 18 500 y 21 300 km). |
-| No se añadió `viewport-fit=cover` | | Haría que el contenido se metiera bajo la muesca del iPhone en horizontal. Sin él, `env(safe-area-inset-bottom)` vale 0 y el navegador ya deja el margen. |
+| `viewport-fit=cover` | Desde diciembre de 2026, en la etiqueta `viewport` de las 12 páginas y de la guía de estilo, con los márgenes de la muesca resueltos (ver el apartado 1, "`viewport-fit=cover` en las 12 páginas y en la guía de estilo"). | En esta fase no se puso, porque metía el contenido bajo la muesca del iPhone en horizontal. Se añadió después: sin él, `env(safe-area-inset-bottom)` valía 0 (la barra "Alquilar", "Volver arriba" y el pie no dejaban sitio a la barra de inicio) y, en Safari 26, quedaba un hueco claro bajo la portada. |
 | Se descartó la cabecera que se esconde al bajar | | Era opcional. Con el botón "Volver arriba" y la barra de la ficha ya hay dos elementos que aparecen y desaparecen; un tercero distraería. |
 
 ### Altura de las páginas a 360 px (en pantallas de 780 px)
@@ -731,8 +738,134 @@ del catálogo y de una ficha ("km" ya no se parte).
 - **axe-core:** en Contacto y en la guía de estilo, en los tres navegadores, ningún fallo de la regla
   "label-content-name-mismatch" ni de ninguna otra en los blips. El nombre accesible de cada blip de metro es
   "Metro Velázquez, línea 4", "Metro Príncipe de Vergara, líneas 2 y 9", etc., sin `aria-label`.
-- **Pendiente de revisar a mano:** Safari en un iPhone (el dedo debe mover la página, no el mapa) y un lector
+- **Pendiente de revisar a mano:** Safari en un iPhone (el dedo debe mover la página, no el mapa; desde diciembre
+  de 2026 es al revés: ver el apartado 6 sexdecies) y un lector
   de pantalla real con la tarjeta de los blips.
+
+## 6 sexdecies. Pruebas de los fundadores, del iPhone y del mapa táctil (diciembre de 2026)
+
+### Bloque 1: los fundadores
+
+- **Cómo:** prueba automática con Playwright de `nosotros.html` en Chromium, Firefox y WebKit, con doble clic
+  (`file://`) y con servidor local (`http://`), a 360, 768, 1024 y 1440 px (396 comprobaciones), y capturas del
+  equipo y de la línea temporal revisadas a ojo.
+- **Qué se comprobó (todo correcto):** seis tarjetas en este orden: Alejandro Huerta (AH), Fernando Fernández
+  (FF), Lucía Ferrer, Diego Sanz, Álvaro Méndez y Marta Ortiz, con sus cargos nuevos; ningún "tres amigos" ni
+  "cofundadora" en la página; los textos nuevos de 2012, 2016, 2017 y 2021, y siguen "150 puntos", "veinte
+  coches" y "más de 1350 coches". A 1024 y 1440 px, dos filas de tres tarjetas y sin controles de carrusel. A
+  360 y 768 px, una sola fila deslizable: el indicador empieza en "1 / n", "Anterior" empieza desactivado,
+  "Siguiente" lo lleva a "2 / n" y, al final, se desactiva. Sin errores en la consola y sin scroll horizontal.
+- **Búsqueda en todo el proyecto** de "cofundad", "fundador", "tres amigos" y los nombres del equipo (HTML, JSON,
+  JS, `LEEME.txt`, `README.md`, la guía de estilo y este registro): se corrigieron este registro y un comentario
+  de `nosotros.html`. Las noticias las siguen firmando las mismas cuatro personas. Las cinco reseñas que nombran a
+  alguien del equipo (Marta, Diego dos veces, Álvaro y Lucía) son de 2025 y 2026 y hablan de su trabajo, sin
+  llamarlos fundadores, así que encajan y no se tocaron. No cambió ningún JSON.
+- **HTML:** html-validate da en `nosotros.html` los mismos 9 avisos que antes del cambio (los teléfonos con
+  espacios normales y el formulario del filtro de opiniones, que no tiene botón de enviar).
+
+### Bloque 2: Safari en el iPhone (barra de estado y alto de la portada)
+
+- **Cómo:** no hay un iPhone a mano, así que se probó con Playwright en WebKit (el motor de Safari) con la
+  emulación del iPhone 13 (`devices['iPhone 13']`: 390 × 664 px, pantalla táctil), con doble clic y con servidor
+  (112 comprobaciones). La emulación no reproduce las barras de Safari 26 ni la muesca: comprueba el HTML, el CSS
+  y el JavaScript, pero el color real de la barra de estado solo se puede ver en un iPhone (ver "Pendiente").
+- **Franja de la barra de estado (todo correcto):** existe en las 12 páginas; es `position: fixed`, arriba del
+  todo, a todo el ancho y de 12 px de alto; tiene `visibility: hidden`, `pointer-events: none` y
+  `aria-hidden="true"`, y un toque arriba del todo llega a la cabecera, no a ella. En el inicio es tinta
+  (`rgb(18, 20, 26)`) al cargar, blanca al bajar (la cabecera se vuelve sólida), tinta con el menú abierto, blanca
+  al cerrarlo y tinta otra vez al volver arriba. En cada cambio, el `theme-color` pasa a `#12141Afe` y vuelve a
+  `#12141A` (y al bajar más, sin cambiar de color, no se toca). En las otras 11 páginas es blanca al cargar y al
+  bajar, sin tocar el `theme-color`. Sin JavaScript, tinta en el inicio y blanca en el catálogo.
+- **Portada (todo correcto):** con el iPhone 13, mide lo mismo que la ventana (664 px) y acaba justo abajo, sin
+  hueco; el titular empieza por debajo de la cabecera y los botones terminan 28 px por encima del borde (el
+  relleno de abajo). En la emulación `100lvh`, `100svh` y `100vh` miden lo mismo; en el iPhone, el relleno será
+  mayor (barra de inicio y barras de Safari).
+- **Muesca en horizontal (simulada):** Playwright no simula la muesca (`env()` vale 0), así que se sirvió el CSS
+  con los valores del iPhone 13 en horizontal (47 px a cada lado y 21 abajo), en WebKit (iPhone 13 en horizontal)
+  y en Chromium (844 × 390), en el inicio, el catálogo, una ficha, Nosotros, Contacto, Servicios y Privacidad.
+  Ningún texto, enlace, botón ni campo queda a menos de 47 px de los lados; las filas deslizables empiezan su
+  primera tarjeta a 47 px; los enlaces del menú abierto y los controles del panel de filtros, también. Sin scroll
+  horizontal. Dos botones tienen un margen negativo a propósito (la hamburguesa y la X del panel de filtros, de
+  Bootstrap): su caja transparente entra 8 px en ese margen, pero su dibujo queda fuera; se comprobó el dibujo.
+- **En el ordenador no cambia nada:** capturas de la versión anterior (la de git) y de la nueva, con la fuente y
+  las fotos ya cargadas y sin animaciones. Catálogo, ficha, Contacto y Novedades a 360, 768, 1024 y 1440 px, y el
+  inicio a 1024 y 1440 px (en el móvil y la tablet la portada cambia a propósito), arriba del todo y tras bajar
+  260 px: 108 comparaciones. En Firefox y WebKit, las 36 de cada uno son idénticas píxel a píxel. En Chromium, 12
+  de 18 son idénticas y 6 se diferencian en unos pocos píxeles dentro de las fotos o en el borde suavizado de una
+  miniatura (como mucho 25 niveles de 255 en un punto de 3 × 6 px, y 6 o menos en el resto): es el ruido de
+  decodificar las fotos, que sale también al cargar dos veces el catálogo de antes. Para descartarlo, en esos 6
+  casos se compararon todos los elementos de la página (de 257 a 830): misma posición, tamaño, colores, relleno
+  y márgenes que antes. La primera vez, esta prueba se quedó colgada: esperaba a que se decodificaran todas las
+  fotos, y una foto diferida y oculta (en un carrusel) no se descarga nunca. Ahora cada espera tiene un máximo
+  de 2 s, y se pasa un navegador cada vez.
+- **HTML:** html-validate da en los 12 archivos y en la guía de estilo exactamente los mismos avisos que antes de
+  los tres bloques (teléfonos con espacios normales, formularios de filtro sin botón de enviar, el `role="region"`
+  de los carruseles y los estilos en línea de la guía); ninguno nuevo.
+- **axe-core** (todas las reglas) en el inicio, Nosotros y Contacto, a 360 y 1440 px, en Chromium y WebKit: ninguna
+  infracción, igual que antes.
+- **Pendiente de comprobar en un iPhone de verdad** (iOS 26, Safari): ver la lista de abajo, "Qué mirar en el
+  iPhone".
+
+### Bloque 3: mover el mapa con el dedo
+
+- **Cómo:** prueba automática en Chromium y WebKit con pantalla táctil (`hasTouch: true`), con doble clic y con
+  servidor, en un móvil de 360 × 780 px y en la emulación del Pixel 7 (Chromium) y del iPhone 13 (WebKit): 149
+  comprobaciones, todas correctas. En Chromium se usaron toques reales a través del protocolo de DevTools
+  (`Input.dispatchTouchEvent`), así que el navegador aplica `touch-action` y se ve si la página se desplaza; en
+  WebKit (sin ese protocolo), `PointerEvent` con `pointerType: 'touch'` y toques con `page.touchscreen.tap`.
+- **Qué se comprobó:** `touch-action: none` en el visor y en los blips, y no en los botones del mapa. A 360 × 780,
+  con el mapa en el centro, quedan 360 px de pantalla fuera de él. Un dedo arrastra el mapa justo lo que se
+  mueve (70 y 50 px) y la página no se desplaza; un arrastre fuera del mapa sí la desplaza. Un pellizco de 80 a
+  140 px multiplica el zoom por 1,75, y el punto que había entre los dedos sigue entre ellos (menos de 2 m de
+  diferencia en Chromium y de 0,5 m en WebKit); el pellizco no desplaza la página. Abriendo mucho los dedos, el
+  zoom se queda en el máximo (4 px por metro) y "+" se desactiva; cerrándolos, en el mínimo (el dibujo llena el
+  marco), "−" se desactiva y el mapa no se sale del marco. Un toque en el blip de Noctua abre su tarjeta, uno en
+  Velázquez abre la de Velázquez y un toque en el mapa la cierra; un toque con 2 o 3 px de temblor sigue siendo
+  un toque; un arrastre que empieza en un blip mueve el mapa y no abre la tarjeta. Si se levanta un dedo durante
+  el pellizco, el otro sigue arrastrando; un tercer dedo no hace nada. Sin errores en la consola ni scroll
+  horizontal.
+- **Ratón (Chromium, Firefox y WebKit):** un arrastre que empieza en un blip mueve el mapa y no abre la tarjeta;
+  un clic en el blip la abre y un clic en el mapa la cierra.
+- **La prueba del mapa de siempre** (apartado 6 quindecies), con su parte táctil cambiada (ahora el dedo debe
+  mover el mapa y `touch-action` debe ser `none`): 1086 comprobaciones en los tres navegadores, los dos modos y
+  los cuatro anchos, todas correctas. Teclado, botones, leyenda, tarjetas, escala y movimiento reducido, igual
+  que antes.
+- **axe-core** en Contacto y en la guía de estilo, en los tres navegadores: ningún fallo en los blips ni de
+  "label-content-name-mismatch".
+
+### Prueba final
+
+- **Las 12 páginas** (la ficha del Ferrari Roma y una noticia incluidas) a 360, 768, 1024 y 1440 px, en Chromium,
+  Firefox y WebKit y con los dos modos (doble clic y servidor): 288 cargas, bajando hasta el final para que
+  carguen las fotos diferidas. Ninguna con errores en la consola, peticiones fallidas o 404, scroll horizontal
+  ni fotos rotas (fotos que terminan de cargar con ancho 0, comprobación nueva).
+- **html-validate** en los 12 archivos y en la guía de estilo: los mismos avisos que antes, ninguno nuevo (ver el
+  bloque 2).
+- **Saltos de línea:** `css/estilos.css` estaba en CRLF en la copia de trabajo; se pasó a LF, como el resto de
+  archivos modificados.
+
+### Qué mirar en el iPhone
+
+Con un iPhone con iOS 26 y Safari, abriendo la web publicada en GitHub Pages (y, si se puede, también el ZIP):
+
+1. **Inicio, arriba del todo:** la barra de la hora y la batería sale en tinta (casi negra), a juego con la parte
+   de arriba de la foto, con la hora en blanco.
+2. **Al bajar un poco** (la cabecera se vuelve blanca): la barra se vuelve clara, con la hora en negro. **Al
+   volver arriba,** otra vez tinta. **Con el menú abierto,** tinta.
+3. **Otras páginas** (Catálogo, Contacto…): la barra es clara desde el principio.
+4. **Portada:** la foto llega hasta abajo del todo, también detrás de la barra flotante de Safari; no hay ninguna
+   franja clara abajo. El texto y los dos botones se ven enteros por encima de la barra al cargar la página. Al
+   bajar, la página no da ningún salto.
+5. **En horizontal:** el logo, los textos, los botones, el menú abierto y el panel de filtros del catálogo no
+   quedan debajo de la muesca; la foto de la portada sí llega a los bordes.
+6. **Mapa de Contacto:** con un dedo se arrastra; con dos se acerca y se aleja, y el zoom se centra entre los
+   dedos; mientras el dedo está sobre el mapa la página no se mueve; tocando fuera del mapa la página se desplaza
+   como siempre. Un toque en un blip abre su tarjeta y un toque en el mapa la cierra.
+7. **Barra "Alquilar" de una ficha y botón "Volver arriba":** quedan por encima de la barra de inicio, sin
+   tocarla.
+
+Si la barra de estado siguiera clara en el inicio, lo siguiente que habría que probar es que la franja sea visible
+(`visibility: visible`) pero quede debajo de la portada (`z-index: -1`): así seguiría sin verse.
 
 ## 7. Herramientas utilizadas
 
@@ -874,11 +1007,25 @@ Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los da
   hace que el dibujo llene el marco y el máximo, 4 px por metro. El desplazamiento se limita para que nunca se
   vea fuera del dibujo. Al abrir y con "Centrar en Noctua", Noctua queda en el centro y las dos estaciones con
   ruta, a la vista.
-- **Mover el mapa:** arrastrando con el ratón (eventos de puntero, solo si `pointerType` es "mouse", con
-  `setPointerCapture`), con las flechas del teclado cuando el mapa tiene el foco (90 px cada vez; "+" y "−"
-  también acercan y alejan) y con cuatro botones de dirección. En las pantallas táctiles el mapa no captura el
-  dedo (`touch-action` normal): la página se desplaza como siempre y el mapa se mueve con los botones. Los
-  botones también sirven a quien no puede arrastrar (pauta WCAG 2.5.7).
+- **Mover el mapa:** arrastrando con el ratón, con un dedo o con un lápiz (los mismos eventos de puntero para
+  los tres `pointerType`, con `setPointerCapture`), con las flechas del teclado cuando el mapa tiene el foco (90
+  px cada vez; "+" y "−" también acercan y alejan) y con cuatro botones de dirección. Hasta diciembre de 2026 el
+  dedo no movía el mapa; ahora sí (ver más abajo). Los botones siguen ahí para quien no puede arrastrar ni
+  pellizcar (pauta WCAG 2.5.7).
+- **Con el dedo (desde diciembre de 2026):** un dedo arrastra el mapa y dos lo acercan o lo alejan (pellizco).
+  Se lleva la cuenta de los punteros que tocan el mapa en un objeto, uno por `pointerId`, con su posición. En el
+  pellizco, el zoom es el del principio multiplicado por la distancia actual entre los dedos dividida entre la del
+  principio, con los mismos límites que "+" y "−"; el punto del mapa que había entre los dos dedos se queda entre
+  ellos (si los dedos se mueven juntos, el mapa los sigue). Si se levanta un dedo, el otro sigue arrastrando, y un
+  tercer dedo no hace nada. Un toque que se mueve menos de 4 px (el mismo umbral que el del ratón) no es un
+  arrastre: en un blip abre su tarjeta y en el mapa la cierra. Si el gesto empieza en un blip, el puntero no se
+  captura hasta que se mueve más de 4 px: así el toque sigue llegando al blip, y un arrastre que empieza en él
+  mueve el mapa sin abrir la tarjeta (con el ratón, igual).
+- **`touch-action: none`** en el visor y en los blips: le dice al navegador que no use los gestos sobre el mapa
+  para desplazar la página ni para su propio zoom. Sin él, el navegador desplaza la página a la vez que el mapa y,
+  en cuanto empieza a desplazarla, cancela los eventos de puntero (`pointercancel`). El mapa mide 420 px de alto en
+  el móvil: en una pantalla de 360 × 780 quedan 360 px fuera de él para desplazar la página con el dedo. Sin
+  JavaScript no se aplica (el mapa es una imagen fija y el dedo desplaza la página también encima de él).
 - **Leyenda:** tres botones con `aria-pressed` (Noctua, Metro y Ruta). Cada uno pone o quita una clase en el
   mapa, y el CSS oculta esa capa con `visibility: hidden` (así sus botones también salen del orden del
   tabulador).
@@ -906,6 +1053,7 @@ Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los da
 - El botón "Ver en el mapa" de la columna de datos pasa a ser el enlace "Ver el mapa del barrio", que baja al
   mapa; el botón a OpenStreetMap está ahora bajo el mapa, con el nombre "Cómo llegar". Abre las indicaciones de
   OSM con Noctua como destino (falta escribir el punto de partida), en lugar de la búsqueda de antes.
-- En el móvil, el mapa no se mueve con dos dedos: no se puede probar bien sin un teléfono real y es fácil
-  romper el desplazamiento de la página. Se mueve con los botones de dirección.
+- En el móvil, el mapa no se movía con el dedo: no se podía probar bien sin un teléfono real y era fácil
+  romper el desplazamiento de la página. Al probarlo en un iPhone parecía roto, así que en diciembre de 2026 se
+  añadieron el arrastre con un dedo y el pellizco (ver "Con el dedo", más arriba).
 - El aviso legal cita también los datos de OpenStreetMap (apartado de propiedad intelectual).

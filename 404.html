@@ -3,7 +3,7 @@
 <head>
   <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <!-- SEO: título y descripción propios de cada página -->
   <title>Página no encontrada | Noctua Automóviles</title>
@@ -13,7 +13,10 @@
 
   <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
   <meta name="color-scheme" content="only light">
-  <!-- Color de la barra del navegador en móviles -->
+  <!-- Color de la barra del navegador en móviles (Chrome en Android). Safari 26
+       ya no lo usa para teñir sus barras: mira la franja .barra-estado (ver el
+       CSS, apartado 6). js/main.js cambia este valor un instante para que
+       Safari vuelva a mirar el color. -->
   <meta name="theme-color" content="#12141A">
 
   <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
@@ -34,6 +37,10 @@
 <body>
   <!-- Accesibilidad: permite saltar el menú con el teclado -->
   <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- Franja invisible para Safari 26 en el iPhone: su color es el de la barra de
+       estado (la hora y la batería). Ver el CSS, apartado 6, y js/main.js. -->
+  <div class="barra-estado barra-estado--clara" aria-hidden="true"></div>
 
   <!-- ============ CABECERA (igual en todas las páginas) ============ -->
   <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->

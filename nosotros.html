@@ -3,7 +3,7 @@
 <head>
   <!-- Codificación y adaptación a móviles: siempre las primeras etiquetas -->
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <!-- SEO: título y descripción propios de cada página -->
   <title>Nosotros | Noctua Automóviles</title>
@@ -11,7 +11,10 @@
 
   <!-- La web tiene un único esquema de color (claro), aunque el dispositivo esté en modo oscuro -->
   <meta name="color-scheme" content="only light">
-  <!-- Color de la barra del navegador en móviles -->
+  <!-- Color de la barra del navegador en móviles (Chrome en Android). Safari 26
+       ya no lo usa para teñir sus barras: mira la franja .barra-estado (ver el
+       CSS, apartado 6). js/main.js cambia este valor un instante para que
+       Safari vuelva a mirar el color. -->
   <meta name="theme-color" content="#12141A">
 
   <!-- Favicon: .ico para navegadores antiguos, SVG para los modernos e icono para iOS -->
@@ -32,6 +35,10 @@
 <body>
   <!-- Accesibilidad: permite saltar el menú con el teclado -->
   <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- Franja invisible para Safari 26 en el iPhone: su color es el de la barra de
+       estado (la hora y la batería). Ver el CSS, apartado 6, y js/main.js. -->
+  <div class="barra-estado barra-estado--clara" aria-hidden="true"></div>
 
   <!-- ============ CABECERA (igual en todas las páginas) ============ -->
   <!-- data-siempre-solida: esta página no tiene foto de portada, así que la cabecera es blanca desde el principio -->
@@ -109,7 +116,7 @@
           <div class="col-lg-5 offset-lg-1" data-animar>
             <p class="antetitulo">Nuestra historia</p>
             <h2 id="titulo-historia">Una tienda pequeña con una idea grande</h2>
-            <p>Noctua nació en 2012 en un antiguo taller de la calle de Jorge Juan. Éramos tres amigos con la misma afición: los coches que se recuerdan. Empezamos vendiendo los deportivos de clientes a los que conocíamos y, poco a poco, se corrió la voz.</p>
+            <p>Noctua nació en 2012 en un antiguo taller de la calle de Jorge Juan. Éramos dos amigos con la misma afición: los coches que se recuerdan. Empezamos vendiendo los deportivos de clientes a los que conocíamos y, poco a poco, se corrió la voz.</p>
             <p>Hoy seguimos en la misma calle, con una exposición para veinte coches y un taller propio. No queremos ser los más grandes: queremos que cada coche que sale por nuestra puerta sea justo lo que su dueño esperaba.</p>
             <p class="mb-0">La lechuza de nuestro logotipo no está ahí por casualidad. Ve en la oscuridad, y eso intentamos hacer nosotros: encontrar los coches que otros no encuentran y fijarnos en los detalles que otros no ven.</p>
           </div>
@@ -138,8 +145,8 @@
               <span class="hito__punto" aria-hidden="true"></span>
               <div class="hito__contenido">
                 <time class="hito__fecha cifra" datetime="2012">2012</time>
-                <h3 class="hito__titulo">Tres amigos y un antiguo taller</h3>
-                <p class="hito__texto">Lucía Ferrer, Diego Sanz y Álvaro Méndez abren Noctua en un antiguo taller de la calle de Jorge Juan. Los primeros coches son los deportivos de clientes a los que conocen.</p>
+                <h3 class="hito__titulo">Dos amigos y un antiguo taller</h3>
+                <p class="hito__texto">Alejandro Huerta y Fernando Fernández abren Noctua en un antiguo taller de la calle de Jorge Juan. Los primeros coches son los deportivos de clientes a los que conocen.</p>
               </div>
             </li>
             <li class="hito">
@@ -147,7 +154,7 @@
               <div class="hito__contenido">
                 <time class="hito__fecha cifra" datetime="2016">2016</time>
                 <h3 class="hito__titulo">Taller propio y revisión de 150 puntos</h3>
-                <p class="hito__texto">Diego monta nuestro taller. Desde entonces, cada coche pasa una revisión de 150 puntos antes de salir a la venta, y su nuevo dueño se lleva el informe.</p>
+                <p class="hito__texto">Diego Sanz se une al equipo y monta nuestro taller. Desde entonces, cada coche pasa una revisión de 150 puntos antes de salir a la venta, y su nuevo dueño se lleva el informe.</p>
               </div>
             </li>
             <li class="hito">
@@ -155,7 +162,7 @@
               <div class="hito__contenido">
                 <time class="hito__fecha cifra" datetime="2017">2017</time>
                 <h3 class="hito__titulo">El primer Cars &amp; Coffee</h3>
-                <p class="hito__texto">Álvaro organiza nuestra primera quedada en la calle de Jorge Juan: café, deportivos y charlas con el equipo del taller. Desde entonces se celebra cada temporada.</p>
+                <p class="hito__texto">Álvaro Méndez se une al equipo y organiza nuestra primera quedada en la calle de Jorge Juan: café, deportivos y charlas con los mecánicos del taller. Desde entonces se celebra cada temporada.</p>
               </div>
             </li>
             <li class="hito">
@@ -171,7 +178,7 @@
               <div class="hito__contenido">
                 <time class="hito__fecha cifra" datetime="2021">2021</time>
                 <h3 class="hito__titulo">Una exposición para veinte coches</h3>
-                <p class="hito__texto">Crecemos sin cambiar de calle: la exposición tiene ya sitio para veinte coches, y Marta Ortiz se une al equipo para atender a los clientes.</p>
+                <p class="hito__texto">Crecemos sin cambiar de calle: la exposición tiene ya sitio para veinte coches. Lucía Ferrer llega para dirigirla y Marta Ortiz, para atender a los clientes.</p>
               </div>
             </li>
             <li class="hito">
@@ -228,7 +235,7 @@
       </div>
     </section>
 
-    <!-- 4. EL EQUIPO: las personas que firman las noticias -->
+    <!-- 4. EL EQUIPO: los dos fundadores y las cuatro personas que firman las noticias -->
     <section class="seccion seccion--blanca" aria-labelledby="titulo-equipo">
       <div class="container-xxl">
         <div class="titular-seccion" data-animar>
@@ -237,25 +244,37 @@
             <h2 class="mb-0" id="titulo-equipo">Las personas detrás de cada coche</h2>
           </div>
         </div>
-        <!-- En móvil y tablet, las cuatro personas se deslizan en horizontal (carrusel).
+        <!-- En móvil y tablet, las seis personas se deslizan en horizontal (carrusel).
              Sin role="region": una lista (<ul>) no admite ese papel; el aria-label le da nombre. -->
         <ul class="equipo carrusel" aria-label="El equipo">
           <li class="persona" data-animar>
+            <span class="persona__iniciales" aria-hidden="true">AH</span>
+            <h3 class="persona__nombre">Alejandro Huerta</h3>
+            <p class="persona__cargo">Cofundador y director general</p>
+            <p class="persona__texto">Fundó Noctua con Fernando en 2012. Sigue probando cada coche antes de que entre en la exposición.</p>
+          </li>
+          <li class="persona" data-animar>
+            <span class="persona__iniciales" aria-hidden="true">FF</span>
+            <h3 class="persona__nombre">Fernando Fernández</h3>
+            <p class="persona__cargo">Cofundador, compras y tasaciones</p>
+            <p class="persona__texto">Busca por Europa y Japón cada coche del catálogo. Si un coche esconde algo en su historial, él lo descubre antes que nadie.</p>
+          </li>
+          <li class="persona" data-animar>
             <span class="persona__iniciales" aria-hidden="true">LF</span>
             <h3 class="persona__nombre">Lucía Ferrer</h3>
-            <p class="persona__cargo">Cofundadora y directora comercial</p>
+            <p class="persona__cargo">Directora comercial</p>
             <p class="persona__texto">Conoce la historia de cada coche de la exposición y quién lo tuvo antes. Es quien te recibirá en tu primera visita.</p>
           </li>
           <li class="persona" data-animar>
             <span class="persona__iniciales" aria-hidden="true">DS</span>
             <h3 class="persona__nombre">Diego Sanz</h3>
-            <p class="persona__cargo">Cofundador y jefe de taller</p>
+            <p class="persona__cargo">Jefe de taller</p>
             <p class="persona__texto">Lleva veinte años trabajando con motores de Porsche y Ferrari. Él firma cada una de las revisiones de 150 puntos.</p>
           </li>
           <li class="persona" data-animar>
             <span class="persona__iniciales" aria-hidden="true">ÁM</span>
             <h3 class="persona__nombre">Álvaro Méndez</h3>
-            <p class="persona__cargo">Cofundador, eventos y comunidad</p>
+            <p class="persona__cargo">Eventos y comunidad</p>
             <p class="persona__texto">Organiza los Cars &amp; Coffee y las rutas por la sierra. Si hay una quedada de Noctua, la ha preparado él.</p>
           </li>
           <li class="persona" data-animar>

@@ -90,10 +90,17 @@
   --espacio-seccion: clamp(2.5rem, 1.5rem + 4vw, 5rem);
   --aire-encabezado: clamp(1.5rem, 0.5rem + 3vw, 2.5rem);   /* sobre el título de las páginas interiores */
   --aire-encabezado-abajo: clamp(1.75rem, 1rem + 2.5vw, 2.5rem);
-  --margen-lateral: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+  /* max(): en el iPhone en horizontal, el margen nunca es menor que la zona de
+     la muesca (env(safe-area-inset-left/right), que solo vale algo gracias a
+     viewport-fit=cover en la etiqueta viewport). En el resto de pantallas esos
+     valores son 0 y el margen es el de siempre. Todo el contenido usa esta
+     variable (también el relleno de .container-xxl), así que basta con esto. */
+  --margen-lateral: max(clamp(1.25rem, 0.5rem + 3vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
   --radio: 14px;            /* tarjetas e imágenes */
   --radio-pildora: 999px;   /* botones: redondos como los ojos del logo */
-  --altura-cabecera: 76px;
+  /* 76 px más la barra de estado si la web ocupa también esa zona (en el
+     iPhone, abierta desde la pantalla de inicio). En el navegador vale 0. */
+  --altura-cabecera: calc(76px + env(safe-area-inset-top));
 
   /* Movimiento: una curva de aceleración suave, común a toda la web */
   --curva: cubic-bezier(0.22, 1, 0.36, 1);
@@ -193,7 +200,7 @@ code {
 .saltar {
   position: absolute;
   top: 0.75rem;
-  left: 0.75rem;
+  left: max(0.75rem, env(safe-area-inset-left)); /* fuera de la muesca del iPhone en horizontal */
   z-index: 2000;
   padding: 0.75rem 1.25rem;
   background: var(--naranja);
@@ -413,8 +420,44 @@ code {
   inset: 0 0 auto 0;
   z-index: 1000;
   height: var(--altura-cabecera);
+  /* Si la web ocupa la zona de la barra de estado (iPhone, desde la pantalla
+     de inicio), el logo y el menú bajan por debajo de la hora. Si no, 0. */
+  padding-top: env(safe-area-inset-top);
   color: var(--blanco);
   transition: color 0.4s var(--curva);
+}
+
+/* FRANJA PARA LA BARRA DE ESTADO DE SAFARI 26 (iPhone)
+   Safari 26 ya no tiñe la barra de estado (la hora y la batería) con
+   <meta name="theme-color">. Toma el background-color de un elemento
+   position: fixed pegado arriba (a 4 px o menos del borde), de al menos el
+   80 % del ancho y de más de 4 px de alto (mejor 11 px o más); si no hay
+   ninguno, el fondo del body. No mira los pseudoelementos, así que no ve
+   el fondo de la cabecera (va en ::before y la cabecera es transparente):
+   por eso la barra salía clara, con el fondo del body, encima de la foto.
+   Esta franja cumple esas condiciones y no se ve nunca:
+   - visibility: hidden (Safari la mira igualmente) y pointer-events: none
+     (no tapa ningún clic); en el HTML lleva aria-hidden="true";
+   - va antes de la cabecera en el HTML y con un z-index mayor, para que
+     Safari la encuentre a ella primero.
+   Color: tinta mientras la cabecera es transparente sobre la portada (a
+   juego con la parte de arriba de la foto) y blanco, el de la cabecera,
+   cuando es sólida. Las páginas con data-siempre-solida la llevan ya clara
+   en el HTML; en el inicio la cambia js/main.js junto con la cabecera.
+   Chrome, Firefox y Safari en el ordenador no le hacen caso. */
+.barra-estado {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1001;
+  height: 12px;
+  background-color: var(--tinta);
+  visibility: hidden;
+  pointer-events: none;
+}
+.barra-estado--clara {
+  background-color: var(--blanco);
 }
 
 /* Fondo de la cabecera en un pseudoelemento. Motivo: si el desenfoque
@@ -541,7 +584,8 @@ code {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--altura-cabecera) + 2rem) var(--margen-lateral) 2rem;
+  /* Abajo, más el hueco de la barra de inicio del iPhone (0 en el resto) */
+  padding: calc(var(--altura-cabecera) + 2rem) var(--margen-lateral) calc(2rem + env(safe-area-inset-bottom));
   background: var(--tinta);
   color: var(--blanco);
   overflow-y: auto;
@@ -860,20 +904,32 @@ code {
 .portada {
   position: relative;
   display: flex;          /* el contenido se estira a todo el alto (align-items: stretch) */
-  /* En el móvil, 3rem menos que la pantalla: asoma el principio de la sección
-     siguiente, una pista de que la página sigue. Desde 768 px, la pantalla entera. */
-  min-height: calc(100vh - 3rem);   /* respaldo para navegadores antiguos */
-  min-height: calc(100svh - 3rem);  /* alto real visible en móviles (sin la barra del navegador) */
-  padding-block: calc(var(--altura-cabecera) + clamp(1.5rem, 1rem + 2vw, 3rem)) clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
+  /* Toda la pantalla, en el móvil y en el ordenador.
+     - 100lvh es el alto más grande de la ventana: el que queda con las
+       barras del navegador recogidas. Así la foto llega hasta abajo del todo,
+       también detrás de la barra flotante de Safari 26 en el iPhone. Con
+       100svh (el alto con las barras desplegadas) o 100dvh (que al cargar
+       vale lo mismo) la portada acababa encima de esa barra y, a través de
+       ella, se veía la sección siguiente: un hueco claro abajo.
+     - 100lvh no cambia al desplazarse (100dvh sí), así que en Chrome para
+       Android la página no da un salto cuando se esconde la barra de la
+       dirección.
+     - 100vh: respaldo para los navegadores que no conocen lvh.
+     En el ordenador las tres unidades miden lo mismo. */
+  min-height: 100vh;
+  min-height: 100lvh;
+  /* Abajo, el titular y los botones no pueden quedar debajo de las barras
+     del navegador. Se suben:
+     - env(safe-area-inset-bottom): la barra de inicio del iPhone (0 en el
+       resto; necesita viewport-fit=cover en la etiqueta viewport);
+     - 100lvh - 100svh: lo que ocupan las barras del navegador desplegadas,
+       la parte de la portada que puede quedar tapada al cargar la página
+       (0 en el ordenador). La primera línea es el respaldo sin lvh. */
+  padding-block: calc(var(--altura-cabecera) + clamp(1.5rem, 1rem + 2vw, 3rem)) calc(clamp(1.75rem, 1rem + 2.5vw, 3.5rem) + env(safe-area-inset-bottom));
+  padding-bottom: calc(clamp(1.75rem, 1rem + 2.5vw, 3.5rem) + env(safe-area-inset-bottom) + (100lvh - 100svh));
   overflow: hidden;
   background: var(--tinta);
   color: var(--blanco);
-}
-@media (min-width: 768px) {
-  .portada {
-    min-height: 100vh;
-    min-height: 100svh;
-  }
 }
 
 /* La foto ocupa todo el fondo (object-fit: cover recorta sin deformar) */
@@ -1850,6 +1906,23 @@ textarea.campo {
 .filtro__valor {
   font-size: 1rem;
   white-space: nowrap;
+}
+
+/* El panel llega a los bordes de la pantalla (arriba, a la derecha y abajo):
+   en el iPhone, su contenido se aparta de la muesca en horizontal, de la
+   barra de estado y de la barra de inicio. En el resto, env() vale 0. */
+@media (max-width: 991.98px) {
+  .filtros__cabecera,
+  .filtros__cuerpo,
+  .filtros__pie {
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+  .filtros__cabecera {
+    padding-top: calc(1.25rem + env(safe-area-inset-top));
+  }
+  .filtros__pie {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* El fondo oscuro detrás del panel, en tinta en vez de negro */
@@ -2961,8 +3034,10 @@ textarea.campo {
   }
 }
 
-/* Nosotros: el equipo, en 1, 2 o 4 columnas (en móvil y tablet, en el
-   carrusel del apartado 18, que cambia la rejilla por una fila) */
+/* Nosotros: el equipo (seis personas). En móvil y tablet va en el carrusel
+   del apartado 18, que cambia la rejilla por una fila; desde 992 px, en
+   3 columnas: dos filas de 3, mejor que una de 4 y otra de 2 con un hueco.
+   Las 2 columnas de 768 px solo se ven si el carrusel no se aplica. */
 .equipo {
   display: grid;
   gap: 1.5rem;
@@ -2975,9 +3050,9 @@ textarea.campo {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 992px) {
   .equipo {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 .persona {
@@ -3885,8 +3960,14 @@ textarea.campo {
     var(--linea) right bottom / 2px var(--esquina) no-repeat;
 }
 
-/* La zona del dibujo. touch-action no se toca: en las pantallas táctiles,
-   el dedo sigue moviendo la página (el mapa se mueve con los botones). */
+/* La zona del dibujo. Con un dedo se arrastra el mapa y con dos se acerca o
+   se aleja (js/mapa.js, apartado 6). touch-action: none le dice al navegador
+   que no use esos gestos para desplazar la página ni para su propio zoom
+   mientras el dedo está sobre el mapa; si no, la página se movería a la vez
+   que el mapa. Tocando fuera del mapa (420 px de alto en el móvil, menos de
+   la mitad de la pantalla), la página se desplaza como siempre. Solo con
+   JavaScript (.mapa--activo): sin él, el mapa es una imagen fija y el dedo
+   debe poder desplazar la página también encima de él. */
 .mapa__visor {
   position: absolute;
   inset: 0;
@@ -3895,6 +3976,7 @@ textarea.campo {
 }
 .mapa--activo .mapa__visor {
   cursor: grab;
+  touch-action: none;
 }
 .mapa--arrastrando .mapa__visor {
   cursor: grabbing;
@@ -4065,6 +4147,7 @@ textarea.campo {
   font-family: var(--fuente-texto);
   cursor: pointer;
   pointer-events: auto;
+  touch-action: none; /* un arrastre que empieza en un blip también mueve el mapa, no la página */
 }
 .blip__boton:focus-visible {
   outline: 3px solid var(--blanco);

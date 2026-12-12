@@ -4,8 +4,9 @@
    OpenStreetMap y que va escrito dentro de contacto.html (sin peticiones).
    Este archivo le da vida:
    - zoom (+ y −) y "Centrar en Noctua", con transform y transición;
-   - mover el mapa: arrastrando con el ratón, con las flechas del teclado o
-     con los botones de dirección (en el móvil, el dedo sigue moviendo la página);
+   - mover el mapa: arrastrando con el ratón o con un dedo, con las flechas
+     del teclado o con los botones de dirección; y pellizcar con dos dedos
+     para acercarlo o alejarlo;
    - leyenda que enciende y apaga las capas (Noctua, Metro, Ruta);
    - blips: botones encima del mapa que abren una tarjeta con sus datos;
    - escala que se ajusta al zoom.
@@ -87,7 +88,8 @@ $(function () {
 
   // El visor se puede enfocar con el tabulador; la ayuda explica las teclas
   const $ayuda = $('<p>', { id: 'mapa-ayuda', class: 'visually-hidden' })
-    .text('Usa las flechas para mover el mapa y las teclas + y − para acercarlo o alejarlo.');
+    .text('Arrastra el mapa para moverlo y pellízcalo con dos dedos para acercarlo o alejarlo. ' +
+      'Con el teclado, las flechas lo mueven y las teclas + y − lo acercan y lo alejan.');
   $visor.attr({ tabindex: '0', role: 'group', 'aria-label': 'Mapa del barrio', 'aria-describedby': 'mapa-ayuda' })
     .before($ayuda);
 
@@ -122,8 +124,8 @@ $(function () {
     .append($('<span>', { class: 'mapa__boton-texto', 'aria-hidden': 'true' }).text('Centrar en Noctua'));
   const $controles = $('<div>', { class: 'mapa__controles' }).append($acercar, $alejar, $centrar);
 
-  /* Flechas: mueven el mapa sin arrastrar. Hacen falta en las pantallas
-     táctiles (el dedo mueve la página) y para quien no puede arrastrar. */
+  /* Flechas: mueven el mapa sin arrastrar. Sirven a quien no puede arrastrar
+     ni pellizcar (pauta WCAG 2.5.7) y a quien prefiere tocar un botón. */
   const $flechas = $('<div>', { class: 'mapa__flechas', role: 'group', 'aria-label': 'Mover el mapa' });
   [['norte', 'Ver más al norte', 0], ['oeste', 'Ver más al oeste', -90], ['este', 'Ver más al este', 90],
     ['sur', 'Ver más al sur', 180]].forEach(function (flecha) {
@@ -370,42 +372,50 @@ $(function () {
   });
 
 
-  /* 6. ARRASTRAR CON EL RATÓN ----------------------------------------------
-     Eventos de puntero (pointer events). Solo se arrastra con el ratón: con
-     el dedo (pointerType "touch") no se hace nada y la página se desplaza
-     como siempre. setPointerCapture hace que el mapa siga recibiendo el
-     movimiento aunque el ratón salga del marco. */
-  let arrastre = null;
+  /* 6. ARRASTRAR (RATÓN, DEDO O LÁPIZ) Y PELLIZCAR CON DOS DEDOS -------------
+     Eventos de puntero (pointer events): el mismo código sirve para el ratón
+     (pointerType "mouse"), el dedo ("touch") y el lápiz ("pen").
+     - Un puntero arrastra el mapa. Si se mueve menos de 4 px, es un toque
+       (o un clic): en un blip abre su tarjeta y en el mapa la cierra.
+     - Dos dedos pellizcan: la distancia entre ellos da el zoom, con los
+       mismos límites que los botones + y −, y el punto que queda entre los
+       dos dedos no se mueve de debajo de ellos (si se desplazan juntos, el
+       mapa los sigue). Si se levanta uno, el otro sigue arrastrando.
+     - punteros guarda los punteros que están tocando el mapa: un objeto por
+       pointerId, con su posición en el visor. Un tercer dedo no hace nada.
+     - En el CSS, touch-action: none en el visor y en los blips: mientras el
+       dedo está sobre el mapa, el navegador no desplaza la página ni hace su
+       propio zoom. Tocando fuera del mapa, la página se desplaza como siempre.
+     - setPointerCapture: el visor sigue recibiendo el movimiento aunque el
+       puntero salga del marco. Si el gesto empieza en un blip, no se captura
+       hasta que se mueve más de 4 px: así un toque sin mover sigue siendo un
+       clic en el blip, y un arrastre que empieza en él mueve el mapa sin
+       abrir su tarjeta. */
+  const UMBRAL = 4;   // px: por debajo es un toque, no un arrastre
+  const punteros = {};
+  let gesto = null;   // { tipo: 'arrastre' } o { tipo: 'pellizco' }
   let pendiente = false;
 
-  $visor.on('pointerdown', function (evento) {
-    const original = evento.originalEvent;
-    if (original.pointerType !== 'mouse' || original.button !== 0) {
-      return;
-    }
-    arrastre = { inicioX: original.clientX, inicioY: original.clientY, x: x, y: y, movido: false };
-    this.setPointerCapture(original.pointerId);
-    this.focus({ preventScroll: true }); // para poder seguir con las flechas
-  });
+  // Posición del puntero dentro del visor, en píxeles
+  function posicion(original) {
+    const caja = $visor[0].getBoundingClientRect();
+    return { x: original.clientX - caja.left, y: original.clientY - caja.top };
+  }
 
-  $visor.on('pointermove', function (evento) {
-    if (!arrastre) {
-      return;
+  function capturar(id) {
+    const puntero = punteros[id];
+    if (puntero && !puntero.capturado) {
+      puntero.capturado = true;
+      try {
+        $visor[0].setPointerCapture(Number(id));
+      } catch (error) {
+        // El puntero ya no existe (p. ej. se levantó el dedo): no pasa nada
+      }
     }
-    const original = evento.originalEvent;
-    const dx = original.clientX - arrastre.inicioX;
-    const dy = original.clientY - arrastre.inicioY;
-    // Menos de 4 px es un clic, no un arrastre
-    if (!arrastre.movido && Math.abs(dx) + Math.abs(dy) < 4) {
-      return;
-    }
-    if (!arrastre.movido) {
-      arrastre.movido = true;
-      $mapa.addClass('mapa--arrastrando');
-    }
-    x = arrastre.x + dx;
-    y = arrastre.y + dy;
-    // Como mucho una actualización por fotograma
+  }
+
+  // Redibuja como mucho una vez por fotograma
+  function dibujarPronto() {
     if (!pendiente) {
       pendiente = true;
       window.requestAnimationFrame(function () {
@@ -413,18 +423,117 @@ $(function () {
         aplicar(false);
       });
     }
-  });
+  }
 
-  $visor.on('pointerup pointercancel', function () {
-    if (!arrastre) {
+  function empezarArrastre(id, movido) {
+    gesto = { tipo: 'arrastre', id: id, inicioX: punteros[id].x, inicioY: punteros[id].y, x: x, y: y, movido: movido };
+  }
+
+  /* Al empezar el pellizco se guardan la distancia entre los dedos, el zoom
+     y el punto del mapa (en metros) que hay entre ellos */
+  function empezarPellizco() {
+    const ids = Object.keys(punteros);
+    const a = punteros[ids[0]];
+    const b = punteros[ids[1]];
+    const medioX = (a.x + b.x) / 2;
+    const medioY = (a.y + b.y) / 2;
+    gesto = {
+      tipo: 'pellizco',
+      ids: ids,
+      distancia: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+      zoom: zoom,
+      mx: (medioX - x) / zoom,
+      my: (medioY - y) / zoom
+    };
+    $mapa.addClass('mapa--arrastrando');
+  }
+
+  $mapa.on('pointerdown', '.mapa__visor, .blip__boton', function (evento) {
+    const original = evento.originalEvent;
+    const id = String(original.pointerId);
+    // Con el ratón, solo el botón principal; y como mucho dos punteros a la vez
+    if ((original.pointerType === 'mouse' && original.button !== 0) || Object.keys(punteros).length >= 2) {
       return;
     }
-    // Un clic sin arrastrar en el mapa cierra la tarjeta
-    if (!arrastre.movido) {
+    const enBlip = $(this).is('.blip__boton');
+    punteros[id] = $.extend(posicion(original), { enBlip: enBlip, capturado: false });
+
+    if (Object.keys(punteros).length === 1) {
+      empezarArrastre(id, false);
+      if (!enBlip) {
+        capturar(id);
+        if (original.pointerType === 'mouse') {
+          $visor[0].focus({ preventScroll: true }); // para poder seguir con las flechas
+        }
+      }
+    } else {
+      // Segundo dedo: los dos pasan al visor (ningún blip recibirá el toque)
+      Object.keys(punteros).forEach(capturar);
+      empezarPellizco();
+    }
+  });
+
+  // En $mapa y no en el visor: el movimiento de un dedo que empezó en un blip llega desde el blip
+  $mapa.on('pointermove', function (evento) {
+    const original = evento.originalEvent;
+    const id = String(original.pointerId);
+    if (!punteros[id] || !gesto) {
+      return;
+    }
+    $.extend(punteros[id], posicion(original));
+
+    if (gesto.tipo === 'arrastre') {
+      if (id !== gesto.id) {
+        return;
+      }
+      const dx = punteros[id].x - gesto.inicioX;
+      const dy = punteros[id].y - gesto.inicioY;
+      if (!gesto.movido) {
+        if (Math.abs(dx) + Math.abs(dy) < UMBRAL) {
+          return; // todavía es un toque
+        }
+        gesto.movido = true;
+        capturar(id);
+        $mapa.addClass('mapa--arrastrando');
+      }
+      x = gesto.x + dx;
+      y = gesto.y + dy;
+    } else {
+      const a = punteros[gesto.ids[0]];
+      const b = punteros[gesto.ids[1]];
+      const medioX = (a.x + b.x) / 2;
+      const medioY = (a.y + b.y) / 2;
+      // Dedos el doble de separados = el doble de zoom, sin pasar de los límites
+      zoom = Math.min(ZOOM_MAXIMO, Math.max(zoomMinimo(), gesto.zoom * Math.hypot(b.x - a.x, b.y - a.y) / gesto.distancia));
+      // El punto que estaba entre los dedos sigue entre los dedos
+      x = medioX - gesto.mx * zoom;
+      y = medioY - gesto.my * zoom;
+    }
+    dibujarPronto();
+  });
+
+  $mapa.on('pointerup pointercancel', function (evento) {
+    const original = evento.originalEvent;
+    const id = String(original.pointerId);
+    if (!punteros[id]) {
+      return;
+    }
+    const toque = gesto && gesto.tipo === 'arrastre' && !gesto.movido;
+    const enBlip = punteros[id].enBlip;
+    delete punteros[id];
+
+    // Un toque (o un clic) sin arrastrar en el mapa cierra la tarjeta. En un
+    // blip no: allí el evento click abre o cierra la suya.
+    if (toque && !enBlip && evento.type === 'pointerup') {
       cerrarTarjeta(false);
     }
-    arrastre = null;
-    $mapa.removeClass('mapa--arrastrando');
+    const quedan = Object.keys(punteros);
+    if (quedan.length === 1 && gesto && gesto.tipo === 'pellizco') {
+      empezarArrastre(quedan[0], true); // el dedo que queda sigue moviendo el mapa
+    } else if (!quedan.length) {
+      gesto = null;
+      $mapa.removeClass('mapa--arrastrando');
+    }
   });
 
   // Que el navegador no intente arrastrar el SVG como si fuera una imagen
