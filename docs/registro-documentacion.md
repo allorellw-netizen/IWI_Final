@@ -728,6 +728,9 @@ del catálogo y de una ficha ("km" ya no se parte).
   normales) y en la guía de estilo, solo estilos en línea, como antes (15 en vez de 8, por las seis muestras de
   color del mapa, escritas igual que las de la paleta); el HTML montado por jQuery, con una
   tarjeta abierta, no tiene ningún error (solo los avisos de estilo de siempre y los `transform` que pone el JS).
+- **axe-core:** en Contacto y en la guía de estilo, en los tres navegadores, ningún fallo de la regla
+  "label-content-name-mismatch" ni de ninguna otra en los blips. El nombre accesible de cada blip de metro es
+  "Metro Velázquez, línea 4", "Metro Príncipe de Vergara, líneas 2 y 9", etc., sin `aria-label`.
 - **Pendiente de revisar a mano:** Safari en un iPhone (el dedo debe mover la página, no el mapa) y un lector
   de pantalla real con la tarjeta de los blips.
 
@@ -883,7 +886,10 @@ Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los da
   (`role="img"`) y lo que hay dentro no se puede usar con el teclado ni lo anuncia el lector de pantalla. Se
   abren al pulsar (no al pasar el ratón). La tarjeta es un diálogo no modal: recibe el foco, se cierra con
   Escape, con su botón o con un clic en el mapa, y el foco vuelve al blip. Si se llega con el tabulador a un
-  blip que está fuera de la vista, el mapa se centra en él.
+  blip que está fuera de la vista, el mapa se centra en él. El nombre de los blips de metro ("Metro Velázquez,
+  línea 4") va dentro del botón como texto oculto (`visually-hidden`), no en un `aria-label`, y la "M" y las
+  líneas llevan `aria-hidden`: así el nombre contiene lo que se ve (regla de axe "label-content-name-mismatch").
+  El de Noctua, que solo tiene el dibujo de la lechuza, sí lleva `aria-label`.
 - **Escala y brújula:** la escala mide 100 m y cambia a 50, 200 o 500 m si con el zoom quedaría muy corta o muy
   larga. El norte está siempre arriba.
 - **Movimiento reducido:** sin transiciones (el mapa salta directamente) y el anillo de Noctua se queda quieto.

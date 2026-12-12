@@ -139,14 +139,20 @@ $(function () {
   const $capaBlips = $('<div>', { class: 'mapa__blips' });
   const blips = [];
 
-  function anadirBlip(dato, tipo, etiqueta, contenido) {
-    const $boton = $('<button>', {
+  /* contenido: lo que va dentro del botón. etiqueta: solo para el blip de
+     Noctua, que no tiene texto (solo el dibujo de la lechuza). Los de metro
+     llevan el nombre dentro, como texto oculto. */
+  function anadirBlip(dato, tipo, contenido, etiqueta) {
+    const atributos = {
       type: 'button',
       class: 'blip__boton',
-      'aria-label': etiqueta,
       'aria-expanded': 'false',
       'aria-controls': 'mapa-tarjeta'
-    }).html(contenido);
+    };
+    if (etiqueta) {
+      atributos['aria-label'] = etiqueta;
+    }
+    const $boton = $('<button>', atributos).append(contenido);
     const $blip = $('<div>', { class: 'blip blip--' + tipo }).append($boton).appendTo($capaBlips);
     const blip = $.extend({ tipo: tipo, $blip: $blip, $boton: $boton }, dato);
     $boton.data('blip', blip);
@@ -161,14 +167,21 @@ $(function () {
     return 'Líneas ' + lineas.slice(0, -1).join(', ') + ' y ' + lineas[lineas.length - 1];
   }
 
-  // Primero los metros: así Noctua queda encima si dos blips se tocan
+  /* Primero los metros: así Noctua queda encima si dos blips se tocan.
+     El nombre accesible sale del texto oculto ("Metro Velázquez, línea 4"),
+     no de un aria-label: así contiene lo que se ve (regla de axe
+     "label-content-name-mismatch"). La "M" y las líneas se ocultan al lector
+     de pantalla porque ya están en ese texto. */
   metros.forEach(function (metro) {
-    anadirBlip(metro, 'metro', 'Metro ' + metro.nombre + ', ' + textoLineas(metro.lineas).toLowerCase(),
-      '<span class="blip__m" aria-hidden="true">M</span><span class="blip__lineas" aria-hidden="true">' +
-      metro.lineas.join(' · ') + '</span>');
+    anadirBlip(metro, 'metro', [
+      $('<span>', { class: 'visually-hidden' })
+        .text('Metro ' + metro.nombre + ', ' + textoLineas(metro.lineas).toLowerCase()),
+      $('<span>', { class: 'blip__m', 'aria-hidden': 'true' }).text('M'),
+      $('<span>', { class: 'blip__lineas', 'aria-hidden': 'true' }).text(metro.lineas.join(' · '))
+    ]);
   });
   if (noctua) {
-    anadirBlip(noctua, 'noctua', 'Noctua Automóviles', ICONOS.lechuza);
+    anadirBlip(noctua, 'noctua', ICONOS.lechuza, 'Noctua Automóviles');
   }
 
   // Tarjeta (una sola, que cambia de contenido). Es un diálogo no modal.
