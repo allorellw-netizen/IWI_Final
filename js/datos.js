@@ -2,7 +2,6 @@
    Noctua Automóviles · Carga de datos (coches, noticias y reseñas) con jQuery
    --------------------------------------------------------------------------
    Los datos están en data/coches.json, data/noticias.json y data/resenas.json.
-   El mapa de Madrid de Contacto (data/mapa-madrid.json) se carga igual.
 
    ¿Por qué hay también data/coches.js y data/noticias.js?
    - En GitHub Pages la web se sirve por https:// y $.getJSON funciona.
@@ -427,7 +426,6 @@ const NoctuaDatos = (function () {
     coches: function () { return cargar('coches'); },
     noticias: function () { return cargar('noticias'); },
     resenas: function () { return cargar('resenas'); },
-    mapaMadrid: function () { return cargar('mapa-madrid'); },
     formatearNumero: formatearNumero,
     formatearPrecio: formatearPrecio,
     formatearFecha: formatearFecha,

@@ -13,8 +13,6 @@ const carpetaDatos = path.join(__dirname, '..', 'data');
 
 fs.readdirSync(carpetaDatos)
   .filter((archivo) => archivo.endsWith('.json'))
-  // La copia del mapa de Madrid la escribe tools/generar-mapa.js (sin sangría: pesa mucho)
-  .filter((archivo) => archivo !== 'mapa-madrid.json')
   .forEach((archivo) => {
     const nombre = path.basename(archivo, '.json'); // "coches", "noticias"
     const texto = fs.readFileSync(path.join(carpetaDatos, archivo), 'utf8');

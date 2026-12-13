@@ -98,7 +98,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Sin mapa incrustado | Un `<iframe>` de mapas carga cookies y peticiones a otro servidor, y la política de privacidad dice que la web no usa ninguna. En su lugar, "Cómo llegar" da el metro y el aparcamiento. El enlace "Cómo llegar" del pie lleva directamente a esa parte (`contacto.html#como-llegar`), sin que la cabecera fija la tape (`scroll-margin-top`). Desde diciembre de 2026, debajo hay un mapa dibujado por nosotros, que tampoco hace ninguna petición (ver apartado 9), y el botón a OpenStreetMap ("Cómo llegar") está bajo el mapa. |
 | Aviso legal y privacidad | Textos propios y breves, con los apartados que pide la LSSI-CE (datos del titular) y el RGPD (responsable, finalidad, base legal, plazos, destinatarios y derechos). Un recuadro al principio deja claro que la empresa es ficticia y que los formularios no envían datos. Se enlazan entre sí y desde el pie y la casilla de privacidad. |
 | Revisión final con el validador del W3C (fase 9) | Las 11 páginas y las 2 internas pasan el validador de HTML sin errores ni avisos. Se validó también el HTML que crea jQuery (la página después de ejecutarse el JavaScript), no solo el archivo. Se corrigieron tres cosas: el `<source>` móvil de la portada necesitaba `sizes` y el ancho de la foto (`900w`); las cabeceras del comparador eran `<article>` vacíos hasta que llegan los datos (ahora `<div>`), y jQuery escribía `novalidate="true"` en los formularios, que no es válido (ahora `.prop('noValidate', true)`, que pone el atributo bien). |
-| `@container` se mantiene aunque el validador de CSS lo marque | El validador de CSS del W3C da 5 errores. Tres están en la consulta de contenedor: todavía no reconoce `@container` ni la propiedad `container`. Es CSS válido (especificación CSS Containment Module Level 3 del propio W3C) y funciona en Chrome, Edge, Firefox y Safari desde 2023. Es la herramienta correcta para este caso (ver la decisión de la fase 4), así que se deja y se explica aquí. Los otros dos son del mapa de Contacto (apartado 9): `vector-effect` y `paint-order`, dos propiedades de SVG 2 que el validador tampoco conoce y que funcionan en los cuatro navegadores. Los demás mensajes son avisos: variables CSS que el validador no comprueba y prefijos de navegador. |
+| `@container` se mantiene aunque el validador de CSS lo marque | El validador de CSS del W3C da 2 errores, los dos en la consulta de contenedor: todavía no reconoce `@container` ni la propiedad `container`. Es CSS válido (especificación CSS Containment Module Level 3 del propio W3C) y funciona en Chrome, Edge, Firefox y Safari desde 2023. Es la herramienta correcta para este caso (ver la decisión de la fase 4), así que se deja y se explica aquí. Los otros 19 mensajes son avisos: variables CSS que el validador no comprueba y prefijos de navegador. |
 | Un `h2` oculto antes de las rejillas de tarjetas | La auditoría de accesibilidad (axe-core) avisó de que en Novedades, y en el catálogo en móvil, se pasaba del `h1` al `h3` de las tarjetas. Ahora hay un `h2` con la clase `visually-hidden` ("Coches en venta" y "Noticias") que solo leen los lectores de pantalla, y cada sección se etiqueta con él (`aria-labelledby`). |
 | La fecha de la reserva se comprueba aunque el navegador no tenga calendario | Un navegador sin selector de fecha convierte `<input type="date">` en un campo de texto. `formularios.js` miraba el tipo que daba el navegador (`campo.type`), así que en ese caso no comprobaba la fecha y se podía pedir una cita para un día pasado. Ahora mira el atributo del HTML (`$campo.attr('type')`) y, además, que la fecha tenga el formato año-mes-día ("Escribe la fecha como año-mes-día, por ejemplo 2026-12-12."). Lo detectó la prueba en WebKit (el motor de Safari) para Windows, que no tiene calendario; el Safari actual sí lo tiene. |
 | Más textos revisados | La descripción del catálogo para buscadores nombraba solo las 6 marcas del principio (ahora "Porsche, Ferrari, Lamborghini, McLaren, Aston Martin, Bentley y más"), y en Contacto dos datos empezaban en minúscula ("Con cita previa" y "Plazas para clientes…"). |
@@ -161,7 +161,6 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Barra de estado del iPhone clara en todas las páginas (diciembre de 2026) | En un iPhone 13 con Safari (iOS 26), la barra de estado (la hora y la batería) salía clara encima de la foto del inicio. Safari 26 ya no usa `<meta name="theme-color">` para teñir sus barras: las tiñe a su manera, mirando elementos fijos pegados arriba o el fondo de la página (según pruebas de otros desarrolladores, porque Apple no lo documenta: https://www.febbbi.com/en/article/safari-26-status-bar-tinting-how-it-actually-works y https://1ar.io/updates/safari-26-liquid-glass-web/). Probamos una franja fija invisible, arriba y a todo el ancho, tinta sobre la portada y blanca con la cabecera sólida, y en el iPhone 13 la barra siguió clara. La quitamos (el HTML de las 12 páginas, su CSS y el código de `js/main.js` que le cambiaba el color y tocaba el `theme-color`): la barra de estado queda clara, como el fondo de la web, en todas las páginas, y así es igual en todas. `<meta name="theme-color" content="#12141A">` se queda como estaba, porque Chrome en Android y Safari anterior a la versión 26 la siguen usando. |
 | `viewport-fit=cover` en las 12 páginas y en la guía de estilo (diciembre de 2026) | Sin él, `env(safe-area-inset-*)` vale 0 en el iPhone, así que los `env(safe-area-inset-bottom)` que ya había en el CSS (barra "Alquilar", "Volver arriba" y pie) no hacían nada; además, según https://1ar.io/updates/safari-26-liquid-glass-web/, sin él Safari 26 pinta una franja sólida (del color del `body`, claro) debajo de la página en vez de dejar que la foto llegue hasta abajo. Con él, la página llega a los bordes de la pantalla, también por detrás de la muesca en horizontal, así que se revisó todo lo que toca un borde: `--margen-lateral` es ahora `max(clamp(…), env(safe-area-inset-left), env(safe-area-inset-right))`, y como todo el contenido usa esa variable (también el relleno de `.container-xxl`, el menú móvil, los carruseles, la fila de marcas, la barra "Alquilar" y "Volver arriba"), con eso basta. Aparte, el panel de filtros del catálogo (pegado a la derecha, arriba y abajo) y "Saltar al contenido" usan `env()` directamente, y el menú móvil deja sitio abajo a la barra de inicio. Si la web se abre desde la pantalla de inicio del iPhone como app web, ocupa también la zona de la hora: `--altura-cabecera` suma `env(safe-area-inset-top)` y la cabecera baja su contenido otro tanto. En el navegador, en Android y en el ordenador todos esos `env()` valen 0 y nada cambia. |
 | Portada a toda la pantalla también en el móvil (diciembre de 2026) | Antes medía `calc(100svh - 3rem)` en el móvil, para que asomara la sección siguiente; en el iPhone dejaba abajo un hueco claro de una décima parte de la pantalla, más o menos, que parecía un fallo. Primero se pasó a `100lvh` (el alto con las barras recogidas), con `100lvh - 100svh` sumado al relleno de abajo. En un iPhone 13 con Safari 26 no bastó: la barra de abajo (atrás, dirección y pestañas) flota encima de la página, y `100lvh`, `100svh` y `100dvh` acaban donde empieza esa barra, así que la diferencia vale 0 y por detrás de la barra, y por debajo, se veía la sección siguiente. Ninguna unidad de CSS mide la pantalla hasta abajo. Solución: un script en el `head` de `index.html` guarda en `--alto-pantalla` el alto de la pantalla entera (`screen.height`, que no cambia con las barras) y la portada mide `max(100lvh, var(--alto-pantalla, 0px))`: la foto llega hasta el borde de abajo, por detrás de la barra. El relleno de abajo suma lo que crece la portada por debajo de la parte visible al cargar (ese alto menos `100svh`), así que el titular y los botones se quedan donde estaban, por encima de la barra; como mínimo suma `env(safe-area-inset-bottom)` (la barra de inicio), con `max()` y no sumados, porque esa diferencia ya incluye la barra de inicio. El script solo actúa en el iPhone en vertical: `CSS.supports('-webkit-touch-callout', 'none')` solo es verdad en iOS, el lado corto de la pantalla de un iPad mide más de 600 px, y `screen.height` no gira con el iPhone (en horizontal sería el ancho). En el resto, la variable no existe, vale 0 y todo queda como antes (en el ordenador y en Chrome para Android, `100lvh` es la pantalla). Va en el `head` para que la portada tenga su alto antes de pintarse, sin saltos. Las reglas con `lvh` van en un `@supports (min-height: 100lvh)`, con `100vh` de respaldo fuera: con `var()`, el navegador no puede saltarse una línea que no entiende (la deja sin valor al calcularla), y el respaldo no serviría. Se descartó `100dvh`: al cargar vale lo mismo que `100svh` y, al desplazarse, en Chrome para Android la página daría un salto. Si en algún iPhone la página empezara por debajo de la hora, la portada pasaría unos píxeles del borde y los botones quedarían algo más arriba: no tapa nada. |
-| Madrid entero dentro de la M-30 (diciembre de 2026) | El mapa del barrio se acababa a 1 km de Noctua: al arrastrarlo, se llegaba a un borde. Ahora, al alejarse, se ve todo Madrid dentro de la M-30 (7,6 × 10,9 km), dibujado por nosotros con el mismo estilo y sin depender de ningún servicio de mapas: los datos están en la web (`data/mapa-madrid.json`). El barrio sigue dentro de la página, así que se ve al momento y sin JavaScript. Detalles en el apartado 9. |
 | Mover el mapa con el dedo (diciembre de 2026) | Antes el mapa de Contacto solo se arrastraba con el ratón: con el dedo se movía la página, y en el iPhone parecía roto. Ahora un dedo lo arrastra y dos lo acercan o lo alejan, con los mismos eventos de puntero que el ratón (`pointerType` "touch" y "pen" además de "mouse") y el mismo umbral de 4 px para distinguir un toque de un arrastre. `touch-action: none` en el visor y en los blips evita que el navegador desplace la página (o haga su propio zoom) mientras el dedo está sobre el mapa. La página se sigue desplazando tocando fuera del mapa, que en el móvil mide 420 px de alto. Teclado, botones y leyenda no cambian. Detalles en el apartado 9. |
 | El Honda NSX vuelve, con fotos de una sola sesión | El NSX (NA1) se había quitado porque sus fotos eran de tres autores distintos. Se buscó en Unsplash y en Pexels una sesión completa de un NSX de primera generación sin modificar: la única es la de Bradley De Melo en Pexels (11 fotos del mismo coche negro, hechas el 30 de junio de 2024 en Toronto con la misma cámara). Se descartaron un Honda Prelude que aparecía como NSX, una pareja de NSX de colores distintos, un NSX con kit de carrocería ancha que parece una imagen de videojuego y otro con un turbo añadido. Las 11 fotos son verticales (4000 × 6000), así que se eligieron 4 que enseñan el coche desde todos los lados (tres cuartos delantero en la carretera y en el césped, lateral y trasera) y se recortaron a 3:2 eligiendo a mano la altura del corte para que el coche quede entero. El coche de las fotos es un Acura NSX canadiense (emblema de Acura, matrícula de Ontario y volante a la izquierda): Acura es la marca con la que Honda lo vendía en Norteamérica. Para que la ficha diga la verdad de lo que se ve, la unidad es canadiense y no japonesa: lleva las cifras de la versión norteamericana (274 CV, 285 Nm, 1365 kg y 270 km/h, sin el limitador de 180 km/h), el tercer capítulo de la historia lo explica y el equipamiento dice "Emblema de Acura (unidad canadiense)". La noticia de los clásicos pasa a hablar de cuatro coches y explica que el NSX llega de Canadá. En el inicio se volvió a añadir Honda a la fila de marcas. |
 
@@ -970,27 +969,6 @@ restar, pero no tapa nada.
   que no se deslizan. Se comprobó comparando con la web publicada: salen los mismos números en todas las páginas,
   salvo una tarjeta más en el catálogo (el NSX, detrás de "Ver más").
 
-## 6 novendecies. Pruebas del mapa de Madrid dentro de la M-30 (diciembre de 2026)
-
-- **Cómo:** pruebas automáticas propias con Playwright en Chrome, Edge, Firefox y WebKit, con servidor local y con
-  doble clic (`file://`, en Chrome y Firefox); medidas de fotogramas por segundo arrastrando y con el zoom, a 390 y
-  1440 px, a todos los niveles de zoom; el validador del W3C (el archivo y el HTML después del JavaScript, a 360 y
-  1440 px); axe-core a 360 y 1440 px; el validador de CSS, y una revisión a ojo de los rótulos y de la página sin
-  JavaScript.
-- **Funciones (todo correcto en los cuatro navegadores):** flechas y "−" del teclado; al llegar con el tabulador
-  a un blip lejano, el mapa lo trae a la vista; Intro y Escape en la tarjeta; los botones Metro y Ruta de la
-  leyenda; al cambiar el tamaño de la ventana, Noctua sigue en el centro; título, descripción y nombre del mapa;
-  movimiento reducido; pellizco (en Chromium); si se bloquea `data/mapa-madrid.json`, se queda el mapa del barrio
-  sin errores; si el mapa de Madrid llega en medio de un arrastre, nada salta.
-- **Fluidez:** Chrome, Edge y Firefox, unos 60 fotogramas por segundo arrastrando y con el zoom, a 390 y 1440 px.
-  WebKit en Windows (sin tarjeta gráfica), unos 30 al arrastrar a 1440 px; el mapa del barrio daba unos 35. Con la
-  CPU de Chrome 4 veces más lenta (un móvil modesto) y 390 px: arrastre, de 29 a 38 (el del barrio, de 29 a 33), y
-  zoom, de 19 a 34 (el del barrio, de 26 a 32).
-- **Validación:** W3C HTML, 0 errores y 0 avisos; axe-core, 0 problemas; CSS, los mismos 5 errores que la web
-  publicada (ver la decisión sobre `@container`). Sin errores en la consola.
-- **Sin JavaScript:** se ve el mapa del barrio fijo, como antes.
-- **Pendiente de mirar en un móvil de verdad:** el pellizco y el arrastre con el mapa de Madrid entero.
-
 ## 7. Herramientas utilizadas
 
 - Editor: Visual Studio Code.
@@ -1107,10 +1085,8 @@ Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los da
    sin compartir un punto se parten en el cruce; se quitan los callejones sin salida, y desde cada arista se
    avanza girando siempre hacia el mismo lado hasta volver al principio. Cada vuelta es una manzana (335); la
    cara de fuera gira al revés y se descarta.
-4. **Calles.** Cinco tipos: las autovías (la M-30 y sus accesos, 20 m de ancho en el mapa), las grandes
-   (Serrano, Velázquez, Príncipe de Vergara, Goya y Alcalá y, desde que el mapa llega a todo Madrid, las vías
-   principales de OSM, como la Castellana, O'Donnell o Francisco Silvela; 15 m), las demás principales (11 m),
-   las normales (7,5 m) y las peatonales (5 m). Debajo de cada
+4. **Calles.** Cuatro tipos: las grandes (Serrano, Velázquez, Príncipe de Vergara, Goya y Alcalá, 15 m de
+   ancho en el mapa), las demás principales (11 m), las normales (7,5 m) y las peatonales (5 m). Debajo de cada
    una, un borde en tinta algo más ancho hace de acera y separa la calle de las manzanas. Las calles en túnel no
    se dibujan, y los caminos solo dentro de los parques.
 5. **Rutas a pie.** Algoritmo de Dijkstra sobre todas las calles y caminos, desde el punto de Jorge Juan que
@@ -1134,9 +1110,8 @@ Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los da
   navegador mueve y escala el dibujo sin recalcular la página.
 - **Rótulos y blips no se escalan** (las letras serían gigantes o diminutas): se colocan con un `translate` en el
   punto que da la misma fórmula. Todos llevan la misma transición (0,45 s, la curva de la web), así que van
-  pegados al dibujo mientras se mueve. La ruta tiene siempre el mismo grosor en la pantalla: con JavaScript, su
-  ancho se divide entre el zoom (variable `--mapa-zoom`, solo en el grupo de la ruta); sin él, con
-  `vector-effect: non-scaling-stroke`. Con el mapa alejado, solo se ven los rótulos principales.
+  pegados al dibujo mientras se mueve. La ruta tiene siempre el mismo grosor en la pantalla
+  (`vector-effect: non-scaling-stroke`). Con el mapa alejado, solo se ven los rótulos principales.
 - **Zoom:** "+" y "−" multiplican o dividen el zoom por 1,5 sin mover el centro de la vista. El mínimo es el que
   hace que el dibujo llene el marco y el máximo, 4 px por metro. El desplazamiento se limita para que nunca se
   vea fuera del dibujo. Al abrir y con "Centrar en Noctua", Noctua queda en el centro y las dos estaciones con
@@ -1171,14 +1146,12 @@ Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los da
   línea 4") va dentro del botón como texto oculto (`visually-hidden`), no en un `aria-label`, y la "M" y las
   líneas llevan `aria-hidden`: así el nombre contiene lo que se ve (regla de axe "label-content-name-mismatch").
   El de Noctua, que solo tiene el dibujo de la lechuza, sí lleva `aria-label`.
-- **Escala y brújula:** la escala mide 100 m y cambia a 50, 200 o 500 m, o a 1, 2 o 5 km, si con el zoom
-  quedaría muy corta o muy larga. El norte está siempre arriba.
+- **Escala y brújula:** la escala mide 100 m y cambia a 50, 200 o 500 m si con el zoom quedaría muy corta o muy
+  larga. El norte está siempre arriba.
 - **Movimiento reducido:** sin transiciones (el mapa salta directamente) y el anillo de Noctua se queda quieto.
 - **Sin JavaScript:** se ve el mapa fijo, centrado en Noctua, con la ruta y blips sencillos; los botones y la
   escala no aparecen. El texto de "Cómo llegar" sigue siendo la alternativa al mapa.
-- **Sin servicios de fuera:** no hay teselas, ni Leaflet, ni llamadas a otros servidores al abrir la página o al
-  usar el mapa. La única petición es la del mapa de Madrid (`data/mapa-madrid.json`, de la propia web; ver más
-  abajo).
+- **Sin peticiones:** no hay teselas, ni Leaflet, ni llamadas a internet al abrir la página o al usar el mapa.
 
 ### Decisiones tomadas al hacerlo (para revisar)
 
@@ -1193,51 +1166,3 @@ Sin dependencias, solo Node.js. Con `--descargar`, primero vuelve a bajar los da
   romper el desplazamiento de la página. Al probarlo en un iPhone parecía roto, así que en diciembre de 2026 se
   añadieron el arrastre con un dedo y el pellizco (ver "Con el dedo", más arriba).
 - El aviso legal cita también los datos de OpenStreetMap (apartado de propiedad intelectual).
-
-### Madrid entero dentro de la M-30 (diciembre de 2026)
-
-El mapa del barrio medía 1,5 × 2,4 km: al arrastrarlo, enseguida se llegaba a un borde. Ahora, al alejarse, se ve
-todo Madrid dentro de la M-30, con el mismo estilo. Se descartaron los mapas de teselas (MapLibre con
-OpenFreeMap, por ejemplo): el mapa dejaría de funcionar si ese servicio falla o cambia sus condiciones. Así, todo
-lo que necesita el mapa está en la web.
-
-- **Datos:** OpenStreetMap (© colaboradores de OpenStreetMap, ODbL 1.0), descargados el 13 de diciembre de 2026
-  con la Overpass API (servidor de maps.mail.ru; el principal, overpass-api.de, no respondía). La consulta está en
-  `consultaOverpassMadrid` y pide, en el recuadro 40,382–40,480 N y 3,655–3,745 O: las calles, los caminos que no
-  son aceras, los parques, el agua, el metro y los límites de los distritos y los barrios (`boundary=administrative`,
-  niveles 9 y 10, solo el nombre y el centro). Se guardan comprimidos en `tools/datos-mapa/osm-madrid-m30.json.gz`
-  (2,7 MB, 191 499 elementos). Los caminos solo se dejan dentro de los parques, como en el barrio.
-- **Generación:** el mismo `node tools/generar-mapa.js` hace primero el barrio y luego Madrid, con las mismas
-  funciones (proyección, recorte, simplificación, tipos de calle y rótulos). Escribe `data/mapa-madrid.json` y su
-  copia `data/mapa-madrid.js` para `file://` (apartado 2). El mapa mide 7638 × 10 882 m y está desplazado un
-  número entero de metros (4709, 5050) respecto al del barrio, para que los dos encajen sin moverse.
-- **Peso:** 473 KB, unos 210 KB comprimido (GitHub Pages lo sirve con gzip). Para dejarlo así: no se dibujan las
-  manzanas (el fondo es un rectángulo del mismo color y las calles se ven encima), la simplificación quita los
-  puntos a menos de 1,5 m de la recta, solo se dibujan los parques de más de 800 m², los tramos seguidos de una
-  misma calle se unen en una línea y cada punto se escribe relativo al anterior. El catálogo, para comparar, pesa
-  unos 740 KB.
-- **Cuándo se carga:** no al abrir Contacto, sino cuando el mapa está a menos de 600 px de verse
-  (`IntersectionObserver`), con `NoctuaDatos.mapaMadrid()`. Entonces `js/mapa.js` cambia el dibujo del barrio por
-  el de Madrid sin que se note: mantiene el zoom y el punto que se ve, y si se está arrastrando, el mapa sigue al
-  dedo o al ratón. Si el archivo no llega, se queda el del barrio, sin errores. El título, la descripción y el
-  nombre del mapa para el lector de pantalla se cambian también.
-- **Cuadros de 1 km:** cada capa (parques, caminos, agua y los cinco tipos de calle) se parte en cuadros de 1 × 1
-  km, un `<path>` por cuadro y capa (976 en total). Así el navegador no repinta lo que queda fuera de la vista.
-- **Rótulos:** el generador los coloca y comprueba que no se monten (cajas giradas, con el teorema del eje
-  separador). Cada tipo aparece a partir de un zoom: los 6 distritos solo de lejos; los 57 barrios, los 16 parques
-  grandes y las 97 marcas de metro a media distancia; las 95 avenidas algo más cerca, y las 1470 calles y los 85
-  nombres de estación, de cerca. `js/mapa.js` solo crea los rótulos que caen en la vista (con 250 px de margen) y
-  los pone en una capa aparte, que no se escala con el dibujo. La M-30 se llama «Calle 30» en OSM, así que el
-  rótulo dice «M-30»; los túneles, los ramales y las calzadas laterales de la M-30 no llevan rótulo.
-- **Nivel de detalle:** el mapa recibe una clase según el zoom: muy lejos se ocultan las calles normales, las
-  peatonales, los caminos y los blips de metro; y aún más lejos, las calles que quedan se dibujan más anchas para
-  que se sigan viendo.
-- **Fluidez:** con tanto dibujo, repintar el SVG en cada paso del zoom iba a saltos. Ahora, durante la animación
-  del zoom o del pellizco, se escala la imagen ya pintada (`transform` sobre el SVG, que hace la tarjeta gráfica) y,
-  al terminar (0,48 s o al soltar los dedos), se vuelve a dibujar nítido una sola vez. Al arrastrar una vista
-  grande (más de 1 km²), las líneas se dibujan sin suavizar los bordes (`shape-rendering: optimizeSpeed`) y se
-  suavizan al soltar; la primera vez que el mapa se ve, se pinta un fotograma así para que el primer arrastre no
-  se atasque. La animación de los rótulos y del zoom usa solo `transform` y `opacity`, y con movimiento reducido
-  no hay animación.
-- **Texto de la página:** "Cómo llegar" termina ahora con "… o aléjate para recorrer Madrid entero dentro de la
-  M-30."

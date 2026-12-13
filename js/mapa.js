@@ -9,10 +9,7 @@
      para acercarlo o alejarlo;
    - leyenda que enciende y apaga las capas (Noctua, Metro, Ruta);
    - blips: botones encima del mapa que abren una tarjeta con sus datos;
-   - escala que se ajusta al zoom;
-   - Madrid entero: cuando el mapa está a punto de verse, carga el dibujo de
-     todo lo que queda dentro de la M-30 y lo pone en lugar del barrio
-     (apartado 9).
+   - escala que se ajusta al zoom.
 
    Cómo funciona el zoom
    El dibujo está en metros. Para verlo en la pantalla se usa una sola
@@ -24,8 +21,6 @@
    Los rótulos y los blips no se escalan (tendrían letras gigantes o
    diminutas): se colocan en el punto que da la misma fórmula con un
    translate. Todos llevan la misma transición, así que van juntos.
-   Con el zoom también cambia lo que se ve: de lejos, solo las calles
-   grandes; los rótulos, según su tipo (ver NIVELES_ROTULOS).
    ========================================================================== */
 
 $(function () {
@@ -39,16 +34,14 @@ $(function () {
 
   const $visor = $mapa.find('.mapa__visor');
   const $mundo = $svg.find('.mapa__mundo');
-  // Tamaño del dibujo, en metros (cambia al cargar el mapa de Madrid)
-  let ANCHO = Number($svg.attr('data-ancho'));
-  let ALTO = Number($svg.attr('data-alto'));
+  const ANCHO = Number($svg.attr('data-ancho')); // tamaño del dibujo, en metros
+  const ALTO = Number($svg.attr('data-alto'));
   const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const ZOOM_MAXIMO = 4;      // 4 px por metro: se ve una manzana entera
   const FACTOR_ZOOM = 1.5;    // cada pulsación de + o − acerca o aleja un 50 %
   const PASO = 90;            // píxeles que se mueve el mapa con cada flecha
   const ZOOM_ROTULOS = 0.9;   // por debajo, solo se ven los rótulos principales
-  const ZOOM_CALLES = 0.3;    // por debajo, solo las calles grandes (mapa de Madrid)
   const DIRECCION_OSM = 'https://www.openstreetmap.org/?mlat=40.42372&mlon=-3.68081#map=19/40.42372/-3.68081';
 
   let ancho = 0;   // tamaño del mapa en la pantalla, en píxeles
@@ -56,23 +49,17 @@ $(function () {
   let zoom = 1;
   let x = 0;
   let y = 0;
-  let gesto = null;   // el gesto en curso: { tipo: 'arrastre' } o { tipo: 'pellizco' } (apartado 6)
 
 
   /* 1. DATOS DEL SVG ---------------------------------------------------------
      El generador deja en cada rótulo y en cada blip fijo su posición en
-     metros (data-x, data-y). Se leen una vez y se guardan en arrays.
-     desde y hasta: entre qué zooms se ve el rótulo. Los del barrio, siempre
-     (los que no son principales los oculta el CSS al alejarse). */
-  let rotulos = $svg.find('.rotulo').map(function () {
+     metros (data-x, data-y). Se leen una vez y se guardan en arrays. */
+  const rotulos = $svg.find('.rotulo').map(function () {
     return {
       elemento: this,
-      visible: true,
       x: Number($(this).attr('data-x')),
       y: Number($(this).attr('data-y')),
-      angulo: Number($(this).attr('data-angulo')),
-      desde: 0,
-      hasta: Infinity
+      angulo: Number($(this).attr('data-angulo'))
     };
   }).get();
 
@@ -212,14 +199,6 @@ $(function () {
   $mapa.append($capaBlips, $leyenda, $controles, $flechas, $tarjeta);
   $mapa.addClass('mapa--activo');
 
-  /* Los rótulos pasan a su propia capa: otro <svg>, encima del dibujo y sin
-     zoom. Así no se estiran con la imagen del dibujo durante la animación
-     del zoom (ver «El dibujo y la vista provisional», en el apartado 3). */
-  $(document.createElementNS('http://www.w3.org/2000/svg', 'svg'))
-    .attr({ class: 'mapa__capa-rotulos', 'aria-hidden': 'true', focusable: 'false' })
-    .append($svg.find('.mapa__rotulos'))
-    .insertAfter($svg);
-
 
   /* 3. ZOOM Y DESPLAZAMIENTO -------------------------------------------------- */
 
@@ -257,109 +236,19 @@ $(function () {
     y = alto / 2 - punto.y * zoom;
   }
 
-  /* Escala: una barra de 100 m. Si con el zoom sería muy larga, se cambia a
-     50 m; si sería muy corta, a 200 m, 500 m, 1 km, 2 km… (la primera que
-     mida al menos 45 px). */
+  /* Escala: una barra de 100 m. Si con el zoom sería muy corta o muy larga,
+     se cambia a 50, 200 o 500 m. */
   const $barra = $mapa.find('.mapa__escala-barra');
   const $textoEscala = $mapa.find('.mapa__escala-texto');
-  const ESCALAS = [100, 200, 500, 1000, 2000, 5000];
   function actualizarEscala() {
-    let metrosBarra = 100 * zoom > 170 ? 50 : ESCALAS[ESCALAS.length - 1];
-    if (metrosBarra !== 50) {
-      metrosBarra = ESCALAS.filter(function (m) { return m * zoom >= 45; })[0] || metrosBarra;
+    let metrosBarra = 100;
+    if (100 * zoom > 170) {
+      metrosBarra = 50;
+    } else if (100 * zoom < 45) {
+      metrosBarra = 200 * zoom < 45 ? 500 : 200;
     }
     $barra.css('width', Math.round(metrosBarra * zoom) + 'px');
-    $textoEscala.text(metrosBarra < 1000 ? metrosBarra + ' m' : metrosBarra / 1000 + ' km');
-  }
-
-  /* Rótulos: solo se colocan los que caen dentro del marco (con margen,
-     porque son anchos) y tocan con este zoom. Los demás, con display: none,
-     ni se dibujan. En el mapa de Madrid hay más de 1500: así cada fotograma
-     solo mueve los que se ven. Los del mapa de Madrid se crean la primera
-     vez que se ven (crearRotulo, en el apartado 9).
-     Si un rótulo aparece mientras el mapa se anima, espera a que el dibujo
-     llegue para no adelantarse (.rotulo--espera en css/estilos.css). */
-  const MARGEN_ROTULOS = 250;
-  function colocarRotulos(animar) {
-    rotulos.forEach(function (r) {
-      const px = r.x * zoom + x;
-      const py = r.y * zoom + y;
-      const toca = zoom >= r.desde && zoom < r.hasta &&
-        px > -MARGEN_ROTULOS && px < ancho + MARGEN_ROTULOS && py > -MARGEN_ROTULOS && py < alto + MARGEN_ROTULOS;
-      if (!toca) {
-        if (r.visible) {
-          r.elemento.style.display = 'none';
-          r.visible = false;
-        }
-        return;
-      }
-      if (!r.elemento) {
-        r.elemento = crearRotulo(r);
-      }
-      if (!r.visible) {
-        r.elemento.style.display = '';
-        r.elemento.classList.toggle('rotulo--espera', animar && !menosMovimiento);
-        r.visible = true;
-      }
-      r.elemento.style.transform = 'translate(' + (px + (r.separacion || 0)) + 'px, ' + py + 'px)' +
-        (r.angulo ? ' rotate(' + r.angulo + 'deg)' : '');
-    });
-  }
-
-  /* EL DIBUJO Y LA VISTA PROVISIONAL
-     Al arrastrar, el navegador vuelve a pintar el dibujo en cada fotograma,
-     pero va rápido: las calles ya están calculadas a ese tamaño. Al cambiar
-     el zoom, en cambio, tendría que recalcular el trazo de cada calle en cada
-     fotograma de la animación, y con Madrid entero en la pantalla son miles
-     (iba a tirones). Por eso el zoom se hace en dos pasos, como en las
-     aplicaciones de mapas:
-     1. Durante la animación (o mientras se pellizca), el dibujo no cambia:
-        se escala la imagen que ya está pintada, con un transform en el <svg>
-        (.mapa__svg tiene will-change: transform, así que lo hace la tarjeta
-        gráfica). La cuenta: si el dibujo está pintado con (base.x, base.y,
-        base.zoom), el punto de la pantalla s pasa a s × k + t, con
-        k = zoom / base.zoom y t = (x, y) − (base.x, base.y) × k.
-     2. Al terminar (fijar), se pinta el dibujo con el zoom nuevo y se quita
-        el transform del <svg>, las dos cosas a la vez: una sola vez.
-     Los rótulos van en otra capa (ver más abajo) y los blips son HTML: se
-     mueven con su propia transición, que sigue la misma curva, así que van
-     pegados al dibujo durante toda la animación. */
-  let base = null;            // { x, y, zoom, ancho, alto } con los que está pintado el dibujo
-  let temporizadorFijar = null;
-  const DURACION_ZOOM = 450;  // ms: la de --mapa-transicion en el CSS
-
-  /* Al fijar cambia también lo que depende del zoom:
-     - --mapa-zoom, para que la ruta tenga siempre el mismo grosor en la
-       pantalla. Solo en el grupo de las rutas: en .mapa obligaría a
-       recalcular el estilo de todo el dibujo (miles de calles).
-     - Las clases de los niveles de detalle (ver el CSS). */
-  function fijar() {
-    window.clearTimeout(temporizadorFijar);
-    temporizadorFijar = null;
-    $mapa.addClass('mapa--sin-transicion');
-    $mundo.css('transform', 'translate(' + x + 'px, ' + y + 'px) scale(' + zoom + ')');
-    $svg.css('transform', '');
-    if (!base || base.zoom !== zoom || base.ancho !== ancho || base.alto !== alto) {
-      $mundo.find('.mapa__rutas').each(function () {
-        this.style.setProperty('--mapa-zoom', String(zoom));
-      });
-      $mapa.toggleClass('mapa--muy-lejos', zoom < ZOOM_CALLES)
-        .toggleClass('mapa--lejisimos', zoom < 0.12 && zoom >= 0.07)
-        .toggleClass('mapa--madrid-entero', zoom < 0.07)
-        // Más de 1 km² (1 000 000 m²) de ciudad en la pantalla: ver .mapa--mucho en el CSS
-        .toggleClass('mapa--mucho', ancho * alto / (zoom * zoom) > 1000000);
-    }
-    base = { x: x, y: y, zoom: zoom, ancho: ancho, alto: alto };
-    // Muy lejos no hay blips de metro: si el de la tarjeta abierta se oculta, la tarjeta se cierra
-    const abierto = $tarjeta.data('blip');
-    if (zoom < ZOOM_CALLES && abierto && abierto.tipo === 'metro') {
-      cerrarTarjeta(false);
-    }
-  }
-
-  function vistaProvisional() {
-    const k = zoom / base.zoom;
-    $svg.css('transform', 'translate(' + (x - base.x * k) + 'px, ' + (y - base.y * k) + 'px) scale(' + k + ')');
+    $textoEscala.text(metrosBarra + ' m');
   }
 
   /* Aplica zoom, x e y a todo. Con animar = false (al arrastrar, al cambiar
@@ -367,16 +256,11 @@ $(function () {
   function aplicar(animar) {
     limitar();
     $mapa.toggleClass('mapa--sin-transicion', !animar);
-    if (base && animar && !menosMovimiento) {
-      vistaProvisional();
-      window.clearTimeout(temporizadorFijar);
-      temporizadorFijar = window.setTimeout(fijar, DURACION_ZOOM + 30);
-    } else if (base && gesto && gesto.tipo === 'pellizco') {
-      vistaProvisional(); // se fija al soltar
-    } else {
-      fijar();
-    }
-    colocarRotulos(animar);
+    $mundo.css('transform', 'translate(' + x + 'px, ' + y + 'px) scale(' + zoom + ')');
+    rotulos.forEach(function (r) {
+      r.elemento.style.transform = 'translate(' + (r.x * zoom + x) + 'px, ' + (r.y * zoom + y) + 'px)' +
+        (r.angulo ? ' rotate(' + r.angulo + 'deg)' : '');
+    });
     blips.forEach(function (b) {
       b.$blip.css('transform', 'translate(' + (b.x * zoom + x) + 'px, ' + (b.y * zoom + y) + 'px)');
     });
@@ -509,6 +393,7 @@ $(function () {
        abrir su tarjeta. */
   const UMBRAL = 4;   // px: por debajo es un toque, no un arrastre
   const punteros = {};
+  let gesto = null;   // { tipo: 'arrastre' } o { tipo: 'pellizco' }
   let pendiente = false;
 
   // Posición del puntero dentro del visor, en píxeles
@@ -645,14 +530,9 @@ $(function () {
     const quedan = Object.keys(punteros);
     if (quedan.length === 1 && gesto && gesto.tipo === 'pellizco') {
       empezarArrastre(quedan[0], true); // el dedo que queda sigue moviendo el mapa
-      aplicar(false); // y el zoom del pellizco se fija
     } else if (!quedan.length) {
-      const eraPellizco = gesto && gesto.tipo === 'pellizco';
       gesto = null;
       $mapa.removeClass('mapa--arrastrando');
-      if (eraPellizco) {
-        aplicar(false);
-      }
     }
   });
 
@@ -771,174 +651,4 @@ $(function () {
       cerrarTarjeta(true);
     }
   });
-
-
-  /* 9. MADRID ENTERO -----------------------------------------------------------
-     El SVG de contacto.html solo tiene el barrio (1,5 × 2,4 km): se ve al
-     instante y es el que hay sin JavaScript. El resto de Madrid (todo lo que
-     queda dentro de la M-30, unos 7,6 × 10,9 km) está en data/mapa-madrid.json
-     (unos 470 KB; ver tools/generar-mapa.js, apartado 10). Se pide con
-     NoctuaDatos cuando el mapa está a menos de 600 px de verse y se pone en
-     lugar del barrio sin que se note: lo que había en cada punto de la
-     pantalla sigue ahí. Si no llega, se queda el barrio. */
-  const NS = 'http://www.w3.org/2000/svg';
-  const $grupoRotulos = $mapa.find('.mapa__rotulos');
-  const TIPOS_DE_CALLE = ['peatonal', 'normal', 'media', 'grande', 'autovia'];
-
-  /* Tipos de rótulo del mapa de Madrid: entre qué zooms se ven (los mismos
-     que NIVELES_ROTULOS en el generador) y su clase en el CSS */
-  const NIVELES_ROTULOS = {
-    d: { desde: 0, hasta: ZOOM_CALLES, clase: 'rotulo rotulo--distrito' },
-    b: { desde: ZOOM_CALLES, hasta: ZOOM_ROTULOS, clase: 'rotulo rotulo--barrio' },
-    p: { desde: ZOOM_CALLES, hasta: Infinity, clase: 'rotulo rotulo--principal rotulo--parque' },
-    a: { desde: 0.5, hasta: Infinity, clase: 'rotulo rotulo--principal' },
-    c: { desde: ZOOM_ROTULOS, hasta: Infinity, clase: 'rotulo' },
-    m: { desde: ZOOM_CALLES, hasta: Infinity, clase: 'marca-metro' },
-    n: { desde: ZOOM_ROTULOS, hasta: Infinity, clase: 'rotulo rotulo--estacion' }
-  };
-  const SEPARACION_NOMBRE_ESTACION = 14; // px entre el centro de la «M» y el nombre
-
-  function elementoSvg(etiqueta, atributos) {
-    const elemento = document.createElementNS(NS, etiqueta);
-    $.each(atributos, function (nombre, valor) {
-      elemento.setAttribute(nombre, valor);
-    });
-    return elemento;
-  }
-
-  // Las estaciones lejanas son una «M» en un círculo, sin botón (como las del SVG sin JavaScript)
-  function crearRotulo(r) {
-    const elemento = elementoSvg(r.tipo === 'm' ? 'g' : 'text', { class: NIVELES_ROTULOS[r.tipo].clase });
-    if (r.tipo === 'm') {
-      elemento.appendChild(elementoSvg('circle', { r: 9 }));
-      elemento.appendChild(elementoSvg('text', { dy: 3.5 })).textContent = 'M';
-    } else {
-      elemento.textContent = r.texto;
-    }
-    elemento.style.display = 'none';
-    $grupoRotulos[0].appendChild(elemento);
-    return elemento;
-  }
-
-  function rotulo(x0, y0, angulo, texto, tipo) {
-    return {
-      elemento: null,
-      visible: false,
-      x: x0,
-      y: y0,
-      angulo: angulo,
-      texto: texto,
-      tipo: tipo,
-      desde: NIVELES_ROTULOS[tipo].desde,
-      hasta: NIVELES_ROTULOS[tipo].hasta,
-      separacion: tipo === 'n' ? SEPARACION_NOMBRE_ESTACION : 0
-    };
-  }
-
-  function ponerMadrid(datos) {
-    const dx = datos.desplazamiento[0];
-    const dy = datos.desplazamiento[1];
-
-    // El dibujo: un <path> por cuadro de 1 km y capa, en el orden del barrio
-    const dibujo = document.createDocumentFragment();
-    function capa(clase, trazados) {
-      trazados.forEach(function (d) {
-        dibujo.appendChild(elementoSvg('path', { class: clase, d: d }));
-      });
-    }
-    // El fondo ya tiene el color de las manzanas: las calles, con su borde oscuro, las separan
-    dibujo.appendChild(elementoSvg('rect', { class: 'mapa__fondo mapa__fondo--ciudad', width: datos.ancho, height: datos.alto }));
-    capa('mapa__parques', datos.capas.parques);
-    capa('mapa__sendas', datos.capas.sendas);
-    capa('mapa__agua', datos.capas.agua);
-    TIPOS_DE_CALLE.forEach(function (tipo) {
-      capa('mapa__borde mapa__borde--' + tipo, datos.capas[tipo]);
-    });
-    TIPOS_DE_CALLE.forEach(function (tipo) {
-      capa('mapa__calle mapa__calle--' + tipo, datos.capas[tipo]);
-    });
-    // Las rutas a pie son las del barrio, corridas hasta su sitio en Madrid
-    const $rutas = $mundo.find('.mapa__rutas').attr('transform', 'translate(' + dx + ' ' + dy + ')').detach();
-    $mundo.empty().append(dibujo, $rutas);
-
-    // Todo lo que está en metros pasa a medirse desde la esquina de Madrid
-    ANCHO = datos.ancho;
-    ALTO = datos.alto;
-    $svg.attr({ 'data-ancho': ANCHO, 'data-alto': ALTO });
-    [noctua].concat(metros, blips).forEach(function (punto) {
-      punto.x += dx;
-      punto.y += dy;
-    });
-    // La vista no se mueve (tampoco si se está arrastrando o pellizcando)
-    x -= dx * zoom;
-    y -= dy * zoom;
-    if (gesto && gesto.tipo === 'arrastre') {
-      gesto.x -= dx * zoom;
-      gesto.y -= dy * zoom;
-    } else if (gesto) {
-      gesto.mx += dx;
-      gesto.my += dy;
-    }
-
-    // Rótulos: fuera los del barrio y dentro los de Madrid
-    $grupoRotulos.empty();
-    rotulos = datos.rotulos.map(function (r) {
-      return rotulo(r[0], r[1], r[2], r[3], r[4]);
-    });
-    datos.metro.forEach(function (estacion) {
-      rotulos.push(rotulo(estacion[0], estacion[1], 0, 'M', 'm'));
-      if (estacion[2]) {
-        rotulos.push(rotulo(estacion[0], estacion[1], 0, estacion[2], 'n'));
-      }
-    });
-
-    // Lo que leen los lectores de pantalla
-    $svg.find('#mapa-titulo').text('Mapa de Madrid con Noctua Automóviles y el metro');
-    const $descripcion = $svg.find('#mapa-descripcion');
-    $descripcion.text(datos.descripcion + ' ' + $descripcion.text().replace(/^[^.]*\.\s*/, ''));
-    $visor.attr('aria-label', 'Mapa de Madrid');
-
-    $mapa.addClass('mapa--madrid');
-    aplicar(false);
-    precalentar();
-  }
-
-  /* Mientras se arrastra, el dibujo se pinta sin suavizar los bordes (ver el
-     CSS). La primera vez que el navegador pinta así tiene que preparar la
-     tarjeta gráfica, y el primer arrastre daba un tirón de unos 300 ms.
-     Por eso se hace antes, en cuanto el mapa está en la pantalla: un solo
-     fotograma pintado así, que no se nota. */
-  function precalentar() {
-    if (!('IntersectionObserver' in window)) {
-      return;
-    }
-    const vigia = new IntersectionObserver(function (entradas) {
-      if (!entradas[0].isIntersecting) {
-        return;
-      }
-      vigia.disconnect();
-      $mapa.addClass('mapa--precalentar');
-      window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(function () {
-          $mapa.removeClass('mapa--precalentar');
-        });
-      });
-    });
-    vigia.observe($mapa[0]);
-  }
-
-  function cargarMadrid() {
-    NoctuaDatos.mapaMadrid().done(ponerMadrid);
-  }
-  if ('IntersectionObserver' in window) {
-    const vigia = new IntersectionObserver(function (entradas) {
-      if (entradas[0].isIntersecting) {
-        vigia.disconnect();
-        cargarMadrid();
-      }
-    }, { rootMargin: '600px 0px' });
-    vigia.observe($mapa[0]);
-  } else {
-    cargarMadrid();
-  }
 });
