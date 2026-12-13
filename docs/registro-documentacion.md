@@ -152,6 +152,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | Taycan Turbo S Cross Turismo | Las fotos nuevas del Taycan son de un Cross Turismo (la versión familiar, con la insignia "Turbo S"), así que el coche pasa a ser un Taycan Turbo S Cross Turismo, de tipo "Familiar" como el RS 6 Avant, con los datos de la web de Porsche España (ver apartado 8). Se conserva el id `porsche-taycan-turbo-s` para no romper enlaces ni favoritos guardados. El precio pasa a 219 500 € (219 441 € redondeado, como los demás) y el alquiler, de 850 a 900 € al día, para seguir la regla del 4 al 7 por mil del precio. Se reescribieron el resumen y el tercer capítulo de la historia (ahora habla del techo, el maletero y la altura libre de un familiar), sin datos técnicos nuevos. La reseña de Sofía L. dice "el Taycan" y se deja así. |
 | Favoritos de coches quitados | Si un favorito guardado es de un coche que ya no existe (por ejemplo, uno de los tres clásicos quitados), no se cuenta ni se pinta: el número de la cabecera espera a que lleguen los coches, se descartan los ids que no están en `coches.json` y la lista limpia se guarda en `localStorage`. Si los datos no cargan, se pinta la lista tal como está. Una lista que llega de otra pestaña (evento `storage`) también se limpia. |
 | La llave, solo hasta 1039 px | "Alquilar un coche" se queda solo con la llave de 992 a 1039 px; desde 1040 px vuelve el texto, sin pasar el menú a dos filas. A 1040 px, con el texto, "Inicio" quedaba a 10 px del logo, así que de 1040 a 1099 px el hueco entre los enlaces y el corazón baja de 1,25 a 0,75rem. Medido en Chromium, Firefox y WebKit, en el inicio y el catálogo: una sola fila en todos los anchos; hueco con el logo de 126 px a 1039 px (solo llave), 18 px a 1040 px, 37 px a 1060 px, 73 px a 1099 px y 66 px a 1100 px. |
+| Logos en la fila de marcas del inicio (diciembre de 2026) | Los nombres de las marcas se cambiaron por sus logos, de Simple Icons (ver el apartado 4): de un solo color, en el gris del texto y naranjas al pasar el ratón, como antes los nombres. Van como SVG dentro de `index.html` (`fill: currentColor`), y no como `<img>`, para que tomen el color del enlace y funcionen con doble clic. Cada `viewBox` está recortado al dibujo y, a los logos alargados, se les deja margen arriba y abajo (el alto visible es el de la caja multiplicado por la proporción ancho/alto elevada a −0,62), para que McLaren o AMG no parezcan más grandes que los redondos. El nombre va como texto oculto (`visually-hidden`) y el SVG, con `aria-hidden`: el lector de pantalla sigue leyendo "Porsche", "Audi Sport"… Para Audi Sport, Mercedes-AMG y BMW M se usan los aros de Audi, el logo de AMG y el de BMW. El inicio pasa de 24 a 113 KB (de 7 a 43 KB comprimido), por los logos con más detalle (Porsche, Ferrari y Bentley). |
 | Mapa propio del barrio (diciembre de 2026) | Ver el apartado 9: de dónde salen los datos, cómo se genera el SVG y cómo funcionan el zoom, el arrastre, la leyenda y los blips. |
 | Descripción de la ficha con punto | La meta description se montaba como `nombre + ': ' + resumen` y salía mayúscula después de los dos puntos ("Ferrari Roma: Un…"). Ahora va un punto: "Ferrari Roma. Un cupé…". No se pasa la primera letra a minúscula porque algún resumen empieza por un nombre propio ("Aston Martin lo llama…" quedaría "aston Martin"). |
 | "Cupé" y no "coupé" | Es la forma española que recoge el Diccionario de la lengua española. Se cambió en las tres apariciones de `coches.json` (Aston Martin DB12, BMW M4 y Ferrari Roma) y en una línea de este registro. |
@@ -265,6 +266,7 @@ qué elementos tiene la web, de dónde sale cada uno y cómo funciona.
 | jQuery 3.7.1 | https://jquery.com/ (descargado del registro npm) | MIT |
 | Fuente Plus Jakarta Sans | Google Fonts (https://fonts.google.com/specimen/Plus+Jakarta+Sans), descargada en `fonts/` | SIL Open Font License 1.1 |
 | Fuente Archivo (solo en el logo, convertida a trazados) | Google Fonts (https://fonts.google.com/specimen/Archivo) | SIL Open Font License 1.1 |
+| Logos de las marcas de coches (fila de marcas del inicio) | Simple Icons (https://simpleicons.org/), descargados de su repositorio de GitHub. Para Mercedes-AMG, el logo de AMG; para Audi Sport y BMW M, los de Audi y BMW. Solo se cambió el `viewBox` | Los dibujos, CC0 1.0 (dominio público). Las marcas y logos son de sus dueños: se usan solo para decir qué marcas vende el concesionario |
 | Datos del mapa del barrio (calles, parques, agua y metro) | OpenStreetMap (https://www.openstreetmap.org/), descargados con la Overpass API y guardados en `tools/datos-mapa/`. Atribución bajo el mapa y en el aviso legal: "Datos del mapa © colaboradores de OpenStreetMap", con enlace a https://www.openstreetmap.org/copyright | Open Database License (ODbL) 1.0 |
 
 ## 5. Identidad visual
@@ -968,6 +970,16 @@ restar, pero no tapa nada.
   la adaptación a móvil eso es normal: las tarjetas que esconde "Ver más" en el catálogo y las de los carruseles
   que no se deslizan. Se comprobó comparando con la web publicada: salen los mismos números en todas las páginas,
   salvo una tarjeta más en el catálogo (el NSX, detrás de "Ver más").
+
+## 6 novendecies. Pruebas de los logos de las marcas (diciembre de 2026)
+
+- **Cómo:** el inicio abierto con doble clic en Chrome, Firefox y WebKit, a 360 y 1440 px (y en Chrome también a
+  768 y 1024), con capturas de la fila; axe-core y el validador del W3C.
+- **Resultado (todo correcto):** los 14 logos se ven, con el mismo tamaño en los tres navegadores (44 px de alto en
+  el móvil y 56 en escritorio). En escritorio ocupan dos filas; en el móvil y la tablet, una fila que se desliza.
+  Al pasar el ratón, el logo se pone naranja. Los enlaces siguen abriendo el catálogo filtrado y el lector de
+  pantalla lee el nombre de cada marca. axe-core: 0 problemas. Validador del W3C: 0 errores y 0 avisos. Sin
+  errores en la consola.
 
 ## 7. Herramientas utilizadas
 

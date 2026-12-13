@@ -1070,37 +1070,45 @@ code {
   font-weight: 700;
 }
 
-/* Fila de marcas con las que trabajamos */
+/* Fila de marcas con las que trabajamos: el logo de cada una, en gris */
 .marcas {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2.5rem;
+  align-items: center;
+  gap: 1.5rem 3rem;
   margin: 0;
   padding: 2.5rem 0 0;
   list-style: none;
   border-top: 1px solid var(--niebla);
 }
 .marcas li {
-  font-family: var(--fuente-titulo);
-  font-size: clamp(1.2rem, 1rem + 1vw, 1.75rem);
-  font-weight: 700;
   color: var(--gris);
 }
 /* Cada marca enlaza al catálogo filtrado por ella */
 .marcas a {
-  display: inline-block;
+  display: block;
   padding-block: 0.35rem; /* zona táctil más alta */
   color: inherit;
-  text-decoration: none;
 }
 .marcas a:hover,
 .marcas a:focus-visible {
   color: var(--naranja-texto);
 }
+/* Los logos (index.html) son de un solo color: toman el del enlace, así que
+   se ponen naranjas con él. Todos tienen la misma altura de caja; los
+   alargados (McLaren, AMG…) llevan margen arriba y abajo en el viewBox para
+   que no parezcan más grandes que los redondos. width: auto mantiene la
+   proporción de los atributos width y height. */
+.marcas__logo {
+  display: block;
+  width: auto;
+  height: clamp(2.75rem, 2rem + 2vw, 3.5rem);
+  fill: currentColor;
+}
 
-/* En móvil y tablet, las 10 marcas en una sola fila que se desliza, en vez
-   de 4 filas. Es una versión ligera del carrusel (apartado 18), solo con CSS:
-   sin botones ni imán, porque son palabras cortas y no tarjetas.
+/* En móvil y tablet, las marcas en una sola fila que se desliza, en vez
+   de varias filas. Es una versión ligera del carrusel (apartado 18), solo con CSS:
+   sin botones ni imán, porque son logos pequeños y no tarjetas.
    - La fila llega hasta el borde de la pantalla y la última marca visible se
      corta: así se ve que la lista sigue.
    - Un degradado (máscara) en el borde derecho refuerza la pista. El relleno
