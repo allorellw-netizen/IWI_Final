@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Genera el mapa del barrio de la página de Contacto (un SVG propio)
-   a partir de los datos de OpenStreetMap (OSM).
+   Genera los dos mapas de la página de Contacto (dibujos propios) a partir
+   de los datos de OpenStreetMap (OSM): el del barrio, un SVG dentro de
+   contacto.html, y el de Madrid entero, en data/mapa-madrid.json.
 
    Uso (desde la carpeta raíz de la web):
-     node tools/generar-mapa.js              lee los datos guardados y genera el mapa
+     node tools/generar-mapa.js              lee los datos guardados y genera los mapas
      node tools/generar-mapa.js --descargar  descarga otra vez los datos de OSM y genera
 
    Pasos:
@@ -23,6 +24,13 @@
         por minuto).
      6. Se escribe el SVG dentro de contacto.html, entre los comentarios
         <!-- mapa:inicio --> y <!-- mapa:fin --> (así funciona con file://).
+     7. Mapa de Madrid (apartado 10). Con los mismos pasos, pero para todo lo
+        que queda dentro de la M-30, se escribe data/mapa-madrid.json (y su
+        copia .js). js/mapa.js lo carga cuando el mapa se acerca a la pantalla
+        y lo pone en lugar del dibujo del barrio: así se puede recorrer
+        Madrid entero sin que la página de Contacto pese más al abrirla.
+        El mapa del barrio se queda en contacto.html: se ve al instante y es
+        el que se ve sin JavaScript.
 
    No usa ninguna dependencia: solo Node.js (fetch viene incluido desde Node 18).
    Datos: © colaboradores de OpenStreetMap, licencia ODbL 1.0
@@ -32,6 +40,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 
 /* 1. CONFIGURACIÓN ========================================================== */
@@ -39,6 +48,10 @@ const path = require('path');
 const RAIZ = path.join(__dirname, '..');
 const ARCHIVO_DATOS = path.join(__dirname, 'datos-mapa', 'osm-barrio-salamanca.json');
 const PAGINA = path.join(RAIZ, 'contacto.html');
+/* Los datos de Madrid ocupan unos 16 MB: se guardan comprimidos con gzip
+   (2,7 MB; Node los lee con zlib, que viene incluido) */
+const ARCHIVO_DATOS_MADRID = path.join(__dirname, 'datos-mapa', 'osm-madrid-m30.json.gz');
+const SALIDA_MADRID = path.join(RAIZ, 'data', 'mapa-madrid');
 
 /* Calle de Jorge Juan, 47. En OSM es el edificio (way) 298205548, con
    addr:street = "Calle de Jorge Juan" y addr:housenumber = "47". Está en la
@@ -50,12 +63,21 @@ const DIRECCION = { calle: 'Calle de Jorge Juan', numero: '47' };
 /* Zona del mapa, con Noctua en el centro: de Serrano (al oeste) a algo más
    allá de Príncipe de Vergara (al este), y de Juan Bravo (al norte) al
    Estanque Grande del Retiro (al sur). Unos 1,5 × 2,4 km. */
-const ZONA = {
+const ZONA_BARRIO = {
   norte: CENTRO.lat + 0.0108,
   sur: CENTRO.lat - 0.0108,
   oeste: CENTRO.lon - 0.0087,
   este: CENTRO.lon + 0.0087
 };
+
+/* Zona del mapa de Madrid: un rectángulo con todo lo que queda dentro de la
+   M-30, de Puerta de Hierro (al noroeste) a la avenida de la Paz (al este) y
+   del nudo Norte al nudo Sur. Unos 7,6 × 10,9 km. (La esquina noroeste
+   exacta se ajusta en el apartado 3 para que los dos mapas encajen.) */
+const LIMITES_MADRID = { norte: 40.480, sur: 40.382, oeste: -3.745, este: -3.655 };
+
+// Zona con la que se está trabajando (la cambia usarZona, en el apartado 3)
+let ZONA = ZONA_BARRIO;
 // Se descarga un poco más (≈ 100 m) para que las calles del borde no se corten
 const MARGEN_DESCARGA = 0.001;
 
@@ -78,7 +100,7 @@ const METROS_POR_MINUTO = 80;
 
 /* Ancho de cada tipo de calle en el mapa (en metros, como el resto del
    dibujo). No es el ancho real: es el que hace el mapa más legible. */
-const TIPOS_DE_CALLE = ['peatonal', 'normal', 'media', 'grande'];
+const TIPOS_DE_CALLE = ['peatonal', 'normal', 'media', 'grande', 'autovia'];
 
 
 /* 2. DESCARGA DE LOS DATOS =================================================== */
@@ -126,6 +148,35 @@ function consultaOverpass(r) {
     'out body;';
 }
 
+/* Consulta del mapa de Madrid. Es la misma idea, pero en una zona 22 veces
+   más grande, así que solo pide lo que se dibuja:
+   - las calles por las que pasan coches y las peatonales (no las aceras ni
+     los pasos de cebra dibujados aparte, ni los carriles bici);
+   - los caminos y escaleras (al guardar solo se quedan los de los parques);
+   - parques, jardines, agua y el metro, como en el barrio;
+   - los distritos (admin_level 9) y los barrios (10) de Madrid, solo con su
+     nombre y su punto central ("out tags center"), para los rótulos. */
+function consultaOverpassMadrid(r) {
+  const caja = [r.sur, r.oeste, r.norte, r.este].map(function (n) { return n.toFixed(5); }).join(',');
+  return '[out:json][timeout:600][bbox:' + caja + '];\n' +
+    '(\n' +
+    '  way[highway~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|' +
+    'tertiary|tertiary_link|unclassified|residential|living_street|pedestrian)$"];\n' +
+    '  way[highway~"^(footway|path|steps|track)$"][footway!~"^(sidewalk|crossing|traffic_island)$"];\n' +
+    '  way[leisure~"^(park|garden)$"];\n' +
+    '  relation[leisure=park];\n' +
+    '  way[natural=water];\n' +
+    '  relation[natural=water];\n' +
+    '  node[railway~"^(station|subway_entrance)$"];\n' +
+    '  relation[public_transport=stop_area];\n' +
+    ');\n' +
+    'out body;\n>;\nout skel qt;\n' +
+    'relation[route=subway];\n' +
+    'out body;\n' +
+    'relation[boundary=administrative][admin_level~"^(9|10)$"];\n' +
+    'out tags center;';
+}
+
 function esperar(ms) {
   return new Promise(function (resolver) { setTimeout(resolver, ms); });
 }
@@ -133,7 +184,7 @@ function esperar(ms) {
 async function pedirJson(url, opciones) {
   const respuesta = await fetch(url, Object.assign({
     headers: { 'User-Agent': AGENTE },
-    signal: AbortSignal.timeout(240000)
+    signal: AbortSignal.timeout(600000) // la consulta de Madrid tarda bastante más
   }, opciones || {}));
   const texto = await respuesta.text();
   if (!respuesta.ok || texto.charAt(0) !== '{') {
@@ -143,8 +194,8 @@ async function pedirJson(url, opciones) {
 }
 
 // 1.º intento: Overpass, con varios servidores y esperas cada vez más largas
-async function descargarDeOverpass(r) {
-  const cuerpo = 'data=' + encodeURIComponent(consultaOverpass(r));
+async function descargarDeOverpass(consulta) {
+  const cuerpo = 'data=' + encodeURIComponent(consulta);
   for (let intento = 0; intento < 3; intento++) {
     for (const servidor of SERVIDORES_OVERPASS) {
       try {
@@ -207,7 +258,7 @@ async function descargarDeLaApi(r) {
 // Etiquetas de OSM que usa el mapa: las demás se quitan para que el archivo pese menos
 const ETIQUETAS_UTILES = ['highway', 'name', 'tunnel', 'layer', 'area', 'footway', 'leisure', 'natural',
   'water', 'access', 'garden:type', 'railway', 'station', 'public_transport', 'subway', 'route', 'ref',
-  'type', 'addr:street', 'addr:housenumber'];
+  'type', 'addr:street', 'addr:housenumber', 'boundary', 'admin_level'];
 
 function interesaVia(t) {
   if (!t) {
@@ -224,12 +275,63 @@ function interesaVia(t) {
 
 function interesaRelacion(t) {
   return !!t && ((t.type === 'multipolygon' && (t.leisure === 'park' || t.natural === 'water')) ||
-    t.public_transport === 'stop_area' || t.route === 'subway');
+    t.public_transport === 'stop_area' || t.route === 'subway' ||
+    (t.boundary === 'administrative' && (t.admin_level === '9' || t.admin_level === '10')));
+}
+
+function esSenda(t) {
+  return !!t && ['footway', 'path', 'steps', 'track'].indexOf(t.highway) !== -1;
+}
+
+/* Mapa de Madrid: de los caminos y escaleras solo se guardan los que están
+   dentro de un parque (los demás no se dibujan: ver generar). Se mira en
+   grados, sin proyectar: para saber si un punto está dentro da lo mismo.
+   Los contornos de los parques se montan igual que en anillosDeRelacion. */
+function quitarSendasFueraDeParques(vias, relaciones, todos) {
+  const nodos = new Map();
+  todos.forEach(function (e) {
+    if (e.type === 'node') {
+      nodos.set(e.id, { p: [e.lon, e.lat] });
+    }
+  });
+  const viasPorId = new Map();
+  vias.forEach(function (v) {
+    viasPorId.set(v.id, { ids: v.nodes.filter(function (id) { return nodos.has(id); }) });
+  });
+  const esParque = function (t) { return t && (t.leisure === 'park' || t.leisure === 'garden'); };
+  const contornos = [];
+  vias.forEach(function (v) {
+    if (esParque(v.tags) && v.nodes.length > 3 && v.nodes[0] === v.nodes[v.nodes.length - 1]) {
+      contornos.push(v.nodes.filter(function (id) { return nodos.has(id); }).map(function (id) { return nodos.get(id).p; }));
+    }
+  });
+  relaciones.forEach(function (r) {
+    if (r.tags.type === 'multipolygon' && esParque(r.tags)) {
+      Array.prototype.push.apply(contornos, anillosDeRelacion(r, viasPorId, nodos).exteriores);
+    }
+  });
+  // Recuadro de cada contorno: así casi nunca hace falta la prueba completa
+  const cajas = contornos.map(function (c) {
+    const xs = c.map(function (p) { return p[0]; });
+    const ys = c.map(function (p) { return p[1]; });
+    return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+  });
+  return vias.filter(function (v) {
+    if (!esSenda(v.tags)) {
+      return true;
+    }
+    const n = nodos.get(v.nodes[Math.floor(v.nodes.length / 2)]);
+    return !!n && contornos.some(function (c, i) {
+      const k = cajas[i];
+      return n.p[0] >= k[0] && n.p[0] <= k[2] && n.p[1] >= k[1] && n.p[1] <= k[3] && dentroDe(n.p, c);
+    });
+  });
 }
 
 /* Quita duplicados, se queda solo con lo que usa el mapa y lo ordena.
-   El resultado tiene el mismo formato JSON que dan Overpass y la API de OSM. */
-function filtrar(elementos) {
+   El resultado tiene el mismo formato JSON que dan Overpass y la API de OSM.
+   soloSendasDeParques: para el mapa de Madrid (ver quitarSendasFueraDeParques). */
+function filtrar(elementos, soloSendasDeParques) {
   const unicos = new Map();
   for (const e of elementos) {
     const clave = e.type + '/' + e.id;
@@ -245,7 +347,7 @@ function filtrar(elementos) {
   const viasDeRelaciones = new Set();
   const nodosDeParadas = new Set();
   for (const r of relaciones) {
-    for (const m of r.members) {
+    for (const m of r.members || []) { // los distritos y barrios no traen miembros
       if (r.tags.type === 'multipolygon' && m.type === 'way') {
         viasDeRelaciones.add(m.ref);
       }
@@ -254,9 +356,12 @@ function filtrar(elementos) {
       }
     }
   }
-  const vias = todos.filter(function (e) {
+  let vias = todos.filter(function (e) {
     return e.type === 'way' && (interesaVia(e.tags) || viasDeRelaciones.has(e.id));
   });
+  if (soloSendasDeParques) {
+    vias = quitarSendasFueraDeParques(vias, relaciones, todos);
+  }
 
   const nodosUsados = new Set();
   vias.forEach(function (v) { v.nodes.forEach(function (n) { nodosUsados.add(n); }); });
@@ -270,6 +375,9 @@ function filtrar(elementos) {
     if (e.type === 'node') {
       copia.lat = e.lat;
       copia.lon = e.lon;
+    }
+    if (e.center) {
+      copia.center = e.center; // distritos y barrios: solo su punto central
     }
     if (e.nodes) {
       copia.nodes = e.nodes;
@@ -299,11 +407,22 @@ function filtrar(elementos) {
     .concat(relaciones.sort(porId).map(limpiar));
 }
 
+/* Descarga los datos de la zona con la que se trabaja (ver usarZona).
+   Para Madrid no hay plan B: la API principal de OSM necesitaría cientos de
+   recuadros, y no es para eso. */
 async function descargar() {
+  const madrid = ZONA === ZONA_MADRID;
+  const archivo = madrid ? ARCHIVO_DATOS_MADRID : ARCHIVO_DATOS;
   const r = recuadroDescarga();
-  console.log('Descargando los datos de OpenStreetMap…');
-  const resultado = (await descargarDeOverpass(r)) || (await descargarDeLaApi(r));
-  const elementos = filtrar(resultado.elementos);
+  console.log('Descargando los datos de OpenStreetMap' + (madrid ? ' de Madrid (tarda un par de minutos)' : '') + '…');
+  let resultado = await descargarDeOverpass(madrid ? consultaOverpassMadrid(r) : consultaOverpass(r));
+  if (!resultado && !madrid) {
+    resultado = await descargarDeLaApi(r);
+  }
+  if (!resultado) {
+    throw new Error('Ningún servidor de Overpass ha respondido. Prueba más tarde.');
+  }
+  const elementos = filtrar(resultado.elementos, madrid);
   const cabecera = {
     copyright: 'Datos © colaboradores de OpenStreetMap, con licencia ODbL 1.0 (https://www.openstreetmap.org/copyright)',
     fuente: resultado.fuente,
@@ -315,10 +434,10 @@ async function descargar() {
   const texto = '{\n' +
     Object.keys(cabecera).map(function (k) { return '"' + k + '": ' + JSON.stringify(cabecera[k]) + ',\n'; }).join('') +
     '"elements": [\n' + elementos.map(function (e) { return JSON.stringify(e); }).join(',\n') + '\n]\n}\n';
-  fs.mkdirSync(path.dirname(ARCHIVO_DATOS), { recursive: true });
-  fs.writeFileSync(ARCHIVO_DATOS, texto, 'utf8');
-  console.log('✔ ' + path.relative(RAIZ, ARCHIVO_DATOS) + ' (' + elementos.length + ' elementos, ' +
-    Math.round(texto.length / 1024) + ' KB). Fuente: ' + resultado.fuente);
+  fs.mkdirSync(path.dirname(archivo), { recursive: true });
+  fs.writeFileSync(archivo, madrid ? zlib.gzipSync(texto, { level: 9 }) : texto, madrid ? undefined : 'utf8');
+  console.log('✔ ' + path.relative(RAIZ, archivo) + ' (' + elementos.length + ' elementos, ' +
+    Math.round(fs.statSync(archivo).size / 1024) + ' KB). Fuente: ' + resultado.fuente);
 }
 
 
@@ -331,16 +450,42 @@ async function descargar() {
 const FI = CENTRO.lat * Math.PI / 180;
 const METROS_GRADO_LAT = 111132.954 - 559.822 * Math.cos(2 * FI) + 1.175 * Math.cos(4 * FI);
 const METROS_GRADO_LON = 111412.84 * Math.cos(FI) - 93.5 * Math.cos(3 * FI) + 0.118 * Math.cos(5 * FI);
-const ANCHO = Math.round((ZONA.este - ZONA.oeste) * METROS_GRADO_LON);
-const ALTO = Math.round((ZONA.norte - ZONA.sur) * METROS_GRADO_LAT);
+
+/* Los dos mapas usan la misma proyección; solo cambia la esquina desde la
+   que se mide. La esquina de Madrid se corre un poco para que esté a un
+   número entero de metros de la del barrio: así un punto del barrio pasa al
+   mapa de Madrid sumándole DESPLAZAMIENTO, sin errores de redondeo
+   (js/mapa.js lo usa con Noctua, las estaciones y las rutas). */
+const DESPLAZAMIENTO = [
+  Math.round((ZONA_BARRIO.oeste - LIMITES_MADRID.oeste) * METROS_GRADO_LON),
+  Math.round((LIMITES_MADRID.norte - ZONA_BARRIO.norte) * METROS_GRADO_LAT)
+];
+const ZONA_MADRID = {
+  norte: ZONA_BARRIO.norte + DESPLAZAMIENTO[1] / METROS_GRADO_LAT,
+  sur: LIMITES_MADRID.sur,
+  oeste: ZONA_BARRIO.oeste - DESPLAZAMIENTO[0] / METROS_GRADO_LON,
+  este: LIMITES_MADRID.este
+};
+
+// Tamaño de la zona y recuadros de recorte (el del dibujo, la zona y 30 m
+// más, y el de las manzanas): los calcula usarZona
+let ANCHO = 0;
+let ALTO = 0;
+let RECORTE = null;
+let RECORTE_MANZANAS = null;
+
+function usarZona(zona) {
+  ZONA = zona;
+  ANCHO = Math.round((ZONA.este - ZONA.oeste) * METROS_GRADO_LON);
+  ALTO = Math.round((ZONA.norte - ZONA.sur) * METROS_GRADO_LAT);
+  RECORTE = { x0: -30, y0: -30, x1: ANCHO + 30, y1: ALTO + 30 };
+  RECORTE_MANZANAS = { x0: -60, y0: -60, x1: ANCHO + 60, y1: ALTO + 60 };
+}
+usarZona(ZONA_BARRIO);
 
 function proyectar(lat, lon) {
   return [(lon - ZONA.oeste) * METROS_GRADO_LON, (ZONA.norte - lat) * METROS_GRADO_LAT];
 }
-
-// Recuadros de recorte: el del dibujo (la zona y 30 m más) y el de las manzanas
-const RECORTE = { x0: -30, y0: -30, x1: ANCHO + 30, y1: ALTO + 30 };
-const RECORTE_MANZANAS = { x0: -60, y0: -60, x1: ANCHO + 60, y1: ALTO + 60 };
 
 
 /* 4. UTILIDADES DE GEOMETRÍA ================================================= */
@@ -538,8 +683,9 @@ function centroide(anillo) {
 
 /* 5. LECTURA DE LOS DATOS ==================================================== */
 
-function leerDatos() {
-  const datos = JSON.parse(fs.readFileSync(ARCHIVO_DATOS, 'utf8'));
+function leerDatos(archivo) {
+  const bytes = fs.readFileSync(archivo);
+  const datos = JSON.parse((archivo.endsWith('.gz') ? zlib.gunzipSync(bytes) : bytes).toString('utf8'));
   const nodos = new Map();
   const vias = new Map();
   const relaciones = new Map();
@@ -549,7 +695,7 @@ function leerDatos() {
     } else if (e.type === 'way') {
       vias.set(e.id, { id: e.id, nodes: e.nodes, tags: e.tags || {} });
     } else {
-      relaciones.set(e.id, { id: e.id, members: e.members || [], tags: e.tags || {} });
+      relaciones.set(e.id, { id: e.id, members: e.members || [], tags: e.tags || {}, center: e.center });
     }
   }
   // Puntos (en metros) de una vía; se saltan los nodos que no estén en los datos
@@ -571,12 +717,18 @@ function tipoDeCalle(t) {
     return null;
   }
   const h = t.highway;
+  // Autovías y sus accesos (la M-30 y las que salen de ella)
+  if (h === 'motorway' || h === 'motorway_link') {
+    return 'autovia';
+  }
   const rodada = ['trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified',
     'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'living_street'];
-  if (CALLES_GRANDES.indexOf(t.name) !== -1 && rodada.indexOf(h) !== -1) {
+  /* Grandes: las del barrio de la lista y, en toda la ciudad, las vías
+     principales de OSM (trunk y primary: la Castellana, Alcalá, O'Donnell…) */
+  if ((CALLES_GRANDES.indexOf(t.name) !== -1 && rodada.indexOf(h) !== -1) || h === 'trunk' || h === 'primary') {
     return 'grande';
   }
-  if (['trunk', 'primary', 'secondary', 'trunk_link', 'primary_link', 'secondary_link'].indexOf(h) !== -1) {
+  if (['secondary', 'trunk_link', 'primary_link', 'secondary_link'].indexOf(h) !== -1) {
     return 'media';
   }
   if (rodada.indexOf(h) !== -1) {
@@ -1045,9 +1197,8 @@ function nombreCorto(nombre) {
 
 /* Para cada calle con nombre, posibles sitios para el rótulo: el punto medio
    entre dos cruces seguidos (así el rótulo no cae encima de otra calle).
-   Se eligen primero las calles principales y los tramos más largos, sin
-   repetir una calle a menos de 450 m ni poner dos rótulos a menos de 70 m. */
-function calcularRotulos(datos, evitar) {
+   Devuelve los candidatos de cada calle y su largo total. */
+function candidatosDeRotulos(datos) {
   // Puntos que usan calles con distinto nombre (o los extremos): son cruces
   const usos = new Map();
   const callesConNombre = [];
@@ -1100,7 +1251,16 @@ function calcularRotulos(datos, evitar) {
       candidatos.get(nombre).push({ p: medio, angulo: angulo, largo: largo });
     }
   });
+  return { candidatos: candidatos, largoTotal: largoTotal };
+}
 
+/* Rótulos del barrio: se eligen primero las calles principales y los tramos
+   más largos, sin repetir una calle a menos de 450 m ni poner dos rótulos a
+   menos de 70 m. */
+function calcularRotulos(datos, evitar) {
+  const encontrados = candidatosDeRotulos(datos);
+  const candidatos = encontrados.candidatos;
+  const largoTotal = encontrados.largoTotal;
   const elegidos = [];
   const dentroDelMapa = function (p) {
     return p[0] > 40 && p[0] < ANCHO - 40 && p[1] > 30 && p[1] < ALTO - 30;
@@ -1194,7 +1354,8 @@ function textoMinutos(minutos) {
 }
 
 function generar() {
-  const datos = leerDatos();
+  usarZona(ZONA_BARRIO);
+  const datos = leerDatos(ARCHIVO_DATOS);
 
   // Noctua: el edificio de Jorge Juan, 47
   const edificio = Array.from(datos.vias.values()).find(function (v) {
@@ -1396,10 +1557,13 @@ function generar() {
   linea('    <path class="mapa__parques" d="' + trazado(parques, true) + '"/>');
   linea('    <path class="mapa__sendas" d="' + trazado(sendas) + '"/>');
   linea('    <path class="mapa__agua" d="' + trazado(agua, true) + '"/>');
-  TIPOS_DE_CALLE.forEach(function (tipo) {
+  // Primero todos los bordes y después todas las calles: así los cruces quedan limpios.
+  // Los tipos que no hay en el barrio (las autovías) no se escriben.
+  const tiposConCalles = TIPOS_DE_CALLE.filter(function (tipo) { return trazado(calles[tipo]); });
+  tiposConCalles.forEach(function (tipo) {
     linea('    <path class="mapa__borde mapa__borde--' + tipo + '" d="' + trazado(calles[tipo]) + '"/>');
   });
-  TIPOS_DE_CALLE.forEach(function (tipo) {
+  tiposConCalles.forEach(function (tipo) {
     linea('    <path class="mapa__calle mapa__calle--' + tipo + '" d="' + trazado(calles[tipo]) + '"/>');
   });
   linea('    <g class="mapa__rutas">');
@@ -1459,13 +1623,548 @@ function generar() {
     console.log('  Metro ' + e.nombre + ' (' + textoLineas(e.lineas) + '): ' + Math.round(e.metros) + ' m, ' +
       textoMinutos(e.minutos) + (e.ruta ? ' (con ruta)' : ''));
   });
+  // Lo que necesita el mapa de Madrid (apartado 10)
+  return { noctua: noctua, estaciones: estaciones };
 }
 
+
+/* 10. MAPA DE MADRID (TODO LO QUE QUEDA DENTRO DE LA M-30) ====================
+
+   Las mismas capas y los mismos estilos que el barrio, con tres diferencias:
+   - No va dentro de contacto.html (la página pesaría medio mega más al
+     abrirla): va en data/mapa-madrid.json, y en su copia .js para file://.
+     Cada capa es una lista de trazados (el atributo d de un <path>) y
+     js/mapa.js crea los <path> cuando lo carga.
+   - El dibujo se parte en cuadros de 1 km: cada capa tiene un trazado por
+     cuadro. El navegador no pinta los <path> que quedan fuera de la vista,
+     así que al mover el mapa solo trabaja con lo que se ve.
+   - Los rótulos llevan un tipo que dice desde qué zoom se ven: de lejos, los
+     distritos; a media distancia, los barrios, los parques y las avenidas;
+     de cerca, todas las calles (ver NIVELES_ROTULOS).
+   Noctua, las estaciones cercanas y las rutas no están aquí: js/mapa.js
+   coge las del barrio y les suma DESPLAZAMIENTO. */
+
+const CELDA_MADRID = 1000; // lado de los cuadros, en metros
+/* Simplificación (en metros): algo más que en el barrio, porque el mapa de
+   Madrid se ve sobre todo de más lejos y así pesa bastante menos */
+const TOLERANCIA_MADRID = 1.5;
+// Los jardines de menos de 800 m² (los de las plazas, sobre todo) no se dibujan
+const AREA_MINIMA_PARQUE_MADRID = 800;
+
+/* Tipos de rótulo. desde y hasta: entre qué zooms se ven (en píxeles por
+   metro; js/mapa.js usa los mismos). letra y alto: lo que ocupan en la
+   pantalla, en píxeles (cada letra, con su espaciado, y el alto), según
+   los estilos de .rotulo en css/estilos.css. Dos rótulos que se ven a la
+   vez no pueden montarse con el zoom más pequeño con el que coinciden.
+   (Los distritos se comprueban con 0,045: el mapa entero en un móvil de 360 px.) */
+const NIVELES_ROTULOS = {
+  d: { desde: 0, hasta: 0.3, letra: 12, alto: 18, comprobar: 0.045 }, // distritos
+  b: { desde: 0.3, hasta: 0.9, letra: 9.5, alto: 15 },                // barrios
+  p: { desde: 0.3, hasta: Infinity, letra: 9.5, alto: 15 },           // parques
+  a: { desde: 0.5, hasta: Infinity, letra: 9.2, alto: 15 },           // avenidas
+  c: { desde: 0.9, hasta: Infinity, letra: 8.4, alto: 14 },           // calles
+  m: { desde: 0.3, hasta: Infinity, ancho: 22, alto: 22 },            // estaciones de metro (la «M»)
+  n: { desde: 0.9, hasta: Infinity, letra: 6.6, alto: 14 }            // nombres de las estaciones
+};
+// Las estaciones son círculos de 18 px; su nombre empieza 14 px a la derecha
+const SEPARACION_NOMBRE_ESTACION = 14;
+
+// Un parque se rotula si tiene al menos 8 hectáreas
+const AREA_PARQUE_CON_NOMBRE = 80000;
+
+/* Caja de un rótulo con un zoom: centro, medio ancho y medio alto en metros,
+   y su dirección. Los nombres de las estaciones empiezan a la derecha de la
+   «M», así que su centro se corre hacia la derecha (menos metros cuanto
+   más zoom). */
+function cajaDeRotulo(r, zoom) {
+  const nivel = NIVELES_ROTULOS[r.tipo];
+  const anchoPx = nivel.ancho || r.texto.length * nivel.letra + 6;
+  const centro = r.tipo === 'n'
+    ? [r.p[0] + (SEPARACION_NOMBRE_ESTACION + anchoPx / 2) / zoom, r.p[1]]
+    : r.p;
+  const a = (r.angulo || 0) * Math.PI / 180;
+  return { c: centro, w: anchoPx / 2 / zoom, h: nivel.alto / 2 / zoom, u: [Math.cos(a), Math.sin(a)] };
+}
+
+/* ¿Se tocan dos cajas giradas? Teorema del eje separador: si en alguno de
+   los cuatro ejes (los dos lados de cada caja) sus sombras no se tocan,
+   están separadas. */
+function seMontan(A, B) {
+  const ejes = [A.u, [-A.u[1], A.u[0]], B.u, [-B.u[1], B.u[0]]];
+  const d = [B.c[0] - A.c[0], B.c[1] - A.c[1]];
+  return ejes.every(function (e) {
+    const sombra = function (K) {
+      return K.w * Math.abs(K.u[0] * e[0] + K.u[1] * e[1]) + K.h * Math.abs(-K.u[1] * e[0] + K.u[0] * e[1]);
+    };
+    return Math.abs(d[0] * e[0] + d[1] * e[1]) <= sombra(A) + sombra(B);
+  });
+}
+
+/* Coloca los rótulos de uno en uno, en orden de importancia: un candidato
+   entra si no se monta con ninguno de los ya colocados que se ven a la vez
+   que él. fijos: cosas que hay que dejar libres (los blips de Noctua y de
+   las estaciones cercanas), con su tamaño en píxeles. */
+function colocarRotulos(candidatos, fijos) {
+  const colocados = [];
+  const radio = function (r, zoom) {
+    const k = cajaDeRotulo(r, zoom);
+    return Math.hypot(k.w, k.h) + (r.tipo === 'n' ? (SEPARACION_NOMBRE_ESTACION + k.w * zoom) / zoom : 0);
+  };
+  return candidatos.filter(function (r) {
+    const nivel = NIVELES_ROTULOS[r.tipo];
+    const libre = colocados.every(function (o) {
+      const otro = NIVELES_ROTULOS[o.tipo];
+      if (nivel.desde >= otro.hasta || otro.desde >= nivel.hasta) {
+        return true; // nunca se ven a la vez
+      }
+      const zoom = Math.max(nivel.comprobar || nivel.desde, otro.comprobar || otro.desde);
+      if (distancia(r.p, o.p) > radio(r, zoom) + radio(o, zoom)) {
+        return true; // lejos: ni hace falta mirar las cajas
+      }
+      return !seMontan(cajaDeRotulo(r, zoom), cajaDeRotulo(o, zoom));
+    }) && fijos.every(function (f) {
+      const zoom = Math.max(nivel.comprobar || nivel.desde, 0.3);
+      const k = cajaDeRotulo(r, zoom);
+      return !seMontan(k, { c: f.p, w: f.ancho / 2 / zoom, h: f.alto / 2 / zoom, u: [1, 0] });
+    });
+    if (libre) {
+      colocados.push(r);
+    }
+    return libre;
+  });
+}
+
+/* Áreas para el mapa de Madrid: como prepararAreas, pero cada contorno
+   exterior va junto a sus huecos (si no, al partir el dibujo en cuadros, un
+   hueco podría acabar en otro <path> y no se recortaría). */
+function prepararAreasConHuecos(areas, tolerancia) {
+  const grupos = [];
+  areas.forEach(function (area) {
+    const anillos = [];
+    [area.exterior].concat(area.interiores).forEach(function (anillo, i) {
+      let recortado = recortarPoligono(anillo, RECORTE);
+      if (recortado.length < 3) {
+        return;
+      }
+      recortado = simplificarAnillo(recortado, tolerancia);
+      if (recortado.length < 3 || (i > 0 && !anillos.length)) {
+        return;
+      }
+      if ((areaConSigno(recortado) > 0) !== (i === 0)) {
+        recortado.reverse();
+      }
+      anillos.push(recortado);
+    });
+    if (anillos.length) {
+      grupos.push(anillos);
+    }
+  });
+  return grupos;
+}
+
+/* Une las líneas que se tocan por un extremo (en OSM, una calle viene en
+   muchos trozos): menos trozos son menos letras en el trazado. Las
+   coordenadas se redondean al metro antes, como hará trazado. */
+function unirLineas(lineas) {
+  const clave = function (p) { return Math.round(p[0]) + ',' + Math.round(p[1]); };
+  const porExtremo = new Map();
+  const vivas = lineas.map(function (l) { return l.slice(); });
+  function apuntar(i) {
+    [0, vivas[i].length - 1].forEach(function (k) {
+      const c = clave(vivas[i][k]);
+      if (!porExtremo.has(c)) {
+        porExtremo.set(c, new Set());
+      }
+      porExtremo.get(c).add(i);
+    });
+  }
+  function borrar(i) {
+    [0, vivas[i].length - 1].forEach(function (k) {
+      const lista = porExtremo.get(clave(vivas[i][k]));
+      if (lista) {
+        lista.delete(i);
+      }
+    });
+  }
+  vivas.forEach(function (l, i) { apuntar(i); });
+  const usadas = new Set();
+  vivas.forEach(function (l, i) {
+    if (usadas.has(i)) {
+      return;
+    }
+    let unida = true;
+    while (unida) {
+      unida = false;
+      const actual = vivas[i];
+      const fin = clave(actual[actual.length - 1]);
+      const inicio = clave(actual[0]);
+      const lista = Array.from(porExtremo.get(fin) || []).concat(Array.from(porExtremo.get(inicio) || []));
+      for (const j of lista) {
+        if (j === i || usadas.has(j)) {
+          continue;
+        }
+        const otra = vivas[j];
+        borrar(i);
+        borrar(j);
+        if (clave(otra[0]) === fin) {
+          vivas[i] = actual.concat(otra.slice(1));
+        } else if (clave(otra[otra.length - 1]) === fin) {
+          vivas[i] = actual.concat(otra.slice(0, -1).reverse());
+        } else if (clave(otra[otra.length - 1]) === inicio) {
+          vivas[i] = otra.concat(actual.slice(1));
+        } else {
+          vivas[i] = otra.slice().reverse().concat(actual.slice(1));
+        }
+        usadas.add(j);
+        apuntar(i);
+        unida = true;
+        break;
+      }
+    }
+  });
+  return vivas.filter(function (l, i) { return !usadas.has(i); });
+}
+
+/* Como trazado (apartado 9), pero cada trozo empieza con un salto relativo
+   (m) desde donde acabó el anterior: "m12-40" ocupa menos que "M5230 7811".
+   Tras cerrar un polígono (z), el punto actual vuelve a su primer punto. */
+function trazadoCompacto(lineas, cerrar) {
+  let d = '';
+  let actual = null;
+  lineas.forEach(function (linea) {
+    const puntos = [];
+    linea.forEach(function (p) {
+      const q = [redondear(p[0]), redondear(p[1])];
+      const ultimo = puntos[puntos.length - 1];
+      if (!ultimo || ultimo[0] !== q[0] || ultimo[1] !== q[1]) {
+        puntos.push(q);
+      }
+    });
+    if (puntos.length < (cerrar ? 3 : 2)) {
+      return;
+    }
+    const relativos = [];
+    for (let i = 1; i < puntos.length; i++) {
+      relativos.push(puntos[i][0] - puntos[i - 1][0], puntos[i][1] - puntos[i - 1][1]);
+    }
+    d += (actual ? 'm' + unirNumeros([puntos[0][0] - actual[0], puntos[0][1] - actual[1]]) : 'M' + unirNumeros(puntos[0])) +
+      'l' + unirNumeros(relativos) + (cerrar ? 'z' : '');
+    actual = cerrar ? puntos[0] : puntos[puntos.length - 1];
+  });
+  return d;
+}
+
+/* Reparte en cuadros de CELDA_MADRID metros y devuelve un trazado por cuadro.
+   - Líneas: se cortan por los bordes de los cuadros. Los dos trozos acaban
+     en el mismo punto y con el extremo redondeado, así que no se nota.
+   - Polígonos (grupos de anillos): enteros, en el cuadro de su centro. */
+function trazadosPorCuadros(elementos, sonPoligonos) {
+  const cuadros = new Map();
+  function meter(i, j, elemento) {
+    const clave = j * 1000 + i; // fila y columna: se ordenan de norte a sur
+    if (!cuadros.has(clave)) {
+      cuadros.set(clave, []);
+    }
+    cuadros.get(clave).push(elemento);
+  }
+  elementos.forEach(function (elemento) {
+    const puntos = sonPoligonos ? elemento[0] : elemento;
+    const xs = puntos.map(function (p) { return p[0]; });
+    const ys = puntos.map(function (p) { return p[1]; });
+    const caja = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+    if (sonPoligonos) {
+      meter(Math.floor((caja[0] + caja[2]) / 2 / CELDA_MADRID), Math.floor((caja[1] + caja[3]) / 2 / CELDA_MADRID), elemento);
+      return;
+    }
+    for (let i = Math.floor(caja[0] / CELDA_MADRID); i <= Math.floor(caja[2] / CELDA_MADRID); i++) {
+      for (let j = Math.floor(caja[1] / CELDA_MADRID); j <= Math.floor(caja[3] / CELDA_MADRID); j++) {
+        const cuadro = { x0: i * CELDA_MADRID, y0: j * CELDA_MADRID, x1: (i + 1) * CELDA_MADRID, y1: (j + 1) * CELDA_MADRID };
+        recortarLinea(elemento, cuadro).forEach(function (trozo) { meter(i, j, trozo); });
+      }
+    }
+  });
+  return Array.from(cuadros.keys()).sort(function (a, b) { return a - b; }).map(function (clave) {
+    const lista = cuadros.get(clave);
+    return sonPoligonos
+      ? trazadoCompacto([].concat.apply([], lista), true)
+      : trazadoCompacto(unirLineas(lista));
+  }).filter(Boolean);
+}
+
+/* Estaciones de metro de toda la zona, con sus líneas (como en el barrio:
+   las líneas de las paradas de su zona de parada). Varias estaciones con el
+   mismo nombre (una por línea) se juntan en una. */
+function estacionesDeMetro(datos) {
+  const porNombre = new Map();
+  datos.nodos.forEach(function (nodo) {
+    if (nodo.tags.railway !== 'station' || nodo.tags.station !== 'subway' || !nodo.tags.name) {
+      return;
+    }
+    const lineas = new Set();
+    datos.relaciones.forEach(function (zona) {
+      if (zona.tags.public_transport !== 'stop_area' ||
+        !zona.members.some(function (m) { return m.type === 'node' && m.ref === nodo.id; })) {
+        return;
+      }
+      const miembros = new Set(zona.members.filter(function (m) { return m.type === 'node'; }).map(function (m) { return m.ref; }));
+      datos.relaciones.forEach(function (linea) {
+        if (linea.tags.route === 'subway' && linea.tags.ref &&
+          linea.members.some(function (m) { return m.type === 'node' && miembros.has(m.ref); })) {
+          lineas.add(linea.tags.ref.replace(/^L/, ''));
+        }
+      });
+    });
+    const previa = porNombre.get(nodo.tags.name);
+    if (previa) {
+      lineas.forEach(function (l) { previa.lineas.add(l); });
+      previa.puntos.push(nodo.p);
+    } else {
+      porNombre.set(nodo.tags.name, { nombre: nodo.tags.name, lineas: lineas, puntos: [nodo.p] });
+    }
+  });
+  return Array.from(porNombre.values()).map(function (e) {
+    // El punto: la media de las estaciones con ese nombre
+    const p = [0, 1].map(function (k) {
+      return e.puntos.reduce(function (s, q) { return s + q[k]; }, 0) / e.puntos.length;
+    });
+    return {
+      nombre: e.nombre,
+      rotulo: e.nombre.replace(/'/g, '’'), // O’Donnell, con el apóstrofo tipográfico (como en las calles)
+      p: p,
+      lineas: Array.from(e.lineas).sort(function (a, b) { return a - b; })
+    };
+  }).filter(function (e) {
+    return e.lineas.length && e.p[0] > 40 && e.p[0] < ANCHO - 40 && e.p[1] > 40 && e.p[1] < ALTO - 40;
+  });
+}
+
+/* Escribe data/mapa-madrid.json y su copia .js. Un dato por línea: el
+   archivo se puede leer y comparar con Git. */
+function escribirDatosMadrid(datos) {
+  const partes = Object.keys(datos).map(function (clave) {
+    const valor = datos[clave];
+    if (Array.isArray(valor) && Array.isArray(valor[0])) {
+      return '"' + clave + '": [\n' + valor.map(function (v) { return '  ' + JSON.stringify(v); }).join(',\n') + '\n]';
+    }
+    if (valor && typeof valor === 'object' && !Array.isArray(valor)) {
+      return '"' + clave + '": {\n' + Object.keys(valor).map(function (k) {
+        return '  "' + k + '": [\n' + valor[k].map(function (v) { return '    ' + JSON.stringify(v); }).join(',\n') + '\n  ]';
+      }).join(',\n') + '\n}';
+    }
+    return '"' + clave + '": ' + JSON.stringify(valor);
+  });
+  const texto = '{\n' + partes.join(',\n') + '\n}\n';
+  JSON.parse(texto); // que sea JSON válido
+  fs.writeFileSync(SALIDA_MADRID + '.json', texto, 'utf8');
+  /* La copia .js, como las de tools/generar-copias-js.js (ver js/datos.js),
+     pero escrita aquí: con la sangría de JSON.stringify(datos, null, 2), cada
+     número de los rótulos iría en su línea y pesaría el doble. */
+  fs.writeFileSync(SALIDA_MADRID + '.js',
+    '/* Archivo generado automáticamente a partir de mapa-madrid.json.\n' +
+    '   No lo edites a mano: lo escribe node tools/generar-mapa.js */\n' +
+    'window.NOCTUA_DATOS = window.NOCTUA_DATOS || {};\n' +
+    'window.NOCTUA_DATOS[\'mapa-madrid\'] = ' + texto.trimEnd() + ';\n', 'utf8');
+  return texto;
+}
+
+function generarMadrid(barrio) {
+  usarZona(ZONA_MADRID);
+  const datos = leerDatos(ARCHIVO_DATOS_MADRID);
+  const mover = function (p) { return [p[0] + DESPLAZAMIENTO[0], p[1] + DESPLAZAMIENTO[1]]; };
+
+  // Capas: las mismas reglas que en el barrio (apartado 9)
+  const parquesOriginales = recogerAreas(datos, function (t) {
+    return (t.leisure === 'park' || t.leisure === 'garden') && t.access !== 'private' && t['garden:type'] !== 'private';
+  }, 300);
+  const parques = prepararAreasConHuecos(parquesOriginales.filter(function (a) {
+    return Math.abs(areaConSigno(a.exterior)) >= AREA_MINIMA_PARQUE_MADRID;
+  }), TOLERANCIA_MADRID);
+  const agua = prepararAreasConHuecos(recogerAreas(datos, function (t) { return t.natural === 'water'; }, 40), TOLERANCIA_MADRID);
+  const cajasParques = parquesOriginales.map(function (a) {
+    const xs = a.exterior.map(function (p) { return p[0]; });
+    const ys = a.exterior.map(function (p) { return p[1]; });
+    return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+  });
+  const calles = {};
+  TIPOS_DE_CALLE.forEach(function (tipo) { calles[tipo] = []; });
+  const sendas = [];
+  datos.vias.forEach(function (via) {
+    const tipo = tipoDeCalle(via.tags);
+    if (!tipo || via.puntos.length < 2) {
+      return;
+    }
+    const trozos = recortarLinea(via.puntos, RECORTE).map(function (t) { return simplificar(t, TOLERANCIA_MADRID); });
+    if (tipo === 'senda') {
+      const medio = via.puntos[Math.floor(via.puntos.length / 2)];
+      const enUnParque = parquesOriginales.some(function (a, i) {
+        const k = cajasParques[i];
+        return medio[0] >= k[0] && medio[0] <= k[2] && medio[1] >= k[1] && medio[1] <= k[3] && dentroDe(medio, a.exterior);
+      });
+      if (enUnParque) {
+        Array.prototype.push.apply(sendas, trozos);
+      }
+      return;
+    }
+    Array.prototype.push.apply(calles[tipo], trozos);
+  });
+
+  const capas = {
+    parques: trazadosPorCuadros(parques, true),
+    sendas: trazadosPorCuadros(sendas, false),
+    agua: trazadosPorCuadros(agua, true)
+  };
+  TIPOS_DE_CALLE.forEach(function (tipo) {
+    capas[tipo] = trazadosPorCuadros(calles[tipo], false);
+  });
+
+  /* Rótulos, de más a menos importantes (el orden decide quién se queda el
+     sitio): distritos, estaciones, parques, barrios, avenidas y calles */
+  const dentro = function (p, margen) {
+    return p[0] > margen && p[0] < ANCHO - margen && p[1] > margen && p[1] < ALTO - margen;
+  };
+  const candidatos = [];
+  const divisiones = Array.from(datos.relaciones.values()).filter(function (r) {
+    return r.tags.boundary === 'administrative' && r.center && r.tags.name;
+  });
+  ['9', '10'].forEach(function (nivel) {
+    divisiones.filter(function (r) { return r.tags.admin_level === nivel; }).forEach(function (r) {
+      const p = proyectar(r.center.lat, r.center.lon);
+      if (dentro(p, 300)) {
+        candidatos.push({ p: p, angulo: 0, texto: r.tags.name.toLocaleUpperCase('es'), tipo: nivel === '9' ? 'd' : 'b' });
+      }
+    });
+  });
+
+  // Las estaciones del barrio ya son blips: no se repiten
+  const blips = barrio.estaciones.map(function (e) { return e.nombre; });
+  const estaciones = estacionesDeMetro(datos).filter(function (e) { return blips.indexOf(e.nombre) === -1; });
+  estaciones.forEach(function (e) {
+    candidatos.push({ p: e.p, angulo: 0, texto: 'M', tipo: 'm', estacion: e });
+  });
+
+  parquesOriginales.forEach(function (a) {
+    if (!a.tags.name || Math.abs(areaConSigno(a.exterior)) < AREA_PARQUE_CON_NOMBRE) {
+      return;
+    }
+    const visible = recortarPoligono(a.exterior, { x0: 0, y0: 0, x1: ANCHO, y1: ALTO });
+    if (visible.length > 2) {
+      const c = centroide(visible);
+      if (dentro(c, 100)) {
+        candidatos.push({ p: c, angulo: 0, texto: nombreCorto(a.tags.name), tipo: 'p', area: Math.abs(areaConSigno(visible)) });
+      }
+    }
+  });
+  // Los parques grandes primero
+  const primeroDeParque = candidatos.findIndex(function (c) { return c.tipo === 'p'; });
+  if (primeroDeParque !== -1) {
+    const deParques = candidatos.splice(primeroDeParque).sort(function (a, b) { return b.area - a.area; });
+    Array.prototype.push.apply(candidatos, deParques);
+  }
+
+  /* Calles: los mismos sitios que en el barrio (el punto medio entre dos
+     cruces). Avenidas: las calles grandes y las autovías, en sus tramos más
+     largos y sin repetir a menos de 1,2 km. Calles: todas, sin repetir a
+     menos de 450 m, como en el barrio. */
+  const tipoPorNombre = new Map();
+  datos.vias.forEach(function (via) {
+    const tipo = tipoDeCalle(via.tags);
+    if (via.tags.name && tipo) {
+      const previo = tipoPorNombre.get(via.tags.name);
+      if (!previo || TIPOS_DE_CALLE.indexOf(tipo) > TIPOS_DE_CALLE.indexOf(previo)) {
+        tipoPorNombre.set(via.tags.name, tipo);
+      }
+    }
+  });
+  const encontrados = candidatosDeRotulos(datos);
+  // Los túneles, los ramales y las calzadas laterales de la M-30 tienen nombre
+  // propio en OSM, pero en el mapa solo estorban: ya se lee «M-30» al lado
+  const SIN_ROTULO = /^(Túnel|Bypass|Calzada lateral)\b/i;
+  const nombres = Array.from(encontrados.candidatos.keys())
+    .filter(function (n) { return encontrados.largoTotal.get(n) >= 250 && !SIN_ROTULO.test(n); })
+    .sort(function (a, b) { return encontrados.largoTotal.get(b) - encontrados.largoTotal.get(a); });
+  const esAvenida = function (n) { return ['grande', 'autovia'].indexOf(tipoPorNombre.get(n)) !== -1; };
+  [['a', 1200, 120], ['c', 450, 0]].forEach(function (reglas) {
+    nombres.forEach(function (nombre) {
+      if (reglas[0] === 'a' && !esAvenida(nombre)) {
+        return;
+      }
+      // La M-30 se llama «Calle 30» en OSM (su nombre oficial), pero todos la conocen por M-30
+      const texto = nombre === 'Calle 30' ? 'M-30' : nombreCorto(nombre);
+      const minimo = Math.max(60, reglas[2], texto.length * 6.5);
+      const propios = [];
+      encontrados.candidatos.get(nombre)
+        .filter(function (c) { return c.largo >= minimo && dentro(c.p, 40); })
+        .sort(function (a, b) { return b.largo - a.largo; })
+        .forEach(function (c) {
+          if (propios.every(function (o) { return distancia(o, c.p) >= reglas[1]; })) {
+            propios.push(c.p);
+            candidatos.push({ p: c.p, angulo: c.angulo, texto: texto, tipo: reglas[0] });
+          }
+        });
+    });
+  });
+
+  /* Lo que hay que dejar libre: Noctua (44 px) y las estaciones del barrio
+     (una píldora de unos 80 × 28 px que empieza 14 px a la izquierda del
+     punto: su centro está unos 26 px a la derecha) */
+  const fijos = [{ p: mover(barrio.noctua), ancho: 56, alto: 56 }].concat(barrio.estaciones.map(function (e) {
+    return { p: [mover(e.p)[0] + 26 / 0.9, mover(e.p)[1]], ancho: 84, alto: 32 };
+  }));
+  const elegidos = colocarRotulos(candidatos, fijos);
+  // El nombre de cada estación que tiene sitio (después de los demás: es lo menos importante)
+  const nombresDeEstaciones = colocarRotulos(elegidos.concat(elegidos.filter(function (r) { return r.tipo === 'm'; })
+    .map(function (r) { return { p: r.p, angulo: 0, texto: r.estacion.rotulo, tipo: 'n', estacion: r.estacion }; })), fijos)
+    .filter(function (r) { return r.tipo === 'n'; });
+
+  const redondo = function (n) { return Math.round(n); };
+  const rotulos = elegidos.filter(function (r) { return r.tipo !== 'm'; }).map(function (r) {
+    return [redondo(r.p[0]), redondo(r.p[1]), redondo(r.angulo), r.texto, r.tipo];
+  });
+  const conNombre = new Set(nombresDeEstaciones.map(function (r) { return r.estacion; }));
+  const metro = elegidos.filter(function (r) { return r.tipo === 'm'; }).map(function (r) {
+    return [redondo(r.p[0]), redondo(r.p[1]), conNombre.has(r.estacion) ? r.estacion.rotulo : '', r.estacion.lineas.join(' ')];
+  });
+
+  const texto = escribirDatosMadrid({
+    copyright: 'Datos © colaboradores de OpenStreetMap, con licencia ODbL 1.0 (https://www.openstreetmap.org/copyright)',
+    generado: 'node tools/generar-mapa.js con los datos de OpenStreetMap del ' + datos.cabecera.descargado.slice(0, 10) +
+      '. No lo edites a mano. 1 unidad = 1 metro.',
+    descripcion: 'Mapa de Madrid dentro de la M-30, dibujado con datos de OpenStreetMap y centrado en el barrio de Salamanca.',
+    ancho: ANCHO,
+    alto: ALTO,
+    desplazamiento: DESPLAZAMIENTO,
+    capas: capas,
+    rotulos: rotulos,
+    metro: metro
+  });
+
+  const kb = function (n) { return (n / 1024).toFixed(0) + ' KB'; };
+  console.log('✔ Mapa de Madrid escrito en data/mapa-madrid.json: ' + kb(Buffer.byteLength(texto, 'utf8')) +
+    ' (' + kb(zlib.gzipSync(texto).length) + ' comprimido), ' + ANCHO + ' × ' + ALTO + ' m');
+  console.log('  ' + Object.keys(capas).map(function (k) {
+    return k + ' ' + kb(capas[k].join('').length);
+  }).join(', ') + ', rótulos ' + kb(JSON.stringify(rotulos).length));
+  const cuenta = {};
+  elegidos.concat(nombresDeEstaciones).forEach(function (r) { cuenta[r.tipo] = (cuenta[r.tipo] || 0) + 1; });
+  console.log('  Rótulos: ' + Object.keys(cuenta).map(function (k) { return k + ' ' + cuenta[k]; }).join(', ') +
+    '. Desplazamiento desde el barrio: ' + DESPLAZAMIENTO.join(', ') + ' m');
+}
+
+
+/* Primero el barrio y después Madrid (que usa a Noctua y las estaciones del
+   barrio). Si falta el archivo de datos de uno de los dos, se descarga. */
 async function principal() {
-  if (process.argv.indexOf('--descargar') !== -1 || !fs.existsSync(ARCHIVO_DATOS)) {
+  const descargarOtraVez = process.argv.indexOf('--descargar') !== -1;
+  usarZona(ZONA_BARRIO);
+  if (descargarOtraVez || !fs.existsSync(ARCHIVO_DATOS)) {
     await descargar();
   }
-  generar();
+  const barrio = generar();
+  usarZona(ZONA_MADRID);
+  if (descargarOtraVez || !fs.existsSync(ARCHIVO_DATOS_MADRID)) {
+    await descargar();
+  }
+  generarMadrid(barrio);
 }
 
 principal().catch(function (error) {

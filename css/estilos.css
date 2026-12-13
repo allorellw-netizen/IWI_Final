@@ -3894,7 +3894,11 @@ textarea.campo {
    tinta, grises y el naranja solo para Noctua y la ruta.
    El dibujo está en metros (1 unidad = 1 m): los grosores de las calles
    del SVG son metros y crecen con el zoom. La ruta, los rótulos y los
-   blips no: tienen siempre el mismo tamaño en la pantalla. */
+   blips no: tienen siempre el mismo tamaño en la pantalla.
+   Con JavaScript, el barrio se cambia por Madrid entero (dentro de la
+   M-30): .mapa--madrid. Al alejarse se ocultan las calles pequeñas
+   (.mapa--muy-lejos) y las grandes se ensanchan para seguir viéndose
+   (.mapa--lejisimos y .mapa--madrid-entero). */
 
 .mapa-barrio {
   margin-top: clamp(3rem, 2rem + 4vw, 5rem);
@@ -3977,6 +3981,16 @@ textarea.campo {
 .mapa--arrastrando .mapa__visor {
   cursor: grabbing;
 }
+/* Mientras se arrastra o se pellizca con más de 1 km² de ciudad en la
+   pantalla (.mapa--mucho, lo pone js/mapa.js), las calles se pintan sin
+   suavizar los bordes (antialiasing): es lo que más cuesta, y el arrastre
+   bajaba de 60 a 15-25 fotogramas por segundo. Con el mapa en movimiento no
+   se nota; al soltar, se vuelve a pintar suavizado. Con menos ciudad en la
+   pantalla no hace falta (y cambiar de modo también cuesta un poco). */
+.mapa--arrastrando.mapa--mucho .mapa__mundo,
+.mapa--precalentar .mapa__mundo {
+  shape-rendering: optimizeSpeed;
+}
 .mapa__visor:focus-visible {
   outline: 3px solid var(--naranja);
   outline-offset: -3px;
@@ -3986,10 +4000,24 @@ textarea.campo {
   width: 100%;
   height: 100%;
 }
+/* Capa de los rótulos (la crea js/mapa.js): encima del dibujo y sin zoom */
+.mapa__capa-rotulos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
 
 /* Capas del dibujo (en metros) */
 .mapa__fondo {
   fill: var(--tinta);
+}
+/* Mapa de Madrid: el fondo tiene el color de las manzanas y las calles, con
+   su borde oscuro, las separan (así no hace falta dibujar cada manzana) */
+.mapa__fondo--ciudad {
+  fill: #1E2129;
 }
 .mapa__manzanas {
   fill: #1E2129; /* un poco más clara que la tinta */
@@ -4017,22 +4045,59 @@ textarea.campo {
 .mapa__borde {
   stroke: var(--tinta);
 }
+.mapa__borde--autovia { stroke-width: 27; }
 .mapa__borde--grande { stroke-width: 21; }
 .mapa__borde--media { stroke-width: 16; }
 .mapa__borde--normal { stroke-width: 12; }
 .mapa__borde--peatonal { stroke-width: 8; }
+.mapa__calle--autovia { stroke: #EEF0F3; stroke-width: 20; }
 .mapa__calle--grande { stroke: #D9DCE1; stroke-width: 15; }
 .mapa__calle--media { stroke: #BEC2CA; stroke-width: 11; }
 .mapa__calle--normal { stroke: #9DA3AE; stroke-width: 7.5; }
 .mapa__calle--peatonal { stroke: #6E7480; stroke-width: 5; }
 
-/* Ruta tipo GPS: trazo naranja grueso con borde oscuro. vector-effect hace
-   que el grosor sea siempre el mismo en la pantalla, con cualquier zoom. */
+/* Con Madrid entero en la pantalla, una calle de 15 m mediría menos de un
+   píxel: por debajo de 0,12 y de 0,07 px por metro (las clases las pone
+   js/mapa.js), las calles grandes se dibujan más anchas que en la realidad.
+   Son escalones fijos y no un cálculo con el zoom: así, al cambiar el zoom,
+   el navegador no tiene que recalcular el trazo de todas las calles. */
+.mapa--lejisimos .mapa__borde--autovia { stroke-width: 58; }
+.mapa--lejisimos .mapa__borde--grande { stroke-width: 45; }
+.mapa--lejisimos .mapa__borde--media { stroke-width: 34; }
+.mapa--lejisimos .mapa__calle--autovia { stroke-width: 44; }
+.mapa--lejisimos .mapa__calle--grande { stroke-width: 33; }
+.mapa--lejisimos .mapa__calle--media { stroke-width: 24; }
+.mapa--madrid-entero .mapa__borde--autovia { stroke-width: 92; }
+.mapa--madrid-entero .mapa__borde--grande { stroke-width: 70; }
+.mapa--madrid-entero .mapa__borde--media { stroke-width: 54; }
+.mapa--madrid-entero .mapa__calle--autovia { stroke-width: 70; }
+.mapa--madrid-entero .mapa__calle--grande { stroke-width: 52; }
+.mapa--madrid-entero .mapa__calle--media { stroke-width: 38; }
+
+/* Muy lejos (todo un distrito en la pantalla): solo las calles grandes */
+.mapa--muy-lejos .mapa__borde--normal,
+.mapa--muy-lejos .mapa__calle--normal,
+.mapa--muy-lejos .mapa__borde--peatonal,
+.mapa--muy-lejos .mapa__calle--peatonal,
+.mapa--muy-lejos .mapa__sendas {
+  display: none;
+}
+
+/* Ruta tipo GPS: trazo naranja grueso con borde oscuro, siempre del mismo
+   grosor en la pantalla, con cualquier zoom.
+   - Sin JavaScript, con vector-effect: non-scaling-stroke.
+   - Con JavaScript, dividiendo entre --mapa-zoom, que js/mapa.js pone en el
+     grupo de las rutas al cambiar el zoom. vector-effect obligaba a
+     recalcular el trazo en cada fotograma de la animación del zoom, y en
+     Chrome y Edge iba a tirones. */
 .mapa__ruta,
 .mapa__ruta-borde {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.mapa:not(.mapa--activo) .mapa__ruta,
+.mapa:not(.mapa--activo) .mapa__ruta-borde {
   vector-effect: non-scaling-stroke;
 }
 .mapa__ruta-borde {
@@ -4042,6 +4107,12 @@ textarea.campo {
 .mapa__ruta {
   stroke: var(--naranja);
   stroke-width: 5.5px;
+}
+.mapa--activo .mapa__ruta-borde {
+  stroke-width: calc(10px / var(--mapa-zoom, 1));
+}
+.mapa--activo .mapa__ruta {
+  stroke-width: calc(5.5px / var(--mapa-zoom, 1));
 }
 
 /* Rótulos de las calles: mayúsculas pequeñas y espaciadas, en el sentido de
@@ -4068,9 +4139,54 @@ textarea.campo {
   fill: #A9C9B2;
   letter-spacing: 0.24em;
 }
-/* Con el mapa alejado, solo se ven los rótulos principales (lo pone js/mapa.js) */
-.mapa--lejos .rotulo:not(.rotulo--principal) {
+/* Con el mapa alejado, solo se ven los rótulos principales (lo pone js/mapa.js).
+   En el mapa de Madrid, qué rótulos se ven lo decide js/mapa.js. */
+.mapa--lejos:not(.mapa--madrid) .rotulo:not(.rotulo--principal) {
   display: none;
+}
+/* Mapa de Madrid: distritos (de lejos), barrios (a media distancia) y
+   nombres de las estaciones de metro (de cerca) */
+.rotulo--distrito {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  fill: var(--blanco);
+}
+.rotulo--barrio {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  fill: #C9CDD4;
+}
+.rotulo--estacion {
+  font-size: 10px;
+  letter-spacing: 0;
+  text-anchor: start;
+}
+/* Estaciones de metro lejanas: la «M» de los blips, más pequeña y sin botón */
+.marca-metro circle {
+  fill: var(--papel);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+.marca-metro text {
+  font-family: var(--fuente-texto);
+  font-size: 10px;
+  font-weight: 800;
+  fill: var(--tinta);
+  text-anchor: middle;
+}
+/* Un rótulo que aparece durante la animación del zoom espera a que el
+   dibujo llegue: invisible hasta el final y entonces aparece */
+.rotulo--espera {
+  animation: rotulo-espera 0.45s steps(1, end) both;
+}
+@keyframes rotulo-espera {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Blips sencillos del SVG, solo sin JavaScript */
@@ -4104,14 +4220,25 @@ textarea.campo {
 }
 
 /* Lo que se mueve con el mapa: mismo tiempo y misma curva para todo, así
-   los rótulos y los blips van pegados al dibujo durante la transición */
-.mapa--activo .mapa__mundo,
+   los rótulos y los blips van pegados al dibujo durante la transición.
+   Con JavaScript, lo que se anima no es el dibujo (.mapa__mundo) sino el
+   <svg> entero, como una imagen: lo escala la tarjeta gráfica sin volver a
+   pintar las calles (will-change: transform). Al acabar, js/mapa.js pinta
+   el dibujo con el zoom nuevo y le quita el transform (ver «El dibujo y la
+   vista provisional»). */
+.mapa--activo .mapa__svg {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.mapa--activo .mapa__svg,
 .mapa--activo .rotulo,
+.mapa--activo .marca-metro,
 .blip {
   transition: var(--mapa-transicion);
 }
-.mapa--sin-transicion .mapa__mundo,
+.mapa--sin-transicion .mapa__svg,
 .mapa--sin-transicion .rotulo,
+.mapa--sin-transicion .marca-metro,
 .mapa--sin-transicion .blip,
 .mapa--sin-transicion .mapa__escala-barra {
   transition: none;
@@ -4227,6 +4354,16 @@ textarea.campo {
 .mapa--sin-noctua .blip--noctua,
 .mapa--sin-metro .blip--metro,
 .mapa--sin-ruta .mapa__rutas {
+  visibility: hidden;
+}
+/* Muy lejos, las píldoras del metro se amontonarían encima de Noctua: solo
+   queda Noctua (las estaciones siguen como «M» pequeñas en el dibujo) */
+.mapa--muy-lejos .blip--metro {
+  visibility: hidden;
+}
+/* La capa «Metro» de la leyenda también apaga las estaciones lejanas y sus nombres */
+.mapa--sin-metro .marca-metro,
+.mapa--sin-metro .rotulo--estacion {
   visibility: hidden;
 }
 
@@ -5061,11 +5198,15 @@ address {
 
   /* Mapa del barrio: el zoom y el desplazamiento son directos, sin transición,
      y el anillo de Noctua no late: se queda quieto, un poco más grande que el blip */
-  .mapa .mapa__mundo,
+  .mapa .mapa__svg,
   .mapa .rotulo,
+  .mapa .marca-metro,
   .mapa .blip,
   .mapa .mapa__escala-barra {
     transition: none !important;
+  }
+  .mapa .rotulo--espera {
+    animation: none !important;
   }
   .blip--noctua .blip__boton::before {
     animation: none !important;
