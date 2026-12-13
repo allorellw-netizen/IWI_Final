@@ -980,6 +980,14 @@ restar, pero no tapa nada.
   Al pasar el ratón, el logo se pone naranja. Los enlaces siguen abriendo el catálogo filtrado y el lector de
   pantalla lee el nombre de cada marca. axe-core: 0 problemas. Validador del W3C: 0 errores y 0 avisos. Sin
   errores en la consola.
+- **Error encontrado después de publicarlo:** en un móvil de verdad (o en el modo móvil de Chrome), el inicio
+  se veía diminuto y pegado a la izquierda. El nombre oculto de cada marca (`visually-hidden`) va en posición
+  absoluta y se colocaba respecto a la página, no respecto a la fila que se desliza: los de las últimas marcas
+  quedaban a 1000 px y la página pasaba a medir 1168 px de ancho, así que el navegador la encogía para que cupiera.
+  Las pruebas anteriores no lo vieron porque usaban una ventana estrecha de escritorio, que no encoge la página.
+  Arreglo: `position: relative` en cada marca. Comprobado en modo móvil (Chrome y WebKit; Firefox con ventana
+  estrecha) a 360, 375, 390, 768 y 1024 px: ninguna de las 12 páginas es más ancha que la pantalla, ni al bajar
+  hasta el final.
 
 ## 7. Herramientas utilizadas
 

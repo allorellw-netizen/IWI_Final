@@ -1082,6 +1082,10 @@ code {
   border-top: 1px solid var(--niebla);
 }
 .marcas li {
+  /* El nombre de la marca (texto oculto, en posición absoluta) se coloca
+     respecto a su marca: si no, en el móvil se saldría de la fila que se
+     desliza y la página se haría tan ancha como la fila entera. */
+  position: relative;
   color: var(--gris);
 }
 /* Cada marca enlaza al catálogo filtrado por ella */
